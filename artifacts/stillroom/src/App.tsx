@@ -1,24 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
   ArrowRight,
+  BookOpen,
+  CalendarDays,
   Check,
   CheckCircle2,
   ChevronRight,
   CircleHelp,
+  Clock3,
+  FileText,
   Headphones,
   Leaf,
   MessageCircle,
   Minus,
   Pause,
+  Plus,
   RotateCcw,
+  Save,
+  ShieldCheck,
   Sun,
+  Trash2,
   Volume2,
   Wind,
   X,
   type LucideIcon,
 } from "lucide-react";
+import {
+  createDiaryId,
+  diaryExperiences,
+  loadDiaryEntries,
+  saveDiaryEntries,
+  strategyOutcomes,
+  type DiaryEntry,
+  type DiaryEntryDraft,
+  type DiaryStrategy,
+  type StrategyOutcome,
+} from "./lib/diary-storage";
 
 type Moment = {
   id: string;
@@ -93,7 +112,7 @@ function CareNotice() {
   );
 }
 
-function StillroomCheckin() {
+function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
@@ -134,10 +153,18 @@ function StillroomCheckin() {
             <span>stillroom</span>
           </a>
           <div className="selfreg-header-note"><span className="selfreg-dot" />A quiet moment, just for you</div>
-          <button className="selfreg-help-link" type="button" onClick={scrollToCareNote} data-testid="button-about-this-tool">
-            <CircleHelp size={16} strokeWidth={1.7} />
-            <span>About this tool</span>
-          </button>
+          <nav className="selfreg-header-actions" aria-label="Main navigation">
+            <button className="selfreg-nav-button is-current" type="button" aria-current="page" data-testid="nav-checkin">
+              <span>Check-in</span>
+            </button>
+            <button className="selfreg-nav-button" type="button" onClick={onOpenDiary} data-testid="nav-diary">
+              <BookOpen size={15} /><span>My diary</span>
+            </button>
+            <button className="selfreg-help-link" type="button" onClick={scrollToCareNote} data-testid="button-about-this-tool">
+              <CircleHelp size={16} strokeWidth={1.7} />
+              <span>About this tool</span>
+            </button>
+          </nav>
         </header>
 
         <CareNotice />
@@ -321,8 +348,370 @@ function StillroomCheckin() {
   );
 }
 
+function localDateString() {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+  return local.toISOString().slice(0, 10);
+}
+
+function displayDate(date: string) {
+  const parsed = new Date(`${date}T12:00:00`);
+  return Number.isNaN(parsed.getTime())
+    ? date
+    : parsed.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+}
+
+function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
+  const [entries, setEntries] = useState<DiaryEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [readError, setReadError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [date, setDate] = useState(localDateString);
+  const [note, setNote] = useState("");
+  const [experiences, setExperiences] = useState<DiaryEntryDraft["experiences"]>([]);
+  const [otherExperience, setOtherExperience] = useState("");
+  const [strategies, setStrategies] = useState<DiaryStrategy[]>([]);
+  const [validationError, setValidationError] = useState("");
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+
+  const readEntries = () => {
+    setLoading(true);
+    setReadError("");
+    try {
+      setEntries(loadDiaryEntries());
+    } catch (error) {
+      setReadError(error instanceof Error ? error.message : "Your saved diary could not be read. Your data has not been changed.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    readEntries();
+  }, []);
+
+  const clearForm = () => {
+    setEditingId(null);
+    setDate(localDateString());
+    setNote("");
+    setExperiences([]);
+    setOtherExperience("");
+    setStrategies([]);
+    setValidationError("");
+  };
+
+  const beginEdit = (entry: DiaryEntry) => {
+    setEditingId(entry.id);
+    setDate(entry.date);
+    setNote(entry.note);
+    setExperiences([...entry.experiences]);
+    setOtherExperience(entry.otherExperience);
+    setStrategies(entry.strategies.map((strategy) => ({ ...strategy })));
+    setValidationError("");
+    document.getElementById("diary-editor")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const toggleExperience = (id: DiaryEntryDraft["experiences"][number]) => {
+    setExperiences((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  };
+
+  const addStrategy = () => {
+    try {
+      setStrategies((current) => [...current, { id: createDiaryId(), text: "", outcome: "not-tested" }]);
+      setSaveError("");
+    } catch {
+      setSaveError("A new strategy could not be prepared in this browser. Your existing diary is unchanged.");
+    }
+  };
+
+  const updateStrategy = (id: string, updates: Partial<DiaryStrategy>) => {
+    setStrategies((current) => current.map((strategy) => strategy.id === id ? { ...strategy, ...updates } : strategy));
+  };
+
+  const saveEntry = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setValidationError("");
+    setSaveError("");
+    const savedStrategies = strategies
+      .map((strategy) => ({ ...strategy, text: strategy.text.trim() }))
+      .filter((strategy) => strategy.text.length > 0);
+    const cleanNote = note.trim();
+    const cleanOther = otherExperience.trim();
+    if (!cleanNote && experiences.length === 0 && !cleanOther && savedStrategies.length === 0) {
+      setValidationError("Add a note, choose an experience, or write a strategy before saving.");
+      return;
+    }
+    try {
+      const timestamp = new Date().toISOString();
+      let nextEntries: DiaryEntry[];
+      if (editingId) {
+        const existing = entries.find((entry) => entry.id === editingId);
+        if (!existing) {
+          setSaveError("This entry is no longer available in the loaded diary. Reload the diary before saving.");
+          return;
+        }
+        nextEntries = entries.map((entry) => entry.id === editingId ? {
+          ...entry,
+          date,
+          note: cleanNote,
+          experiences,
+          otherExperience: cleanOther,
+          strategies: savedStrategies,
+          updatedAt: timestamp,
+        } : entry);
+      } else {
+        const draft: DiaryEntryDraft = {
+          date,
+          note: cleanNote,
+          experiences,
+          otherExperience: cleanOther,
+          strategies: savedStrategies,
+        };
+        nextEntries = [{
+          ...draft,
+          id: createDiaryId(),
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        }, ...entries];
+      }
+      nextEntries.sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+      saveDiaryEntries(nextEntries);
+      setEntries(nextEntries);
+      clearForm();
+    } catch (error) {
+      setSaveError(error instanceof Error && error.message
+        ? `Your entry was not saved. ${error.message}`
+        : "Your entry was not saved. Browser storage may be unavailable or full; your current changes are still here.");
+    }
+  };
+
+  const confirmDelete = (entryId: string) => {
+    setSaveError("");
+    try {
+      const nextEntries = entries.filter((entry) => entry.id !== entryId);
+      saveDiaryEntries(nextEntries);
+      setEntries(nextEntries);
+      setDeleteId(null);
+      if (editingId === entryId) clearForm();
+    } catch (error) {
+      setSaveError(error instanceof Error && error.message
+        ? `The entry was not deleted. ${error.message}`
+        : "The entry was not deleted. Browser storage may be unavailable; your diary is unchanged.");
+    }
+  };
+
+  const describeExperience = (id: string) => diaryExperiences.find((item) => item.id === id)?.label ?? id;
+
+  return (
+    <main className="selfreg-page" data-testid="page-stillroom-diary">
+      <div className="selfreg-shell">
+        <header className="selfreg-header">
+          <a className="selfreg-brand" href="#diary-top" aria-label="Stillroom diary" data-testid="link-stillroom-home">
+            <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
+            <span>stillroom</span>
+          </a>
+          <div className="selfreg-header-note"><span className="selfreg-dot" />A quiet moment, just for you</div>
+          <nav className="selfreg-header-actions" aria-label="Main navigation">
+            <button className="selfreg-nav-button" type="button" onClick={onOpenCheckin} data-testid="nav-checkin">
+              <span>Check-in</span>
+            </button>
+            <button className="selfreg-nav-button is-current" type="button" aria-current="page" data-testid="nav-diary">
+              <BookOpen size={15} /><span>My diary</span>
+            </button>
+          </nav>
+        </header>
+        <CareNotice />
+
+        <section className="selfreg-intro diary-intro" id="diary-top" aria-labelledby="diary-title">
+          <div className="selfreg-overline"><span className="selfreg-overline-line" />A private space to reflect</div>
+          <div className="diary-intro-row">
+            <div>
+              <h1 id="diary-title">Make room<br />for <em>what happened.</em></h1>
+              <p className="selfreg-intro-copy">Keep a small record of what felt like a lot, what you tried, and what you might want to remember.</p>
+            </div>
+            <div className="diary-date-stamp" aria-hidden="true">
+              <span>YOUR PAGES</span>
+              <BookOpen size={26} strokeWidth={1.35} />
+              <i />
+            </div>
+          </div>
+        </section>
+
+        <section className="diary-privacy" aria-label="Diary storage and privacy information" data-testid="notice-diary-privacy">
+          <ShieldCheck size={19} aria-hidden="true" />
+          <p><strong>Saved only in this browser.</strong> Your diary is not synced and may be visible to anyone with access to this browser profile. It may be lost if browser data is cleared. It is not encrypted.</p>
+        </section>
+
+        {(readError || saveError) && (
+          <div className="diary-error" role="alert" data-testid="status-diary-error">
+            <AlertTriangle size={17} />
+            <p>{readError || saveError}</p>
+            {readError && <button type="button" onClick={readEntries} data-testid="button-retry-diary-load">Try loading again</button>}
+          </div>
+        )}
+
+        <div className="diary-layout">
+          <section className="diary-editor-card" id="diary-editor" aria-labelledby="diary-editor-title">
+            <div className="diary-section-heading">
+              <div>
+                <span className="selfreg-step">{editingId ? "EDIT ENTRY" : "A NEW PAGE"}</span>
+                <h2 id="diary-editor-title">{editingId ? "Change this entry" : "What would you like to remember?"}</h2>
+                <p>Share only what feels useful. Add a note, an experience, or a strategy—or any combination.</p>
+              </div>
+              {editingId && <button type="button" className="diary-text-button" onClick={clearForm} data-testid="button-cancel-edit">Cancel edit</button>}
+            </div>
+            <form onSubmit={saveEntry} data-testid="form-diary-entry">
+              <label className="diary-field-label" htmlFor="diary-date">Date</label>
+              <div className="diary-date-field">
+                <CalendarDays size={16} aria-hidden="true" />
+                <input id="diary-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} required data-testid="input-diary-date" />
+              </div>
+
+              <label className="diary-field-label" htmlFor="diary-note">A note <span>optional</span></label>
+              <textarea id="diary-note" className="diary-note-input" value={note} onChange={(event) => setNote(event.target.value)} placeholder="A few words, or a longer reflection…" rows={4} data-testid="input-diary-note" />
+
+              <fieldset className="diary-experiences">
+                <legend className="diary-field-label">What did you notice? <span>optional</span></legend>
+                <div className="diary-experience-list">
+                  {diaryExperiences.map((experience) => {
+                    const selected = experiences.includes(experience.id);
+                    return (
+                      <button
+                        key={experience.id}
+                        type="button"
+                        className={`diary-experience-chip${selected ? " is-selected" : ""}`}
+                        aria-pressed={selected}
+                        onClick={() => toggleExperience(experience.id)}
+                        data-testid={`button-diary-experience-${experience.id}`}
+                      >
+                        {selected && <Check size={13} aria-hidden="true" />}
+                        {experience.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="diary-field-label diary-detail-label" htmlFor="diary-other-experience">A little more detail <span>optional</span></label>
+                <input id="diary-other-experience" className="diary-text-input" value={otherExperience} onChange={(event) => setOtherExperience(event.target.value)} placeholder="Anything else you’d like to add" data-testid="input-diary-experience-detail" />
+              </fieldset>
+
+              <div className="diary-strategies-heading">
+                <div>
+                  <span className="diary-field-label">Things you tried <span>optional</span></span>
+                  <p>Note what you tried, then update its outcome whenever you like.</p>
+                </div>
+                <button type="button" className="diary-add-strategy" onClick={addStrategy} data-testid="button-add-strategy"><Plus size={15} /> Add one</button>
+              </div>
+              {strategies.length > 0 && (
+                <div className="diary-strategy-list">
+                  {strategies.map((strategy, index) => (
+                    <div className="diary-strategy-row" key={strategy.id} data-testid={`row-diary-strategy-${strategy.id}`}>
+                      <label className="sr-only" htmlFor={`strategy-text-${strategy.id}`}>Strategy {index + 1}</label>
+                      <input id={`strategy-text-${strategy.id}`} className="diary-text-input" value={strategy.text} onChange={(event) => updateStrategy(strategy.id, { text: event.target.value })} placeholder="What did you try?" data-testid={`input-strategy-text-${strategy.id}`} />
+                      <label className="sr-only" htmlFor={`strategy-outcome-${strategy.id}`}>Outcome for strategy {index + 1}</label>
+                      <select id={`strategy-outcome-${strategy.id}`} value={strategy.outcome} onChange={(event) => updateStrategy(strategy.id, { outcome: event.target.value as StrategyOutcome })} data-testid={`select-strategy-outcome-${strategy.id}`}>
+                        {strategyOutcomes.map((outcome) => <option key={outcome.id} value={outcome.id}>{outcome.label}</option>)}
+                      </select>
+                      <button type="button" className="diary-remove-strategy" aria-label={`Remove strategy ${index + 1}`} onClick={() => setStrategies((current) => current.filter((item) => item.id !== strategy.id))} data-testid={`button-remove-strategy-${strategy.id}`}><X size={16} /></button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {validationError && <p className="diary-validation" role="alert" data-testid="status-diary-validation">{validationError}</p>}
+              <div className="diary-form-footer">
+                <span><Clock3 size={14} /> You can edit this later</span>
+                <button type="submit" className="selfreg-primary-button diary-save-button" disabled={Boolean(readError || loading)} data-testid="button-save-diary-entry">
+                  <Save size={15} /> {editingId ? "Save changes" : "Save entry"}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section className="diary-entries-section" aria-labelledby="entries-heading">
+            <div className="diary-entries-heading">
+              <div>
+                <span className="selfreg-step">YOUR JOURNAL</span>
+                <h2 id="entries-heading">Past pages</h2>
+              </div>
+              {!loading && !readError && <span className="diary-entry-count" data-testid="text-diary-entry-count">{entries.length} {entries.length === 1 ? "entry" : "entries"}</span>}
+            </div>
+            {loading ? (
+              <div className="diary-loading" aria-label="Loading diary entries" data-testid="status-diary-loading">
+                <span /><span /><span />
+              </div>
+            ) : readError ? (
+              <div className="diary-load-blocked" data-testid="status-diary-load-blocked">
+                <FileText size={24} />
+                <strong>Pages are kept safe</strong>
+                <p>Because the saved diary could not be read, existing data has not been overwritten. Resolve the issue or try again before making changes.</p>
+              </div>
+            ) : entries.length === 0 ? (
+              <div className="diary-empty-state" data-testid="state-diary-empty">
+                <div className="diary-empty-illustration" aria-hidden="true"><span /><span /><span /></div>
+                <span className="selfreg-step">NO PAGES YET</span>
+                <h3>A little space<br />to begin.</h3>
+                <p>Your diary is yours to shape. Start with a note, something you noticed, or a strategy you want to remember.</p>
+                <span className="diary-empty-rule" />
+              </div>
+            ) : (
+              <div className="diary-entry-list" data-testid="list-diary-entries">
+                {entries.map((entry) => (
+                  <article className="diary-entry-card" key={entry.id} data-testid={`card-diary-entry-${entry.id}`}>
+                    <div className="diary-entry-topline">
+                      <time dateTime={entry.date}>{displayDate(entry.date)}</time>
+                      <div className="diary-entry-actions">
+                        <button type="button" aria-label={`Edit entry from ${displayDate(entry.date)}`} onClick={() => beginEdit(entry)} data-testid={`button-edit-entry-${entry.id}`}>Edit</button>
+                        <button type="button" className="diary-delete-toggle" aria-label={`Delete entry from ${displayDate(entry.date)}`} onClick={() => setDeleteId(deleteId === entry.id ? null : entry.id)} data-testid={`button-delete-entry-${entry.id}`}><Trash2 size={14} /></button>
+                      </div>
+                    </div>
+                    {deleteId === entry.id && (
+                      <div className="diary-delete-confirm" role="group" aria-label="Confirm entry deletion" data-testid={`confirm-delete-entry-${entry.id}`}>
+                        <span>Delete this page? This cannot be undone.</span>
+                        <button type="button" onClick={() => confirmDelete(entry.id)} data-testid={`button-confirm-delete-${entry.id}`}>Delete</button>
+                        <button type="button" onClick={() => setDeleteId(null)} data-testid={`button-cancel-delete-${entry.id}`}>Keep it</button>
+                      </div>
+                    )}
+                    {entry.note && <p className="diary-entry-note" data-testid={`text-entry-note-${entry.id}`}>{entry.note}</p>}
+                    {(entry.experiences.length > 0 || entry.otherExperience) && (
+                      <div className="diary-entry-experiences" data-testid={`list-entry-experiences-${entry.id}`}>
+                        {entry.experiences.map((id) => <span key={id}>{describeExperience(id)}</span>)}
+                        {entry.otherExperience && <p>{entry.otherExperience}</p>}
+                      </div>
+                    )}
+                    {entry.strategies.length > 0 && (
+                      <div className="diary-entry-strategies" data-testid={`list-entry-strategies-${entry.id}`}>
+                        {entry.strategies.map((strategy) => {
+                          const label = strategyOutcomes.find((outcome) => outcome.id === strategy.outcome)?.label;
+                          return <div key={strategy.id}><span>{strategy.text}</span><small>{label}</small></div>;
+                        })}
+                      </div>
+                    )}
+                    <span className="diary-updated">Updated {new Date(entry.updatedAt).toLocaleDateString()}</span>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        <footer className="selfreg-footer" data-testid="text-care-note">
+          <div className="selfreg-footer-mark" aria-hidden="true"><span /></div>
+          <div className="selfreg-footer-copy">
+            <strong>A note on care</strong>
+            <p>Stillroom is for general learning and reflection. It does not diagnose or treat and is not a substitute for professional mental-health care. This diary is for personal reflection, not treatment or personalized care. If you may be in immediate danger, contact local emergency services or a crisis support service where you are.</p>
+          </div>
+          <span className="selfreg-footer-signoff">Go gently.</span>
+        </footer>
+      </div>
+    </main>
+  );
+}
+
 function App() {
-  return <StillroomCheckin />;
+  const [view, setView] = useState<"checkin" | "diary">("checkin");
+  return view === "checkin"
+    ? <StillroomCheckin onOpenDiary={() => setView("diary")} />
+    : <DiaryView onOpenCheckin={() => setView("checkin")} />;
 }
 
 export default App;

@@ -1,0 +1,1 @@
+- [Stillroom safety and diary privacy](stillroom-safety-privacy.md) — Keep the app non-clinical and diary data local to the browser unless the user asks otherwise.
