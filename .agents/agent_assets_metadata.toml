@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "E4Z5-XJO95ByYhh4xFjiM"
+uri = "file://research/notes.md"
+type = "text"
+title = "Research Notes: Common Sources of Overload"
+description = "Research scope, coverage checklist, and findings log for credible descriptions of sensory and related overload."
+logical_id = "cfa2baf5-83f6-4413-8b51-3e27496d5bd6"
+content_hash = "sha256:0422f84d2bd07abb136c20b283534acd954ebfe35bb57929064fdaaee04f986a"
+size = 2190
+mtime_ms = 1793312469209
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/cfa2baf5-83f6-4413-8b51-3e27496d5bd6/63108c85-0ef6-44c1-bd34-f3b35dac8eec"
+storage_version_token = "1793312474208855"
+content_type = "text/markdown"
