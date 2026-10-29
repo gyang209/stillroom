@@ -14,3 +14,17 @@ mtime_ms = 1793312469209
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/cfa2baf5-83f6-4413-8b51-3e27496d5bd6/63108c85-0ef6-44c1-bd34-f3b35dac8eec"
 storage_version_token = "1793312474208855"
 content_type = "text/markdown"
+
+[[outputs]]
+id = "VU4Usn8ztM71V7Dfmi4-z"
+uri = "file://research/common-sources-of-overload.md"
+type = "text"
+title = "Commonly Described Sources of Overload"
+description = "Deep, cited review of sensory and related overload categories, evidence limits, and safe non-diagnostic wording."
+logical_id = "6caeda87-f133-424a-ae6e-6531ca326c29"
+content_hash = "sha256:9008fbf1542f0d28fb16863d01efcd51078f3daae27836c2def0ba6d5366ef15"
+size = 30115
+mtime_ms = 1793313189772
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/6caeda87-f133-424a-ae6e-6531ca326c29/825b43a1-a563-42cc-8a43-70712cc7cf64"
+storage_version_token = "1793313292659026"
+content_type = "text/markdown"

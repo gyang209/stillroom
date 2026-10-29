@@ -1,0 +1,274 @@
+[
+  {
+    "key": "autism-working-taxonomy",
+    "title": "A working taxonomy for describing the sensory differences of autism",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10091684/",
+    "publicationDate": "2023",
+    "tier": "Tier 1 — peer-reviewed",
+    "evidencePath": "research/sources/sensory-modalities-review-01-working-taxonomy.md"
+  },
+  {
+    "key": "nelft-sensory-processing",
+    "title": "Sensory Processing | NELFT NHS Foundation Trust",
+    "url": "https://www.nelft.nhs.uk/sensory-processing",
+    "publicationDate": "Not stated",
+    "tier": "Tier 1 — NHS Foundation Trust",
+    "evidencePath": "research/sources/sensory-modalities-review-03-nelft.md"
+  },
+  {
+    "key": "adhd-sensory-review",
+    "title": "Sensory Processing Problems in Children with ADHD, a Systematic Review",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3149116/",
+    "publicationDate": "Not surfaced",
+    "tier": "Tier 1 — peer-reviewed systematic review",
+    "evidencePath": "research/sources/sensory-modalities-review-05-adhd-review.md"
+  },
+  {
+    "key": "nhs-waiting-room-overload",
+    "title": "Sensory Overload | Waiting Room",
+    "url": "https://londonwaitingroom.nhs.uk/sensory-overload",
+    "publicationDate": "Not shown",
+    "tier": "Tier 1 — NHS-affiliated guidance",
+    "evidencePath": "research/sources/sensory-modalities-snippets.md"
+  },
+  {
+    "key": "sensory-perception-quotient",
+    "title": "The Sensory Perception Quotient: development and validation of a new sensory questionnaire",
+    "url": "https://link.springer.com/article/10.1186/2040-2392-5-29",
+    "publicationDate": "Not surfaced",
+    "tier": "Tier 1 — peer-reviewed",
+    "evidencePath": "research/sources/sensory-modalities-snippets.md"
+  },
+  {
+    "key": "nhs-autism-central",
+    "title": "Sensory differences | Autism Central",
+    "url": "https://www.autismcentral.nhs.uk/guidance/sensory-differences",
+    "publicationDate": "Not stated",
+    "tier": "Tier 1 — NHS public guidance",
+    "evidencePath": "research/sources/autism-experience-01-nhs-autism-central-sensory-differences.md"
+  },
+  {
+    "key": "nhs-england-sensory-pack",
+    "title": "Sensory-friendly resource pack",
+    "url": "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack",
+    "publicationDate": "2023-04-12",
+    "tier": "Tier 1 — NHS England guidance",
+    "evidencePath": "research/sources/autism-experience-02-nhs-england-sensory-friendly-pack.md"
+  },
+  {
+    "key": "autism-sensory-meta-analysis",
+    "title": "A systematic review and meta-analysis of sensory processing differences and internalising/externalising problems in autism",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0272735824001375",
+    "publicationDate": "2024-12",
+    "tier": "Tier 1 — peer-reviewed systematic review/meta-analysis",
+    "evidencePath": "research/sources/autism-experience-03-systematic-review-modalities.md"
+  },
+  {
+    "key": "national-autistic-society-sensory",
+    "title": "Autism and sensory processing",
+    "url": "https://www.autism.org.uk/advice-and-guidance/about-autism/sensory-processing%20",
+    "publicationDate": "Not shown",
+    "tier": "Tier 2 — specialist autism organization",
+    "evidencePath": "research/sources/autism-experience-snippets.md"
+  },
+  {
+    "key": "nottinghamshire-nhs-sensory",
+    "title": "Sensory processing | Nottinghamshire Healthcare NHS Foundation Trust",
+    "url": "https://www.nottinghamshirehealthcare.nhs.uk/ness-sensory-processing",
+    "publicationDate": "Not shown",
+    "tier": "Tier 1 — NHS Foundation Trust",
+    "evidencePath": "research/sources/autism-experience-snippets.md"
+  },
+  {
+    "key": "openstax-sensory-perception",
+    "title": "14.1 Sensory Perception — Anatomy and Physiology 2e",
+    "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/14-1-sensory-perception",
+    "publicationDate": "2022-04-20",
+    "tier": "Tier 2 — academic educational text",
+    "evidencePath": "research/sources/social-cognitive-load-01-sensory-modalities.md"
+  },
+  {
+    "key": "cognitive-load-social-looking",
+    "title": "The role of cognitive load in modulating social looking: a mobile eye tracking study",
+    "url": "https://link.springer.com/article/10.1186/s41235-020-00242-5",
+    "publicationDate": "2020-09-16",
+    "tier": "Tier 1 — peer-reviewed",
+    "evidencePath": "research/sources/social-cognitive-load-04-social-cognitive-study.md"
+  },
+  {
+    "key": "apa-switching-costs",
+    "title": "Multitasking: Switching costs",
+    "url": "https://www.apa.org/topics/research/multitasking",
+    "publicationDate": "2006-03-20",
+    "tier": "Tier 2 — professional psychology organization",
+    "evidencePath": "research/sources/social-cognitive-load-03-task-switching.md"
+  },
+  {
+    "key": "noise-time-pressure-cognitive-load",
+    "title": "The impact of noise exposure, time pressure, and cognitive load on task performance and subjective sensory overload and fatigue",
+    "url": "https://www.tandfonline.com/doi/full/10.1080/13803395.2025.2458539",
+    "publicationDate": "2025; exact date not surfaced",
+    "tier": "Tier 1 — peer-reviewed",
+    "evidencePath": "research/sources/social-cognitive-load-snippets.md"
+  },
+  {
+    "key": "human-mental-workload-review",
+    "title": "Human Mental Workload: A Survey and a Novel Inclusive Definition",
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.883321/full",
+    "publicationDate": "2022",
+    "tier": "Tier 1 — peer-reviewed review",
+    "evidencePath": "research/sources/social-cognitive-load-snippets.md"
+  },
+  {
+    "key": "nurse-ehr-workload-study",
+    "title": "Workflow interruption and nurses’ mental workload in electronic health record tasks",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9996908/",
+    "publicationDate": "Not surfaced",
+    "tier": "Tier 1 — peer-reviewed observational study",
+    "evidencePath": "research/sources/social-cognitive-load-snippets.md"
+  },
+  {
+    "key": "stress-prefrontal-task-goals",
+    "title": "The stressed prefrontal cortex and goal-directed behaviour",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/22101494",
+    "publicationDate": "Not surfaced",
+    "tier": "Tier 1 — peer-reviewed",
+    "evidencePath": "research/sources/social-cognitive-load-snippets.md"
+  },
+  {
+    "key": "interoception-functions",
+    "title": "Functions of Interoception: From Energy Regulation to Experience of the Self",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7780233/",
+    "publicationDate": "2021",
+    "tier": "Tier 1 — peer-reviewed review",
+    "evidencePath": "research/sources/body-signals-03-interoception-functions.md"
+  },
+  {
+    "key": "nhs-lanarkshire-sensory",
+    "title": "Sensory Processing and Learning Disabilities",
+    "url": "https://www.nhslanarkshire.scot.nhs.uk/services/occupational-therapy/learning-disability/sensory-processing-and-learning-disabilities",
+    "publicationDate": "Not stated",
+    "tier": "Tier 1 — NHS guidance",
+    "evidencePath": "research/sources/body-signals-05-nhs-sensory-processing.md"
+  },
+  {
+    "key": "interoception-participation",
+    "title": "Interoception: A Multi-Sensory Foundation of Participation in Daily Life",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9220286/",
+    "publicationDate": "Not surfaced",
+    "tier": "Tier 1 — peer-reviewed",
+    "evidencePath": "research/sources/body-signals-snippets.md"
+  },
+  {
+    "key": "opentextbc-other-senses",
+    "title": "The Other Senses — Introduction to Psychology",
+    "url": "https://opentextbc.ca/psychologymtdi/chapter/the-other-senses",
+    "publicationDate": "Not shown",
+    "tier": "Tier 2 — open academic teaching text",
+    "evidencePath": "research/sources/body-signals-snippets.md"
+  },
+  {
+    "key": "iep-bodily-awareness",
+    "title": "Bodily Awareness",
+    "url": "https://iep.utm.edu/bodily-awareness/",
+    "publicationDate": "Not shown",
+    "tier": "Tier 2 — academic reference",
+    "evidencePath": "research/sources/body-signals-snippets.md"
+  },
+  {
+    "key": "stanford-bodily-awareness",
+    "title": "Bodily Awareness",
+    "url": "https://plato.stanford.edu/entries/bodily-awareness/",
+    "publicationDate": "Not shown",
+    "tier": "Tier 2 — scholarly reference",
+    "evidencePath": "research/sources/body-signals-snippets.md"
+  },
+  {
+    "key": "sensory-overload-concept-analysis",
+    "title": "Sensory overload: A concept analysis",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/28185369",
+    "publicationDate": "2017-04",
+    "tier": "Tier 1 — peer-reviewed concept analysis",
+    "evidencePath": "research/sources/gap-taxonomy-01-sensory-overload-concept-analysis.md"
+  },
+  {
+    "key": "icd11-autism-article",
+    "title": "Innovations of the ICD-11 in the Field of Autism Spectrum Disorder: A Psychological Approach",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9881114/",
+    "publicationDate": "Not shown",
+    "tier": "Tier 1 — peer-reviewed classification article",
+    "evidencePath": "research/sources/taxonomy-safety-snippets.md"
+  },
+  {
+    "key": "nhs-england-autistic-adults",
+    "title": "Meeting the needs of autistic adults in mental health services",
+    "url": "https://www.england.nhs.uk/long-read/meeting-the-needs-of-autistic-adults-in-mental-health-services",
+    "publicationDate": "Not shown",
+    "tier": "Tier 1 — NHS England guidance",
+    "evidencePath": "research/sources/taxonomy-safety-snippets.md"
+  },
+  {
+    "key": "sensory-characteristics-asd",
+    "title": "Sensory Characteristics in ASD",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2997256/",
+    "publicationDate": "Not surfaced",
+    "tier": "Tier 1 — peer-reviewed review",
+    "evidencePath": "research/sources/taxonomy-safety-snippets.md"
+  },
+  {
+    "key": "auditory-sor-autism",
+    "title": "Prevalence and Severity of Auditory Sensory Over-Responsivity in Autism",
+    "url": "https://pubmed.ncbi.nlm.nih.gov/33837888",
+    "publicationDate": "2021-04-10 online; journal issue 2022",
+    "tier": "Tier 1 — peer-reviewed empirical study",
+    "evidencePath": "research/sources/taxonomy-safety-snippets.md"
+  },
+  {
+    "key": "sensory-overresponsivity-trajectories",
+    "title": "Trajectories of Sensory Over-Responsivity from Early to Middle Childhood",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4481270/",
+    "publicationDate": "Not surfaced",
+    "tier": "Tier 1 — peer-reviewed longitudinal study",
+    "evidencePath": "research/sources/taxonomy-safety-snippets.md"
+  },
+  {
+    "key": "sensory-subtypes-cohort",
+    "title": "Sensory processing subtypes relate to distinct emotional and behavioral phenotypes in a mixed neurodevelopmental cohort",
+    "url": "https://www.nature.com/articles/s41598-024-78573-2",
+    "publicationDate": "2024-11-26",
+    "tier": "Tier 1 — peer-reviewed",
+    "evidencePath": "research/sources/taxonomy-safety-05-sensory-subtypes-cohort-study.md"
+  },
+  {
+    "key": "cdc-autism-about",
+    "title": "About Autism Spectrum Disorder",
+    "url": "https://www.cdc.gov/autism/about/index.html",
+    "publicationDate": "2024-05-15; updated 2026-04-13",
+    "tier": "Tier 1 — U.S. CDC public-health guidance",
+    "evidencePath": "research/sources/taxonomy-safety-04-cdc-autism-sensory-features.md"
+  },
+  {
+    "key": "sensory-assessment-review",
+    "title": "Sensory Processing Disorders in Children and Adolescents: Taking Stock of Assessment and Novel Therapeutic Tools",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9688399/",
+    "publicationDate": "2022",
+    "tier": "Tier 1 — peer-reviewed review",
+    "evidencePath": "research/sources/gap-taxonomy-02-assessment-review.md"
+  },
+  {
+    "key": "jussila-sensory-epidemiology",
+    "title": "Sensory Abnormality and Quantitative Autism Traits in Children With and Without Autism Spectrum Disorder in an Epidemiological Population",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6946727/",
+    "publicationDate": "Online 2019; issue 2020",
+    "tier": "Tier 1 — peer-reviewed epidemiological study",
+    "evidencePath": "research/sources/gap-prevalence-01-epidemiological-sensory-abnormality.md"
+  },
+  {
+    "key": "cdc-autism-sensory-surveillance",
+    "title": "Sensory features in autism: Findings from a large population-based surveillance system",
+    "url": "https://stacks.cdc.gov/view/cdc/117054",
+    "publicationDate": "2022",
+    "tier": "Tier 1 — peer-reviewed surveillance study / CDC repository",
+    "evidencePath": "research/sources/gap-prevalence-02-cdc-autism-surveillance.md"
+  }
+]

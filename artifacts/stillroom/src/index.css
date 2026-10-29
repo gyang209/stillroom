@@ -201,6 +201,8 @@
 .selfreg-panel-heading p { color: var(--sr-muted); margin: 0; font-size: 11px; line-height: 1.5; }
 .selfreg-optional { color: #758579; font-size: 10px; white-space: nowrap; padding-top: 2px; }
 .selfreg-moment-list { margin-top: 20px; border-top: 1px solid var(--sr-line); }
+.selfreg-moment-group + .selfreg-moment-group { margin-top: 11px; padding-top: 12px; border-top: 1px dashed var(--sr-line); }
+.selfreg-moment-group-title { margin: 0 0 3px; color: #718579; font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .selfreg-moment { width: 100%; display: flex; align-items: center; text-align: left; gap: 12px; padding: 11px 3px; border: 0; border-bottom: 1px solid #e8e7de; color: var(--sr-ink); background: transparent; cursor: pointer; transition: background-color .18s ease, transform .18s ease; }
 .selfreg-moment:hover { background: #f5f6ef; }
 .selfreg-moment:active { transform: scale(.995); }
@@ -212,6 +214,13 @@
 .selfreg-moment.is-selected { background: #f0f4ed; }
 .selfreg-moment.is-selected .selfreg-moment-icon { color: white; background: var(--sr-green); }
 .selfreg-moment.is-selected .selfreg-checkbox { background: var(--sr-green); border-color: var(--sr-green); }
+.selfreg-category-caveat { margin: 11px 0 0; color: #748579; font-size: 9px; line-height: 1.5; }
+.selfreg-category-sources { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(49, 95, 80, .12); color: #65796c; font-size: 9px; line-height: 1.55; }
+.selfreg-category-sources summary { width: fit-content; color: #456856; font-weight: 700; cursor: pointer; }
+.selfreg-category-sources summary:focus-visible { outline: 2px solid #c77960; outline-offset: 2px; }
+.selfreg-category-sources p { margin: 7px 0; }
+.selfreg-category-sources ul { display: grid; gap: 3px; margin: 0; padding-left: 17px; }
+.selfreg-category-sources a { color: #3e6854; text-underline-offset: 2px; }
 .selfreg-checkin-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 17px; }
 .selfreg-selection-count { font-size: 10px; color: #718177; }
 .selfreg-primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 11px; padding: 11px 15px; background: var(--sr-green); color: #fbfaf5; border: 0; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; transition: background-color .18s ease, transform .18s ease; }

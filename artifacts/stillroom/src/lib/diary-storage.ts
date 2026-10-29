@@ -1,12 +1,18 @@
 export const DIARY_STORAGE_KEY = "stillroom.diary.v1";
 
 export const diaryExperiences = [
-  { id: "sound", label: "Sound felt like a lot" },
-  { id: "light", label: "Light or visuals felt like a lot" },
-  { id: "social", label: "Social time felt like a lot" },
-  { id: "changes", label: "Many tasks or changes" },
+  { id: "sound", label: "Sound and hearing felt like a lot" },
+  { id: "light", label: "Light or visual activity felt like a lot" },
+  { id: "touch", label: "Touch or textures felt like a lot" },
+  { id: "smell-taste", label: "Smells or tastes felt like a lot" },
+  { id: "movement-balance", label: "Movement or balance felt like a lot" },
+  { id: "body-position", label: "Body position or effort stood out" },
+  { id: "internal-cues", label: "Internal body cues stood out" },
+  { id: "social", label: "Social interaction felt like a lot" },
+  { id: "changes", label: "Tasks or changes felt like a lot" },
   { id: "body", label: "Body felt tense or unsettled" },
   { id: "focus", label: "Hard to focus or follow along" },
+  { id: "overlap", label: "Several things at once" },
   { id: "other", label: "Something else" },
 ] as const;
 

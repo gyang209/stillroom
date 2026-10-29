@@ -9,12 +9,16 @@ import {
   CheckCircle2,
   ChevronRight,
   CircleHelp,
+  Coffee,
   Clock3,
   FileText,
+  Hand,
   Headphones,
+  HeartPulse,
   Leaf,
   MessageCircle,
   Minus,
+  Move3d,
   Pause,
   Plus,
   RotateCcw,
@@ -46,6 +50,12 @@ type Moment = {
   icon: LucideIcon;
 };
 
+type MomentGroup = {
+  id: string;
+  label: string;
+  moments: Moment[];
+};
+
 type Idea = {
   id: string;
   title: string;
@@ -55,13 +65,31 @@ type Idea = {
   tag: string;
 };
 
-const moments: Moment[] = [
-  { id: "noise", label: "A lot of sound", note: "Many voices, traffic, music, or alerts", icon: Volume2 },
-  { id: "bright", label: "Bright or busy surroundings", note: "Strong light, movement, or visual clutter", icon: Sun },
-  { id: "social", label: "Lots of social time", note: "Conversation, company, or expectations", icon: MessageCircle },
-  { id: "switching", label: "Many things changing", note: "Plans, tasks, or attention shifting around", icon: ArrowDownRight },
-  { id: "body", label: "Hard to find a comfortable pace", note: "You might want a little room to pause", icon: Wind },
+const momentGroups: MomentGroup[] = [
+  {
+    id: "sensory-inputs",
+    label: "Sensory input",
+    moments: [
+      { id: "noise", label: "Sound and hearing", note: "Voices, music, traffic, or alerts", icon: Volume2 },
+      { id: "bright", label: "Light and visual activity", note: "Bright lights, screens, motion, or visual clutter", icon: Sun },
+      { id: "touch", label: "Touch and textures", note: "Clothing, surfaces, contact, or personal space", icon: Hand },
+      { id: "smell-taste", label: "Smells and tastes", note: "Strong or unfamiliar scents, flavors, or food smells", icon: Coffee },
+      { id: "movement-balance", label: "Movement and balance", note: "Moving, balancing, or changes in orientation", icon: Move3d },
+      { id: "body-position", label: "Body position and effort", note: "Posture, pressure, or how much effort a movement takes", icon: Wind },
+      { id: "internal-cues", label: "Internal body cues", note: "Noticing signals such as hunger, temperature, or heartbeat", icon: HeartPulse },
+    ],
+  },
+  {
+    id: "related-load",
+    label: "Other kinds of load",
+    moments: [
+      { id: "social", label: "Social interaction", note: "Conversation, company, expectations, or social attention", icon: MessageCircle },
+      { id: "switching", label: "Tasks and changes", note: "Many tasks, shifting attention, time pressure, or changing plans", icon: ArrowDownRight },
+      { id: "overlap", label: "Several things at once", note: "Different sounds, people, tasks, or surroundings overlapping", icon: CircleHelp },
+    ],
+  },
 ];
+const moments = momentGroups.flatMap((group) => group.moments);
 
 const ideas: Idea[] = [
   {
@@ -193,6 +221,26 @@ function GuidedPause() {
   );
 }
 
+function CategorySources() {
+  return (
+    <details className="selfreg-category-sources" data-testid="details-category-sources">
+      <summary>How these prompts were chosen</summary>
+      <p>
+        The sensory examples draw on NHS guidance and peer-reviewed descriptions. No universal or ranked
+        list was found; these optional prompts are for reflection, not diagnosis. Social and task demands
+        are shown separately from sensory input.
+      </p>
+      <ul>
+        <li><a href="https://www.nelft.nhs.uk/sensory-processing" target="_blank" rel="noreferrer">Sensory processing — NELFT NHS Foundation Trust</a></li>
+        <li><a href="https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" target="_blank" rel="noreferrer">Sensory-friendly resource pack — NHS England</a></li>
+        <li><a href="https://www.autismcentral.nhs.uk/guidance/sensory-differences" target="_blank" rel="noreferrer">Sensory differences — NHS Autism Central</a></li>
+        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10091684/" target="_blank" rel="noreferrer">A working taxonomy for describing sensory differences — Molecular Autism</a></li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/28185369/" target="_blank" rel="noreferrer">Sensory overload: A concept analysis — PubMed</a></li>
+      </ul>
+    </details>
+  );
+}
+
 function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
@@ -283,29 +331,38 @@ function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
               </div>
               <span className="selfreg-optional">All optional</span>
             </div>
-            <div className="selfreg-moment-list" role="group" aria-label="Everyday experiences and surroundings">
-              {moments.map((moment) => {
-                const Icon = moment.icon;
-                const selected = selectedMoments.includes(moment.id);
-                return (
-                  <button
-                    className={`selfreg-moment${selected ? " is-selected" : ""}`}
-                    key={moment.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => toggleMoment(moment.id)}
-                    data-testid={`button-moment-${moment.id}`}
-                  >
-                    <span className="selfreg-moment-icon"><Icon size={19} strokeWidth={1.7} /></span>
-                    <span className="selfreg-moment-copy">
-                      <strong>{moment.label}</strong>
-                      <small>{moment.note}</small>
-                    </span>
-                    <span className="selfreg-checkbox" aria-hidden="true">{selected && <Check size={14} strokeWidth={2.4} />}</span>
-                  </button>
-                );
-              })}
+            <div className="selfreg-moment-list" role="group" aria-label="Examples of sensory input and related kinds of load">
+              {momentGroups.map((group) => (
+                <div className="selfreg-moment-group" key={group.id} data-testid={`group-moment-${group.id}`}>
+                  <h3 className="selfreg-moment-group-title">{group.label}</h3>
+                  {group.moments.map((moment) => {
+                    const Icon = moment.icon;
+                    const selected = selectedMoments.includes(moment.id);
+                    return (
+                      <button
+                        className={`selfreg-moment${selected ? " is-selected" : ""}`}
+                        key={moment.id}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => toggleMoment(moment.id)}
+                        data-testid={`button-moment-${moment.id}`}
+                      >
+                        <span className="selfreg-moment-icon"><Icon size={19} strokeWidth={1.7} /></span>
+                        <span className="selfreg-moment-copy">
+                          <strong>{moment.label}</strong>
+                          <small>{moment.note}</small>
+                        </span>
+                        <span className="selfreg-checkbox" aria-hidden="true">{selected && <Check size={14} strokeWidth={2.4} />}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
+            <p className="selfreg-category-caveat" data-testid="text-category-caveat">
+              These are optional examples, not a complete or ranked list. Experiences differ by person and context.
+            </p>
+            <CategorySources />
             <div className="selfreg-checkin-bottom">
               <span className="selfreg-selection-count" aria-live="polite" data-testid="status-selection-count">
                 {selectedMoments.length
@@ -678,6 +735,7 @@ function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
                 <label className="diary-field-label diary-detail-label" htmlFor="diary-other-experience">A little more detail <span>optional</span></label>
                 <input id="diary-other-experience" className="diary-text-input" value={otherExperience} onChange={(event) => setOtherExperience(event.target.value)} placeholder="Anything else you’d like to add" data-testid="input-diary-experience-detail" />
               </fieldset>
+              <CategorySources />
 
               <div className="diary-strategies-heading">
                 <div>

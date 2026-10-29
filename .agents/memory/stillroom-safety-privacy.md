@@ -14,3 +14,11 @@ Diary entries stay in this browser's local storage. Do not add sync, accounts, o
 **Why:** Diary notes can be sensitive, and browser local storage is not encrypted.
 
 **How to apply:** Keep future diary features local-first; any syncing or device backup requires explicit user agreement and an accurate privacy notice.
+
+## Category framing
+
+Present overload-related categories as optional examples, not a ranked or complete taxonomy. Keep sensory modalities separate from social or task-related demands.
+
+**Why:** The source review found differing frameworks and no comparable general-population popularity ranking.
+
+**How to apply:** Use non-diagnostic language, note individual variation, and avoid “most popular” or “most common” claims unless directly supported by comparable evidence.
