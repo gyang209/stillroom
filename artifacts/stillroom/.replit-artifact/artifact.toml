@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Stillroom"
+description = "An educational self-regulation check-in that helps people notice when sensory or social input may feel like a lot and explore general coping ideas. It does not diagnose or treat and is not a substitute for professional mental-health care."
+version = "1.0.0"
+id = "artifacts/stillroom"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20939
+
+[services.development]
+run = "pnpm --filter @workspace/stillroom run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/stillroom", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/stillroom/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20939"
+BASE_PATH = "/"
