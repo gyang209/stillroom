@@ -318,6 +318,28 @@
 .diary-privacy > svg { margin-top: 1px; flex: 0 0 auto; color: #567863; }
 .diary-privacy p { margin: 0; font-size: 11px; line-height: 1.6; }
 .diary-privacy strong { color: #284c41; }
+
+.selfreg-guided-pause { margin-top: 13px; padding: 14px; border: 1px solid #cbd9c9; border-radius: 4px; background: #f3f6ef; }
+.selfreg-pause-care { display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; border-left: 3px solid var(--sr-coral); background: #fbf7ee; color: #435f52; }
+.selfreg-pause-care strong { font-size: 10px; line-height: 1.5; font-weight: 700; }
+.selfreg-pause-care span { color: #617669; font-size: 9px; line-height: 1.5; }
+.selfreg-pause-intro, .selfreg-pause-step { padding-top: 13px; }
+.selfreg-pause-label { color: #718579; font-size: 8px; line-height: 1.4; font-weight: 700; letter-spacing: .12em; }
+.selfreg-pause-intro h3, .selfreg-pause-step h3 { color: var(--sr-ink); font-family: "Instrument Serif", Georgia, serif; font-size: 22px; line-height: 1.1; font-weight: 400; margin: 6px 0 6px; }
+.selfreg-pause-intro p, .selfreg-pause-step > p { color: #536f62; font-size: 10px; line-height: 1.6; margin: 0; }
+.selfreg-pause-step-top, .selfreg-pause-actions { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+.selfreg-pause-step-top { margin-bottom: 8px; }
+.selfreg-pause-actions { margin-top: 13px; flex-wrap: wrap; }
+.selfreg-pause-button, .selfreg-pause-stop { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 35px; padding: 7px 10px; border: 1px solid #a9bca9; border-radius: 3px; color: var(--sr-green); background: transparent; font-size: 10px; font-weight: 600; cursor: pointer; }
+.selfreg-pause-button:hover, .selfreg-pause-stop:hover { background: #e5ede2; }
+.selfreg-pause-button.is-primary { border-color: var(--sr-green); color: #fbfaf5; background: var(--sr-green); }
+.selfreg-pause-button.is-primary:hover { background: var(--sr-green-deep); }
+.selfreg-pause-stop { min-height: 28px; padding: 4px 8px; border-color: transparent; color: #63796c; font-size: 9px; }
+@media (max-width: 480px) {
+  .selfreg-guided-pause { padding: 11px; }
+  .selfreg-pause-actions { align-items: stretch; }
+  .selfreg-pause-actions .selfreg-pause-button { flex: 1; }
+}
 .diary-error { display: flex; align-items: center; gap: 10px; margin: 0 0 15px; padding: 12px 14px; border: 1px solid #d49a82; border-radius: 4px; background: #fbede5; color: #71372e; }
 .diary-error > svg { flex: 0 0 auto; }
 .diary-error p { margin: 0; flex: 1; font-size: 12px; line-height: 1.5; }

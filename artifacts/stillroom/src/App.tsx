@@ -112,6 +112,87 @@ function CareNotice() {
   );
 }
 
+const guidedPauseSteps = [
+  {
+    title: "Nothing to solve for this moment",
+    copy: "You can let this be a pause without needing to figure anything out. There is no need to change what you’re doing or how you’re sitting.",
+  },
+  {
+    title: "Let this minute stay simple",
+    copy: "You can leave things as they are. There is no task to finish and no particular feeling you need to reach.",
+  },
+  {
+    title: "Choose what happens next",
+    copy: "When you’re ready, continue with what you were doing, take another pause, or choose a different idea. Any choice is okay.",
+  },
+];
+
+function GuidedPause() {
+  const [isStarted, setIsStarted] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [isComplete, setIsComplete] = useState(false);
+
+  const stopPause = () => {
+    setIsStarted(false);
+    setStepIndex(0);
+    setIsComplete(false);
+  };
+
+  const advanceStep = () => {
+    if (stepIndex === guidedPauseSteps.length - 1) {
+      setIsComplete(true);
+      return;
+    }
+    setStepIndex((current) => current + 1);
+  };
+
+  return (
+    <section className="selfreg-guided-pause" aria-label="Optional guided pause" data-testid="guided-pause">
+      <div className="selfreg-pause-care" role="note" data-testid="notice-guided-pause-care">
+        <strong>Stillroom does not diagnose or treat and is not a substitute for professional mental-health care.</strong>
+        <span>If you may be in immediate danger, contact local emergency services or a crisis support service where you are.</span>
+      </div>
+      {!isStarted ? (
+        <div className="selfreg-pause-intro">
+          <span className="selfreg-pause-label">OPTIONAL · NO EXERCISE REQUIRED</span>
+          <h3>A brief guided pause</h3>
+          <p>A few gentle prompts, at your pace. You can stop or skip any step at any time. No breathing or sensory exercise is required.</p>
+          <button className="selfreg-pause-button is-primary" type="button" onClick={() => setIsStarted(true)} data-testid="button-start-guided-pause">
+            Start the pause <ArrowRight size={15} />
+          </button>
+        </div>
+      ) : isComplete ? (
+        <div className="selfreg-pause-step" aria-live="polite">
+          <span className="selfreg-pause-label">PAUSE COMPLETE</span>
+          <h3>That’s enough for now.</h3>
+          <p>You can return to your day or choose another idea. Nothing needs to be recorded.</p>
+          <div className="selfreg-pause-actions">
+            <button className="selfreg-pause-button" type="button" onClick={stopPause} data-testid="button-close-guided-pause">Close pause</button>
+            <button className="selfreg-pause-button is-primary" type="button" onClick={() => { setStepIndex(0); setIsComplete(false); }} data-testid="button-restart-guided-pause">
+              Start again <RotateCcw size={14} />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="selfreg-pause-step" aria-live="polite" data-testid="guided-pause-step">
+          <div className="selfreg-pause-step-top">
+            <span className="selfreg-pause-label">STEP {stepIndex + 1} OF {guidedPauseSteps.length}</span>
+            <button className="selfreg-pause-stop" type="button" onClick={stopPause} data-testid="button-stop-guided-pause">Stop pause</button>
+          </div>
+          <h3>{guidedPauseSteps[stepIndex].title}</h3>
+          <p>{guidedPauseSteps[stepIndex].copy}</p>
+          <div className="selfreg-pause-actions">
+            <button className="selfreg-pause-button" type="button" onClick={advanceStep} data-testid="button-skip-pause-step">Skip this step</button>
+            <button className="selfreg-pause-button is-primary" type="button" onClick={advanceStep} data-testid="button-continue-pause-step">
+              {stepIndex === guidedPauseSteps.length - 1 ? "Finish pause" : "Continue"} <ArrowRight size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
@@ -305,20 +386,23 @@ function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
                       </button>
                     </div>
                     <p>{activeIdea.detail}</p>
+                    {activeIdea.id === "pause" && <GuidedPause />}
                     {activeIdea.id === "ground" && (
                       <div className="selfreg-skip-note"><Minus size={14} />Not for you? Skip it or choose another idea.</div>
                     )}
-                    <button
-                      className={`selfreg-try-button${ideaDone ? " is-done" : ""}`}
-                      type="button"
-                      onClick={() => setIdeaDone((done) => !done)}
-                      aria-pressed={ideaDone}
-                      data-testid="button-mark-idea-doable"
-                    >
-                      {ideaDone
-                        ? <><CheckCircle2 size={17} /> I’ve chosen this for now</>
-                        : <>This feels doable <ArrowRight size={16} /></>}
-                    </button>
+                    {activeIdea.id !== "pause" && (
+                      <button
+                        className={`selfreg-try-button${ideaDone ? " is-done" : ""}`}
+                        type="button"
+                        onClick={() => setIdeaDone((done) => !done)}
+                        aria-pressed={ideaDone}
+                        data-testid="button-mark-idea-doable"
+                      >
+                        {ideaDone
+                          ? <><CheckCircle2 size={17} /> I’ve chosen this for now</>
+                          : <>This feels doable <ArrowRight size={16} /></>}
+                      </button>
+                    )}
                   </div>
                 )}
                 {!activeIdea && (
