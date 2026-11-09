@@ -11,6 +11,7 @@ import {
   CircleHelp,
   Coffee,
   Clock3,
+  Database,
   Download,
   FileText,
   Hand,
@@ -25,6 +26,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  Sparkles,
   Sun,
   Trash2,
   Volume2,
@@ -66,6 +68,20 @@ type Idea = {
   icon: LucideIcon;
   tag: string;
   sources: { label: string; url: string }[];
+};
+
+type AiReflection = {
+  summary: string;
+  ideas: { title: string; suggestion: string; fitNote: string }[];
+};
+
+type AiRecord = {
+  id: number;
+  input: string;
+  output: AiReflection | { message: string };
+  status: "processing" | "succeeded" | "failed";
+  isSample: boolean;
+  createdAt: string;
 };
 
 const momentGroups: MomentGroup[] = [
@@ -248,7 +264,118 @@ function CategorySources() {
   );
 }
 
-function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
+function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContexts: string[]; onOpenRecords: () => void }) {
+  const [narrative, setNarrative] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [reflection, setReflection] = useState<AiReflection | null>(null);
+  const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
+
+  const createReflection = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setReflection(null);
+    setLoading(true);
+    try {
+      const response = await fetch("/api/stillroom/reflect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ narrative, contexts: selectedContexts, consent }),
+      });
+      const payload = await response.json().catch(() => ({})) as {
+        error?: string;
+        reflection?: AiReflection;
+        remainingRequests?: number;
+      };
+      if (!response.ok) throw new Error(payload.error || "Stillroom couldn't create a reflection right now. Please try again later.");
+      if (!payload.reflection) throw new Error("The reflection was incomplete. Please try again later.");
+      setReflection(payload.reflection);
+      setRemainingRequests(payload.remainingRequests ?? null);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Stillroom couldn't create a reflection right now. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <section className="sr-ai-panel" aria-labelledby="ai-reflection-title" data-testid="section-ai-reflection">
+      <div className="sr-ai-heading">
+        <span className="selfreg-step">OPTIONAL · AI REFLECTION</span>
+        <h2 id="ai-reflection-title">A reflection shaped around your words</h2>
+        <p>Describe what’s happening in your own words. The model can connect details in your note and offer a few optional, general ideas.</p>
+      </div>
+      <div className="sr-ai-data-notice" role="note" data-testid="notice-ai-data">
+        <strong>Your AI note is separate from your diary.</strong>
+        <p>Your prompt and AI reply are sent to Replit’s OpenAI integration and saved in the app database. The records page shows this browser session’s AI records and fictional samples. Don’t include names or identifying details. Your diary stays in this browser.</p>
+      </div>
+      <form className="sr-ai-form" onSubmit={createReflection}>
+        <label className="diary-field-label" htmlFor="ai-narrative">What feels like a lot right now?</label>
+        <textarea
+          id="ai-narrative"
+          className="diary-note-input sr-ai-narrative"
+          value={narrative}
+          onChange={(event) => setNarrative(event.target.value)}
+          maxLength={1600}
+          minLength={1}
+          required
+          placeholder="Share only what you want the AI to consider. You can leave out personal details."
+          data-testid="input-ai-narrative"
+        />
+        {selectedContexts.length > 0 && (
+          <p className="sr-ai-context" data-testid="text-ai-selected-context">
+            Check-in themes included: {selectedContexts.join(", ")}
+          </p>
+        )}
+        <label className="sr-ai-consent">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+            required
+            data-testid="checkbox-ai-consent"
+          />
+          <span>I understand this note and the AI reply will be sent to the AI service and saved in the app database, separate from my diary.</span>
+        </label>
+        {error && <div className="sr-ai-error" role="alert" data-testid="status-ai-error">{error}</div>}
+        <div className="sr-ai-actions">
+          <button className="selfreg-primary-button" type="submit" disabled={loading || !consent} data-testid="button-create-ai-reflection">
+            <Sparkles size={15} />{loading ? "Preparing a reflection…" : "Create an optional reflection"}
+          </button>
+          <button className="diary-text-button" type="button" onClick={onOpenRecords} data-testid="button-open-ai-records">
+            <Database size={14} /> View AI records
+          </button>
+          {remainingRequests !== null && <span className="sr-ai-remaining" aria-live="polite">{remainingRequests} of 5 requests left this hour</span>}
+        </div>
+      </form>
+      {reflection && (
+        <section className="sr-ai-result" aria-live="polite" aria-labelledby="ai-result-title" data-testid="section-ai-result">
+          <span className="sr-ai-draft-label"><Sparkles size={14} /> AI-GENERATED DRAFT · REVIEW AND CHOOSE FOR YOURSELF</span>
+          <h3 id="ai-result-title">A possible reflection</h3>
+          <p className="sr-ai-summary">{reflection.summary}</p>
+          {reflection.ideas.length > 0 ? (
+            <div className="sr-ai-ideas">
+              {reflection.ideas.map((idea, index) => (
+                <article className="sr-ai-idea" key={`${idea.title}-${index}`}>
+                  <strong>{idea.title}</strong>
+                  <p>{idea.suggestion}</p>
+                  <small>{idea.fitNote}</small>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="sr-ai-context">The AI did not return a specific idea this time. You can skip this or use the general ideas above.</p>
+          )}
+          <p className="sr-ai-review-note">These are possibilities, not instructions or medical advice. Skip anything that doesn’t feel safe or useful; this is not a diagnosis or treatment.</p>
+        </section>
+      )}
+    </section>
+  );
+}
+
+function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => void; onOpenRecords: () => void }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
@@ -295,6 +422,9 @@ function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
             </button>
             <button className="selfreg-nav-button" type="button" onClick={onOpenDiary} data-testid="nav-diary">
               <BookOpen size={15} /><span>My diary</span>
+            </button>
+            <button className="selfreg-nav-button" type="button" onClick={onOpenRecords} data-testid="nav-ai-records">
+              <Database size={14} /><span>AI records</span>
             </button>
             <button className="selfreg-help-link" type="button" onClick={scrollToCareNote} data-testid="button-about-this-tool">
               <CircleHelp size={16} strokeWidth={1.7} />
@@ -486,6 +616,10 @@ function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
             )}
           </section>
         </div>
+        <AiReflectionPanel
+          selectedContexts={selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id)}
+          onOpenRecords={onOpenRecords}
+        />
 
         <footer className="selfreg-footer" id="care-note" data-testid="text-care-note">
           <div className="selfreg-footer-mark" aria-hidden="true"><span /></div>
@@ -517,7 +651,7 @@ function displayDate(date: string) {
     : parsed.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
-function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
+function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void; onOpenRecords: () => void }) {
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [readError, setReadError] = useState("");
@@ -693,6 +827,9 @@ function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
             </button>
             <button className="selfreg-nav-button is-current" type="button" aria-current="page" data-testid="nav-diary">
               <BookOpen size={15} /><span>My diary</span>
+            </button>
+            <button className="selfreg-nav-button" type="button" onClick={onOpenRecords} data-testid="nav-ai-records">
+              <Database size={14} /><span>AI records</span>
             </button>
           </nav>
         </header>
@@ -899,11 +1036,121 @@ function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
   );
 }
 
+function RecordsView({ onOpenCheckin, onOpenDiary }: { onOpenCheckin: () => void; onOpenDiary: () => void }) {
+  const [records, setRecords] = useState<AiRecord[]>([]);
+  const [remainingRequests, setRemainingRequests] = useState(5);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/stillroom/records", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("AI records could not be loaded. Please try again.");
+        return response.json() as Promise<{ records: AiRecord[]; remainingRequests: number }>;
+      })
+      .then((data) => {
+        if (!active) return;
+        setRecords(data.records);
+        setRemainingRequests(data.remainingRequests);
+      })
+      .catch((loadError) => {
+        if (active) setError(loadError instanceof Error ? loadError.message : "AI records could not be loaded. Please try again.");
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const readableInput = (raw: string) => {
+    try {
+      const parsed = JSON.parse(raw) as { narrative?: string; contexts?: string[] };
+      return [parsed.narrative, parsed.contexts?.length ? `Check-in themes: ${parsed.contexts.join(", ")}` : ""].filter(Boolean).join("\n\n");
+    } catch {
+      return raw;
+    }
+  };
+
+  return (
+    <main className="selfreg-page" data-testid="page-ai-records">
+      <div className="selfreg-shell">
+        <header className="selfreg-header">
+          <a className="selfreg-brand" href="#records-top" aria-label="Stillroom AI records">
+            <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
+            <span>stillroom</span>
+          </a>
+          <div className="selfreg-header-note"><span className="selfreg-dot" />AI records · {remainingRequests} of 5 left this hour</div>
+          <nav className="selfreg-header-actions" aria-label="Main navigation">
+            <button className="selfreg-nav-button" type="button" onClick={onOpenCheckin} data-testid="nav-checkin"><span>Check-in</span></button>
+            <button className="selfreg-nav-button" type="button" onClick={onOpenDiary} data-testid="nav-diary"><BookOpen size={15} /><span>My diary</span></button>
+          </nav>
+        </header>
+        <CareNotice />
+        <section className="selfreg-intro diary-intro" id="records-top">
+          <div className="selfreg-overline"><span className="selfreg-overline-line" />Your AI activity</div>
+          <h1 id="records-title">A record of<br /><em>what was shared.</em></h1>
+          <p className="selfreg-intro-copy">This page shows AI requests made in this browser session, along with clearly labeled fictional examples.</p>
+        </section>
+        <section className="sr-records-privacy" role="note" data-testid="notice-records-privacy">
+          <ShieldCheck size={18} />
+          <p><strong>Session-scoped records.</strong> The database stores each AI prompt, reply, and timestamp. This page shows only this browser session’s real records plus fictional examples. Clearing this browser’s cookies may make earlier session records inaccessible here; it does not erase them from the database. These records are separate from your local diary.</p>
+        </section>
+        {error && <div className="diary-error" role="alert" data-testid="status-records-error"><AlertTriangle size={17} /><p>{error}</p></div>}
+        {loading ? (
+          <div className="diary-loading" aria-label="Loading AI records"><span /><span /><span /></div>
+        ) : records.length === 0 ? (
+          <div className="sr-records-empty">No records are available yet. When you use the optional AI reflection, your session’s prompt and reply will appear here.</div>
+        ) : (
+          <section className="sr-records-list" aria-labelledby="records-title" data-testid="list-ai-records">
+            {records.map((record) => {
+              const output = record.output;
+              const reflection = "summary" in output ? output : null;
+              const failure = "message" in output ? output.message : null;
+              return (
+                <article className="sr-record-card" key={record.id} data-testid={`card-ai-record-${record.id}`}>
+                  <div className="sr-record-topline">
+                    <span className={record.isSample ? "sr-record-sample" : "sr-record-session"}>
+                      {record.isSample ? "FICTIONAL SAMPLE" : `YOUR SESSION · ${record.status.toUpperCase()}`}
+                    </span>
+                    <time dateTime={record.createdAt}>{new Date(record.createdAt).toLocaleString()}</time>
+                  </div>
+                  <div className="sr-record-section"><strong>Input</strong><p>{readableInput(record.input)}</p></div>
+                  <div className="sr-record-section">
+                    <strong>AI output</strong>
+                    {reflection ? (
+                      <>
+                        <p>{reflection.summary}</p>
+                        {reflection.ideas.map((idea, index) => (
+                          <div className="sr-record-idea" key={`${idea.title}-${index}`}>
+                            <b>{idea.title}</b><p>{idea.suggestion}</p><small>{idea.fitNote}</small>
+                          </div>
+                        ))}
+                      </>
+                    ) : <p>{failure || "This request is still processing."}</p>}
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        )}
+        <footer className="selfreg-footer">
+          <div className="selfreg-footer-mark" aria-hidden="true"><span /></div>
+          <div className="selfreg-footer-copy"><strong>A note on care</strong><p>AI reflections are general, optional drafts. Stillroom does not diagnose or treat and is not a substitute for professional mental-health care.</p></div>
+          <span className="selfreg-footer-signoff">Go gently.</span>
+        </footer>
+      </div>
+    </main>
+  );
+}
+
 function App() {
-  const [view, setView] = useState<"checkin" | "diary">("checkin");
+  const [view, setView] = useState<"checkin" | "diary" | "records">("checkin");
+  const openCheckin = () => setView("checkin");
+  const openDiary = () => setView("diary");
+  const openRecords = () => setView("records");
+  if (view === "records") return <RecordsView onOpenCheckin={openCheckin} onOpenDiary={openDiary} />;
   return view === "checkin"
-    ? <StillroomCheckin onOpenDiary={() => setView("diary")} />
-    : <DiaryView onOpenCheckin={() => setView("checkin")} />;
+    ? <StillroomCheckin onOpenDiary={openDiary} onOpenRecords={openRecords} />
+    : <DiaryView onOpenCheckin={openCheckin} onOpenRecords={openRecords} />;
 }
 
 export default App;

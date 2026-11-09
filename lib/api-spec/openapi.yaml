@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: stillroom
+    description: Stillroom AI reflection and session history
 paths:
   /healthz:
     get:
@@ -24,6 +26,54 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /stillroom/reflect:
+    post:
+      operationId: createStillroomReflection
+      tags: [stillroom]
+      summary: Create a non-clinical AI reflection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StillroomReflectionRequest"
+      responses:
+        "200":
+          description: Reflection created and logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomReflectionResponse"
+        "400":
+          description: Invalid input or missing consent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "429":
+          description: Visitor reached the hourly request limit
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "502":
+          description: AI service could not produce a reflection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /stillroom/records:
+    get:
+      operationId: listStillroomRecords
+      tags: [stillroom]
+      summary: List this browser session's AI records and sample records
+      responses:
+        "200":
+          description: Session-scoped AI use records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomRecordsResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +83,106 @@ components:
           type: string
       required:
         - status
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    StillroomReflectionRequest:
+      type: object
+      properties:
+        narrative:
+          type: string
+          minLength: 1
+          maxLength: 1600
+        contexts:
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            maxLength: 100
+        consent:
+          type: boolean
+      required: [narrative, contexts, consent]
+    StillroomIdea:
+      type: object
+      properties:
+        title:
+          type: string
+        suggestion:
+          type: string
+        fitNote:
+          type: string
+      required: [title, suggestion, fitNote]
+    StillroomReflection:
+      type: object
+      properties:
+        summary:
+          type: string
+        ideas:
+          type: array
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/StillroomIdea"
+      required: [summary, ideas]
+    StillroomModelReflection:
+      type: object
+      properties:
+        summary:
+          type: string
+          minLength: 1
+          maxLength: 360
+        strategyIds:
+          type: array
+          maxItems: 3
+          uniqueItems: true
+          items:
+            type: string
+            enum: [pause, one_task, one_input, ask_support]
+      required: [summary, strategyIds]
+    StillroomReflectionResponse:
+      type: object
+      properties:
+        reflection:
+          $ref: "#/components/schemas/StillroomReflection"
+        remainingRequests:
+          type: integer
+      required: [reflection, remainingRequests]
+    StillroomRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        input:
+          type: string
+        output:
+          oneOf:
+            - $ref: "#/components/schemas/StillroomReflection"
+            - type: object
+              properties:
+                message:
+                  type: string
+              required: [message]
+        status:
+          type: string
+          enum: [processing, succeeded, failed]
+        isSample:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, input, output, status, isSample, createdAt]
+    StillroomRecordsResponse:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/StillroomRecord"
+        remainingRequests:
+          type: integer
+        hourlyLimit:
+          type: integer
+      required: [records, remainingRequests, hourlyLimit]
 
