@@ -63,6 +63,7 @@ type Idea = {
   detail: string;
   icon: LucideIcon;
   tag: string;
+  sources: { label: string; url: string }[];
 };
 
 const momentGroups: MomentGroup[] = [
@@ -96,17 +97,19 @@ const ideas: Idea[] = [
     id: "input",
     title: "Turn down one thing",
     summary: "Choose a single source of input to soften, if you can.",
-    detail: "You could lower a device's volume, step away from one screen, or move to a quieter spot. One small adjustment is enough; you can leave everything as it is, too.",
+    detail: "If it feels useful and practical, you could lower a device's volume, step away from one screen, or choose a quieter spot. Change only what you want; no adjustment is required.",
     icon: Headphones,
     tag: "A small environment shift",
+    sources: [{ label: "NHS England sensory-friendly resource pack", url: "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" }],
   },
   {
     id: "pause",
     title: "Take a brief pause",
     summary: "Let the next minute be a little less full.",
-    detail: "If it suits you, pause between tasks or sit somewhere comfortable for a moment. There is no need to count, breathe in a certain way, or make the pause look a particular way.",
+    detail: "If you want, pause between tasks, sit somewhere comfortable, or take a moment to unwind. There is no required breathing pattern or posture; continue whenever you choose.",
     icon: Pause,
     tag: "Low effort",
+    sources: [{ label: "CDC guidance on managing stress", url: "https://www.cdc.gov/mental-health/living-with/index.html" }],
   },
   {
     id: "ground",
@@ -115,6 +118,7 @@ const ideas: Idea[] = [
     detail: "You might notice the shape of a table, a steady color, or the feeling of your feet supported by the floor. This is optional. If it does not feel comfortable, skip it and choose another idea.",
     icon: Leaf,
     tag: "Optional, at your pace",
+    sources: [{ label: "WHO: Doing What Matters in Times of Stress", url: "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1" }],
   },
   {
     id: "support",
@@ -123,6 +127,7 @@ const ideas: Idea[] = [
     detail: "If you want, send a simple message such as “Could you sit with me for a bit?” or “Can we make this quieter?” You do not need to explain more than feels right.",
     icon: MessageCircle,
     tag: "Connection",
+    sources: [{ label: "CDC guidance on managing stress", url: "https://www.cdc.gov/mental-health/living-with/index.html" }],
   },
 ];
 
@@ -401,7 +406,7 @@ function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
                   <div>
                     <span className="selfreg-step">02 <span>·</span> A NEXT STEP</span>
                     <h2 id="ideas-heading">A few things you could try</h2>
-                    <p>Just possibilities. Take what fits and leave the rest.</p>
+                    <p>These are optional, general ideas—not treatment. Adjust, skip, or stop any one if it doesn’t feel right. They may not suit everyone.</p>
                   </div>
                   <button className="selfreg-icon-button" type="button" onClick={startAgain} aria-label="Start a fresh check-in" data-testid="button-start-again">
                     <RotateCcw size={17} />
@@ -443,6 +448,14 @@ function StillroomCheckin({ onOpenDiary }: { onOpenDiary: () => void }) {
                       </button>
                     </div>
                     <p>{activeIdea.detail}</p>
+                    <div className="selfreg-idea-sources" aria-label={`Sources for ${activeIdea.title}`}>
+                      <span>Source{activeIdea.sources.length === 1 ? "" : "s"}:</span>
+                      {activeIdea.sources.map((source) => (
+                        <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">
+                          {source.label}
+                        </a>
+                      ))}
+                    </div>
                     {activeIdea.id === "pause" && <GuidedPause />}
                     {activeIdea.id === "ground" && (
                       <div className="selfreg-skip-note"><Minus size={14} />Not for you? Skip it or choose another idea.</div>

@@ -270,5 +270,29 @@
     "publicationDate": "2022",
     "tier": "Tier 1 — peer-reviewed surveillance study / CDC repository",
     "evidencePath": "research/sources/gap-prevalence-02-cdc-autism-surveillance.md"
+  },
+  {
+    "key": "cdc-managing-stress",
+    "title": "Managing Stress",
+    "url": "https://www.cdc.gov/mental-health/living-with/index.html",
+    "publicationDate": "Updated 2026-05-12",
+    "tier": "Tier 1 — U.S. CDC public-health guidance",
+    "evidencePath": "research/sources/coping-ideas-cdc-managing-stress.md"
+  },
+  {
+    "key": "nhs-england-sensory-pack",
+    "title": "Sensory-friendly resource pack",
+    "url": "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack",
+    "publicationDate": "2023-04-12",
+    "tier": "Tier 1 — NHS England guidance",
+    "evidencePath": "research/sources/coping-ideas-nhs-sensory-friendly-resource-pack.md"
+  },
+  {
+    "key": "who-doing-what-matters-stress",
+    "title": "Doing What Matters in Times of Stress: An Illustrated Guide",
+    "url": "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1",
+    "publicationDate": "2020",
+    "tier": "Tier 1 — World Health Organization self-help guide",
+    "evidencePath": "research/sources/coping-ideas-who-doing-what-matters.md"
   }
 ]
