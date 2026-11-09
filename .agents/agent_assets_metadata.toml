@@ -56,3 +56,17 @@ mtime_ms = 1794210599721
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/11a6f0d7-203d-440e-9d56-10ef8acbd1bf/3a772706-4b91-49b0-9dae-83cc8de6d04b"
 storage_version_token = "1794210606668438"
 content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "Ximm_w92k7-pKxUOnmW_9"
+uri = "file://exports/Stillroom_Application_Answers.docx"
+type = "word_document"
+title = "Stillroom Application Answers"
+description = "Completed draft with project-specific answers, a clickable URL, and clearly marked screenshot items that still need evidence."
+logical_id = "2192c1a4-bc83-491e-96ec-a14ce47aade4"
+content_hash = "sha256:0e7e678020b1ec96b7b042085dccb77f122435df34cf3da0cfc3e3b77cc82d29"
+size = 3466
+mtime_ms = 1794210785089
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/2192c1a4-bc83-491e-96ec-a14ce47aade4/a3204150-351c-430c-a822-5885487abda3"
+storage_version_token = "1794210792345576"
+content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
