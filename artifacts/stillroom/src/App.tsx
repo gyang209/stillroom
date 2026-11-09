@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -29,6 +29,7 @@ import {
   Sparkles,
   Sun,
   Trash2,
+  Upload,
   Volume2,
   Wind,
   X,
@@ -39,6 +40,7 @@ import {
   diaryExperiences,
   formatDiaryBackup,
   loadDiaryEntries,
+  parseDiaryBackup,
   saveDiaryEntries,
   strategyOutcomes,
   type DiaryEntry,
@@ -665,6 +667,10 @@ function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void
   const [validationError, setValidationError] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [exportMessage, setExportMessage] = useState("");
+  const [restoreError, setRestoreError] = useState("");
+  const [restoreMessage, setRestoreMessage] = useState("");
+  const [restoreMode, setRestoreMode] = useState<"merge" | "replace">("merge");
+  const [pendingRestore, setPendingRestore] = useState<{ fileName: string; entries: DiaryEntry[] } | null>(null);
 
   const readEntries = () => {
     setLoading(true);
@@ -795,11 +801,11 @@ function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void
   const downloadBackup = () => {
     setExportMessage("");
     try {
-      const backup = new Blob([formatDiaryBackup(entries)], { type: "text/plain;charset=utf-8" });
+      const backup = new Blob([formatDiaryBackup(entries)], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(backup);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `stillroom-diary-backup-${localDateString()}.txt`;
+      link.download = `stillroom-diary-backup-${localDateString()}.json`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -810,7 +816,62 @@ function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void
     }
   };
 
+  const selectBackup = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+
+    setRestoreError("");
+    setRestoreMessage("");
+    setPendingRestore(null);
+    try {
+      const restoredEntries = parseDiaryBackup(await file.text());
+      setPendingRestore({ fileName: file.name, entries: restoredEntries });
+      setRestoreMode("merge");
+    } catch (error) {
+      setRestoreError(error instanceof Error
+        ? error.message
+        : "This file could not be read as a Stillroom backup. Your diary has not been changed.");
+    }
+  };
+
+  const confirmRestore = () => {
+    if (!pendingRestore) return;
+    if (readError && restoreMode === "merge") {
+      setRestoreError("Your current diary could not be read, so it cannot be merged. Choose replace to restore this backup.");
+      return;
+    }
+    const nextEntries = restoreMode === "replace"
+      ? [...pendingRestore.entries]
+      : [
+        ...entries,
+        ...pendingRestore.entries.filter((backupEntry) => !entries.some((entry) => entry.id === backupEntry.id)),
+      ];
+    nextEntries.sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+
+    setRestoreError("");
+    try {
+      saveDiaryEntries(nextEntries);
+      setEntries(nextEntries);
+      setReadError("");
+      setSaveError("");
+      clearForm();
+      setDeleteId(null);
+      setRestoreMessage(restoreMode === "replace"
+        ? `Restored ${pendingRestore.entries.length} ${pendingRestore.entries.length === 1 ? "entry" : "entries"} from ${pendingRestore.fileName}.`
+        : `Added ${nextEntries.length - entries.length} new ${nextEntries.length - entries.length === 1 ? "entry" : "entries"} from ${pendingRestore.fileName}. Existing entries with matching IDs were kept.`);
+      setPendingRestore(null);
+    } catch (error) {
+      setRestoreError(error instanceof Error && error.message
+        ? `The backup could not be restored. Your existing diary has not been changed. ${error.message}`
+        : "The backup could not be restored. Your existing diary has not been changed.");
+    }
+  };
+
   const describeExperience = (id: string) => diaryExperiences.find((item) => item.id === id)?.label ?? id;
+  const matchingBackupCount = pendingRestore
+    ? pendingRestore.entries.filter((backupEntry) => entries.some((entry) => entry.id === backupEntry.id)).length
+    : 0;
 
   return (
     <main className="selfreg-page" data-testid="page-stillroom-diary">
@@ -962,6 +1023,76 @@ function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void
                 </button>
                 <p>This backup is created in your browser. The downloaded file may be visible to anyone with access to this device.</p>
                 <span className="sr-only" role="status" aria-live="polite" data-testid="status-diary-export">{exportMessage}</span>
+              </div>
+            )}
+            {!loading && (
+              <div className="diary-restore-tools" data-testid="panel-diary-restore">
+                <div className="diary-restore-heading">
+                  <div>
+                    <strong>Restore from a backup</strong>
+                    <p>Choose a Stillroom backup from this device. The file is read and restored only in this browser.</p>
+                  </div>
+                  <Upload size={16} aria-hidden="true" />
+                </div>
+                <label className="diary-restore-file-label" htmlFor="diary-backup-file">
+                  Choose backup file
+                  <input
+                    id="diary-backup-file"
+                    type="file"
+                    accept=".json,.txt,application/json,text/plain"
+                    onChange={selectBackup}
+                    data-testid="input-diary-backup"
+                  />
+                </label>
+                {readError && <p className="diary-restore-warning">Your current diary could not be read. You can replace it with a valid backup, but merging is unavailable.</p>}
+                {restoreError && <p className="diary-restore-error" role="alert" data-testid="status-diary-restore-error">{restoreError}</p>}
+                {pendingRestore && (
+                  <div className="diary-restore-review" data-testid="panel-diary-restore-review">
+                    <p><strong>{pendingRestore.fileName}</strong> contains {pendingRestore.entries.length} {pendingRestore.entries.length === 1 ? "entry" : "entries"}.</p>
+                    <p>
+                      {readError
+                        ? "The current diary could not be read."
+                        : restoreMode === "replace"
+                          ? `This will replace all ${entries.length} current ${entries.length === 1 ? "entry" : "entries"}.`
+                          : `Your current diary has ${entries.length} ${entries.length === 1 ? "entry" : "entries"}. ${matchingBackupCount} matching ${matchingBackupCount === 1 ? "backup entry will be kept as-is" : "backup entries will be kept as-is"} if you merge.`}
+                    </p>
+                    <fieldset>
+                      <legend>How should these entries be restored?</legend>
+                      <label>
+                        <input
+                          type="radio"
+                          name="diary-restore-mode"
+                          value="merge"
+                          checked={restoreMode === "merge"}
+                          disabled={Boolean(readError)}
+                          onChange={() => setRestoreMode("merge")}
+                          data-testid="radio-diary-restore-merge"
+                        />
+                        Merge: keep existing entries; add backup entries that are not already present.
+                      </label>
+                      <label>
+                        <input
+                          type="radio"
+                          name="diary-restore-mode"
+                          value="replace"
+                          checked={restoreMode === "replace"}
+                          onChange={() => setRestoreMode("replace")}
+                          data-testid="radio-diary-restore-replace"
+                        />
+                        Replace: remove the current diary and use only these backup entries.
+                      </label>
+                    </fieldset>
+                    <button
+                      type="button"
+                      className="diary-restore-confirm"
+                      onClick={confirmRestore}
+                      data-testid="button-confirm-diary-restore"
+                    >
+                      {restoreMode === "replace" ? "Replace diary" : "Merge entries"}
+                    </button>
+                  </div>
+                )}
+                <span className="sr-only" role="status" aria-live="polite" data-testid="status-diary-restore">{restoreMessage}</span>
               </div>
             )}
             {loading ? (

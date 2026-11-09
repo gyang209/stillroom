@@ -321,7 +321,7 @@
 .selfreg-nav-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 35px; padding: 0 12px; border: 1px solid transparent; border-radius: 4px; color: #61766b; background: transparent; font-size: 11px; cursor: pointer; transition: color .18s ease, background-color .18s ease, border-color .18s ease; }
 .selfreg-nav-button:hover { color: var(--sr-green); background: rgba(222, 232, 220, .65); }
 .selfreg-nav-button.is-current { color: var(--sr-green-deep); border-color: rgba(49, 95, 80, .18); background: #e8eee5; font-weight: 700; }
-.selfreg-nav-button:focus-visible, .diary-entry-actions button:focus-visible, .diary-text-button:focus-visible, .diary-add-strategy:focus-visible, .diary-remove-strategy:focus-visible, .diary-experience-chip:focus-visible, .diary-export-button:focus-visible { outline: 3px solid #c77960; outline-offset: 2px; }
+.selfreg-nav-button:focus-visible, .diary-entry-actions button:focus-visible, .diary-text-button:focus-visible, .diary-add-strategy:focus-visible, .diary-remove-strategy:focus-visible, .diary-experience-chip:focus-visible, .diary-export-button:focus-visible, .diary-restore-file-label:focus-within, .diary-restore-confirm:focus-visible { outline: 3px solid #c77960; outline-offset: 2px; }
 .diary-intro { padding-bottom: 23px; }
 .diary-intro-row { display: flex; justify-content: space-between; align-items: center; }
 .diary-date-stamp { width: 130px; height: 116px; margin: 0 46px 0 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; position: relative; color: #557263; border: 1px solid rgba(49, 95, 80, .22); border-radius: 47% 53% 48% 52% / 52% 44% 56% 48%; transform: rotate(-5deg); }
@@ -404,6 +404,23 @@
 .diary-export-button:hover:not(:disabled) { background: #e7eee3; }
 .diary-export-button:disabled { opacity: .55; cursor: not-allowed; }
 .diary-export-tools p { flex: 1 1 155px; margin: 0; color: #77877c; font-size: 9px; line-height: 1.5; }
+.diary-restore-tools { display: grid; gap: 10px; padding: 13px 21px; border-bottom: 1px solid #e5e6dc; background: #f5f5ed; }
+.diary-restore-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #456856; }
+.diary-restore-heading strong { color: #3e5e4e; font-size: 11px; }
+.diary-restore-heading p { margin: 4px 0 0; color: #77877c; font-size: 9px; line-height: 1.5; }
+.diary-restore-file-label { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; width: fit-content; max-width: 100%; padding: 7px 9px; border: 1px solid #b8c9b8; border-radius: 3px; color: #456856; background: #fffef9; font-size: 10px; font-weight: 600; cursor: pointer; }
+.diary-restore-file-label input { max-width: 100%; color: #66796d; font: 9px "DM Sans", sans-serif; }
+.diary-restore-review { display: grid; gap: 9px; padding: 11px; border: 1px solid #cbd8c8; border-radius: 4px; background: #fbfbf5; }
+.diary-restore-review > p { margin: 0; color: #586e60; font-size: 10px; line-height: 1.5; overflow-wrap: anywhere; }
+.diary-restore-review fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.diary-restore-review legend { margin-bottom: 6px; color: #435f52; font-size: 10px; font-weight: 700; }
+.diary-restore-review label { display: flex; align-items: flex-start; gap: 7px; color: #62766a; font-size: 9px; line-height: 1.5; cursor: pointer; }
+.diary-restore-review input[type="radio"] { flex: 0 0 auto; margin: 1px 0 0; accent-color: #426b58; }
+.diary-restore-review input:disabled { cursor: not-allowed; }
+.diary-restore-confirm { justify-self: start; min-height: 32px; padding: 0 10px; border: 1px solid #426b58; border-radius: 3px; color: #fbfaf5; background: #426b58; font: 600 10px "DM Sans", sans-serif; cursor: pointer; }
+.diary-restore-confirm:hover { background: #315f50; }
+.diary-restore-error, .diary-restore-warning { margin: 0; color: #8a3f30; font-size: 9px; line-height: 1.5; }
+.diary-restore-warning { color: #765b36; }
 .diary-empty-state { min-height: 360px; padding: 24px 26px 27px; background: linear-gradient(145deg, #e9efe6 0%, #eff1e8 72%, #e4ece2 100%); }
 .diary-empty-illustration { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 4px; width: 71px; height: 68px; margin: 3px 0 24px auto; transform: rotate(-9deg); }
 .diary-empty-illustration span { display: block; width: 19px; height: 37px; border: 1px solid #8ca391; border-radius: 2px; background: #f4f2e9; }
