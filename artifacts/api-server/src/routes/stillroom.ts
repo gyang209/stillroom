@@ -6,7 +6,7 @@ import {
   ListStillroomRecordsResponse,
   type StillroomModelReflection,
 } from "@workspace/api-zod";
-import { openai } from "@workspace/integrations-openai-ai-server";
+import OpenAI from "openai";
 import {
   createDrizzleStillroomStore,
   type StillroomStore,
@@ -77,8 +77,20 @@ type StillroomRouterOptions = {
   sessionSecret?: string;
 };
 
+let openAIClient: OpenAI | undefined;
+
+function getOpenAIClient(): OpenAI {
+  if (openAIClient) return openAIClient;
+  const apiKey = process.env.TEMP_API;
+  if (!apiKey) {
+    throw new Error("TEMP_API must be configured before requesting AI reflections.");
+  }
+  openAIClient = new OpenAI({ apiKey, maxRetries: 0, timeout: 25_000 });
+  return openAIClient;
+}
+
 async function completeWithOpenAI(narrative: string, contexts: string[]): Promise<string | null> {
-  const completion = await openai.chat.completions.create({
+  const completion = await getOpenAIClient().chat.completions.create({
     model: "gpt-5-nano",
     max_completion_tokens: 8192,
     response_format: { type: "json_object" },

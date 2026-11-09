@@ -181,9 +181,6 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
-      '@workspace/integrations-openai-ai-server':
-        specifier: workspace:*
-        version: link:../../lib/integrations-openai-ai-server
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -196,6 +193,9 @@ importers:
       express:
         specifier: ^5.3.0
         version: 5.3.0
+      openai:
+        specifier: ^6.49.0
+        version: 6.49.0(zod@4.6.5)
       pino:
         specifier: ^9.14.0
         version: 9.14.0
