@@ -98,6 +98,55 @@ export function saveDiaryEntries(entries: DiaryEntry[]): void {
   window.localStorage.setItem(DIARY_STORAGE_KEY, JSON.stringify(entries));
 }
 
+export function formatDiaryBackup(entries: readonly DiaryEntry[]): string {
+  const formatDate = (value: string) => {
+    const parsed = new Date(`${value}T12:00:00`);
+    return Number.isNaN(parsed.getTime())
+      ? value
+      : parsed.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  };
+  const formatTimestamp = (value: string) => {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? value : parsed.toLocaleString();
+  };
+  const lines = [
+    "Stillroom diary backup",
+    `Exported: ${new Date().toLocaleString()}`,
+    `Entries: ${entries.length}`,
+    "",
+  ];
+
+  entries.forEach((entry, index) => {
+    lines.push(
+      `${"=".repeat(48)}`,
+      `${index + 1}. ${formatDate(entry.date)}`,
+      "",
+      "Note:",
+      entry.note || "(No note recorded.)",
+      "",
+      "What you noticed:",
+      ...(entry.experiences.length
+        ? entry.experiences.map((id) => `- ${diaryExperiences.find((experience) => experience.id === id)?.label ?? id}`)
+        : ["(None recorded.)"]),
+      ...(entry.otherExperience ? [`Additional detail: ${entry.otherExperience}`] : []),
+      "",
+      "Things you tried:",
+      ...(entry.strategies.length
+        ? entry.strategies.map((strategy) => {
+          const outcome = strategyOutcomes.find((option) => option.id === strategy.outcome)?.label ?? strategy.outcome;
+          return `- ${strategy.text || "(No strategy text.)"} — ${outcome}`;
+        })
+        : ["(None recorded.)"]),
+      "",
+      `Created: ${formatTimestamp(entry.createdAt)}`,
+      `Updated: ${formatTimestamp(entry.updatedAt)}`,
+      "",
+    );
+  });
+
+  return `${lines.join("\n")}\n`;
+}
+
 export function createDiaryId(): string {
   return window.crypto.randomUUID();
 }

@@ -11,6 +11,7 @@ import {
   CircleHelp,
   Coffee,
   Clock3,
+  Download,
   FileText,
   Hand,
   Headphones,
@@ -34,6 +35,7 @@ import {
 import {
   createDiaryId,
   diaryExperiences,
+  formatDiaryBackup,
   loadDiaryEntries,
   saveDiaryEntries,
   strategyOutcomes,
@@ -528,6 +530,7 @@ function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
   const [strategies, setStrategies] = useState<DiaryStrategy[]>([]);
   const [validationError, setValidationError] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [exportMessage, setExportMessage] = useState("");
 
   const readEntries = () => {
     setLoading(true);
@@ -652,6 +655,24 @@ function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
       setSaveError(error instanceof Error && error.message
         ? `The entry was not deleted. ${error.message}`
         : "The entry was not deleted. Browser storage may be unavailable; your diary is unchanged.");
+    }
+  };
+
+  const downloadBackup = () => {
+    setExportMessage("");
+    try {
+      const backup = new Blob([formatDiaryBackup(entries)], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(backup);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `stillroom-diary-backup-${localDateString()}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setExportMessage("Your diary backup download has started.");
+    } catch {
+      setExportMessage("The backup could not be downloaded. Your diary has not been changed.");
     }
   };
 
@@ -790,6 +811,22 @@ function DiaryView({ onOpenCheckin }: { onOpenCheckin: () => void }) {
               </div>
               {!loading && !readError && <span className="diary-entry-count" data-testid="text-diary-entry-count">{entries.length} {entries.length === 1 ? "entry" : "entries"}</span>}
             </div>
+            {!loading && !readError && (
+              <div className="diary-export-tools">
+                <button
+                  className="diary-export-button"
+                  type="button"
+                  onClick={downloadBackup}
+                  disabled={entries.length === 0}
+                  data-testid="button-export-diary"
+                >
+                  <Download size={14} aria-hidden="true" />
+                  Download diary backup
+                </button>
+                <p>This backup is created in your browser. The downloaded file may be visible to anyone with access to this device.</p>
+                <span className="sr-only" role="status" aria-live="polite" data-testid="status-diary-export">{exportMessage}</span>
+              </div>
+            )}
             {loading ? (
               <div className="diary-loading" aria-label="Loading diary entries" data-testid="status-diary-loading">
                 <span /><span /><span />
