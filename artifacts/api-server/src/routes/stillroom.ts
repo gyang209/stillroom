@@ -3,6 +3,7 @@ import { Router, type IRouter } from "express";
 import {
   CreateStillroomReflectionBody,
   CreateStillroomReflectionResponse,
+  GetStillroomMonthlyUsageResponse,
   ListStillroomRecordsResponse,
   type StillroomSelectedStrategy,
   type StillroomModelReflection,
@@ -10,11 +11,30 @@ import {
 import OpenAI from "openai";
 import {
   createDrizzleStillroomStore,
+  type StillroomUsageEstimate,
   type StillroomStore,
 } from "./stillroom-store";
 
 const HOURLY_LIMIT = 5;
+const MONTHLY_ESTIMATE_CAP_USD = 5;
 const MAX_NARRATIVE_LENGTH = 1600;
+const MODEL_ID = "gpt-5-nano";
+const INPUT_USD_PER_MILLION_TOKENS = 0.05;
+const CACHED_INPUT_USD_PER_MILLION_TOKENS = 0.005;
+const OUTPUT_USD_PER_MILLION_TOKENS = 0.4;
+
+type ProviderTokenUsage = {
+  inputTokens: number;
+  cachedInputTokens: number;
+  outputTokens: number;
+};
+
+type CompletionResult = {
+  content: string | null;
+  usage?: ProviderTokenUsage | null;
+};
+
+type CompleteResult = string | null | CompletionResult;
 
 const RequestSchema = CreateStillroomReflectionBody.refine(
   (body) => body.consent && body.narrative.trim().length > 0,
@@ -98,9 +118,39 @@ function sessionHash(visitorId: string, secret = process.env.SESSION_SECRET): st
   return createHmac("sha256", secret).update(visitorId).digest("hex");
 }
 
+function estimateUsage(usage: ProviderTokenUsage | null | undefined): StillroomUsageEstimate | undefined {
+  if (!usage) return undefined;
+  const { inputTokens, cachedInputTokens, outputTokens } = usage;
+  if (
+    ![inputTokens, cachedInputTokens, outputTokens].every((value) => Number.isSafeInteger(value) && value >= 0) ||
+    cachedInputTokens > inputTokens
+  ) {
+    return undefined;
+  }
+
+  const uncachedInputTokens = inputTokens - cachedInputTokens;
+  const estimatedCostUsd = (
+    uncachedInputTokens * INPUT_USD_PER_MILLION_TOKENS +
+    cachedInputTokens * CACHED_INPUT_USD_PER_MILLION_TOKENS +
+    outputTokens * OUTPUT_USD_PER_MILLION_TOKENS
+  ) / 1_000_000;
+
+  return {
+    model: MODEL_ID,
+    inputTokens,
+    cachedInputTokens,
+    outputTokens,
+    estimatedCostUsd: Number(estimatedCostUsd.toFixed(12)),
+  };
+}
+
+function utcMonthStart(now: Date): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
 type StillroomRouterOptions = {
   store?: StillroomStore;
-  complete?: (narrative: string, contexts: string[], selectedStrategies: StillroomSelectedStrategy[]) => Promise<string | null>;
+  complete?: (narrative: string, contexts: string[], selectedStrategies: StillroomSelectedStrategy[]) => Promise<CompleteResult>;
   sessionSecret?: string;
 };
 
@@ -120,7 +170,7 @@ async function completeWithOpenAI(
   narrative: string,
   contexts: string[],
   selectedStrategies: StillroomSelectedStrategy[],
-): Promise<string | null> {
+): Promise<CompletionResult> {
   const completion = await getOpenAIClient().chat.completions.create({
     model: "gpt-5-nano",
     max_completion_tokens: 8192,
@@ -157,7 +207,17 @@ async function completeWithOpenAI(
       },
     ],
   }, { signal: AbortSignal.timeout(25_000) });
-  return completion.choices[0]?.message?.content ?? null;
+  const usage = completion.usage;
+  return {
+    content: completion.choices[0]?.message?.content ?? null,
+    usage: usage
+      ? {
+          inputTokens: usage.prompt_tokens,
+          cachedInputTokens: usage.prompt_tokens_details?.cached_tokens ?? 0,
+          outputTokens: usage.completion_tokens,
+        }
+      : null,
+  };
 }
 
 export function createStillroomRouter(options: StillroomRouterOptions = {}): IRouter {
@@ -181,6 +241,7 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
     const hash = sessionHash(req.stillroomVisitorId, options.sessionSecret);
     let logId: number | undefined;
     let usedRequests = 0;
+    let usageEstimate: StillroomUsageEstimate | undefined;
 
     try {
       const reservation = await store.reserve(
@@ -196,15 +257,19 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
       logId = reservation.id;
       usedRequests = reservation.used;
 
-      const content = await complete(narrative, contexts, selectedStrategies);
-      if (!content) throw new Error("The AI service returned an empty response.");
-      const modelReflection = parseModelReflection(JSON.parse(content), selectedStrategies);
+      const result = await complete(narrative, contexts, selectedStrategies);
+      const completion = typeof result === "string" || result === null
+        ? { content: result, usage: null }
+        : result;
+      usageEstimate = estimateUsage(completion.usage);
+      if (!completion.content) throw new Error("The AI service returned an empty response.");
+      const modelReflection = parseModelReflection(JSON.parse(completion.content), selectedStrategies);
       const reflection = {
         summary: modelReflection.summary,
         ideas: modelReflection.strategyIds.map((id) => safeStrategies[id]),
       };
 
-      await store.saveSuccess(logId, reflection);
+      await store.saveSuccess(logId, reflection, usageEstimate);
       res.setHeader("Cache-Control", "no-store");
       res.json(CreateStillroomReflectionResponse.parse({
         reflection,
@@ -212,7 +277,7 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
       }));
     } catch (error) {
       if (logId !== undefined) {
-        await store.saveFailure(logId).catch(() => undefined);
+        await store.saveFailure(logId, usageEstimate).catch(() => undefined);
       }
 
       const status = typeof error === "object" && error !== null && "status" in error
@@ -223,6 +288,22 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
         error: "Stillroom couldn't create a reflection right now. Your diary was not changed. Please try again later.",
       });
     }
+  });
+
+  router.get("/stillroom/usage", async (req, res): Promise<void> => {
+    const now = new Date();
+    const periodStart = utcMonthStart(now);
+    const usage = await store.monthlyUsage(periodStart);
+    const estimatedUsedUsd = Number(usage.estimatedUsedUsd.toFixed(12));
+    res.setHeader("Cache-Control", "no-store");
+    res.json(GetStillroomMonthlyUsageResponse.parse({
+      source: "app_estimate",
+      model: MODEL_ID,
+      capUsd: MONTHLY_ESTIMATE_CAP_USD,
+      estimatedUsedUsd,
+      remainingUsd: Number(Math.max(0, MONTHLY_ESTIMATE_CAP_USD - estimatedUsedUsd).toFixed(12)),
+      trackedRequests: usage.trackedRequests,
+    }));
   });
 
   router.get("/stillroom/records", async (req, res): Promise<void> => {

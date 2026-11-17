@@ -121,3 +121,19 @@ export interface StillroomRecordsResponse {
   hourlyLimit: number;
 }
 
+export type StillroomMonthlyUsageResponseSource = typeof StillroomMonthlyUsageResponseSource[keyof typeof StillroomMonthlyUsageResponseSource];
+
+
+export const StillroomMonthlyUsageResponseSource = {
+  app_estimate: 'app_estimate',
+} as const;
+
+export interface StillroomMonthlyUsageResponse {
+  source: StillroomMonthlyUsageResponseSource;
+  model: string;
+  capUsd: number;
+  estimatedUsedUsd: number;
+  remainingUsd: number;
+  trackedRequests: number;
+}
+

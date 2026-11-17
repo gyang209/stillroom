@@ -552,6 +552,16 @@
 .sr-record-idea b { color: #395b49; font-size: 10px; }
 .sr-record-idea p { margin: 4px 0; color: #4e6658; font-size: 10px; line-height: 1.5; }
 .sr-record-idea small { color: #78877b; font-size: 9px; }
+.sr-monthly-budget { margin: 14px 0 18px; padding: 13px 15px; border: 1px solid #d4dfd0; border-radius: 5px; background: #f1f5ed; }
+.sr-monthly-budget-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sr-monthly-budget-heading > div { display: grid; gap: 4px; }
+.sr-monthly-budget-heading strong { color: #365646; font-size: 11px; }
+.sr-monthly-budget-heading span, .sr-monthly-budget-heading > b { color: #476456; font-size: 11px; font-weight: 600; }
+.sr-monthly-budget-track { height: 7px; overflow: hidden; margin: 10px 0 8px; border-radius: 20px; background: #dce6d8; }
+.sr-monthly-budget-track span { display: block; height: 100%; min-width: 0; border-radius: inherit; background: #47745d; transition: width .25s ease; }
+.sr-monthly-budget > p { margin: 0; color: #64776b; font-size: 9px; line-height: 1.5; }
+.sr-monthly-budget > p a { color: #315f50; font-weight: 600; }
+.sr-monthly-budget > p a:focus-visible { outline: 2px solid #c77960; outline-offset: 2px; }
 @media (max-width: 760px) {
   .sr-ai-ideas { grid-template-columns: 1fr; }
   .sr-ai-panel { padding: 20px; }
@@ -561,6 +571,8 @@
   .sr-ai-actions { align-items: stretch; flex-direction: column; }
   .sr-ai-actions > button { width: 100%; justify-content: center; }
   .sr-record-card { padding: 15px; }
+  .sr-monthly-budget { padding: 11px; }
+  .sr-monthly-budget-heading { flex-direction: column; gap: 6px; }
 }
 
 .sr-privacy-dialog {

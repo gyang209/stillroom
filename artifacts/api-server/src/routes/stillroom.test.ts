@@ -16,6 +16,13 @@ import type {
 } from "./stillroom-store";
 
 type StoredRecord = StillroomLogRecord & { sessionHash: string };
+type MockCompletion =
+  | string
+  | null
+  | {
+      content: string | null;
+      usage?: { inputTokens: number; cachedInputTokens: number; outputTokens: number } | null;
+    };
 
 class MemoryStillroomStore implements StillroomStore {
   private records: StoredRecord[] = [];
@@ -49,18 +56,35 @@ class MemoryStillroomStore implements StillroomStore {
     }
   }
 
-  async saveSuccess(id: number, output: Record<string, unknown>): Promise<void> {
+  async saveSuccess(id: number, output: Record<string, unknown>, usage?: { estimatedCostUsd: number }): Promise<void> {
     const record = this.records.find((candidate) => candidate.id === id);
     assert.ok(record);
-    record.output = output;
+    record.output = usage ? { ...output, usage } : output;
     record.status = "succeeded";
   }
 
-  async saveFailure(id: number): Promise<void> {
+  async saveFailure(id: number, usage?: { estimatedCostUsd: number }): Promise<void> {
     const record = this.records.find((candidate) => candidate.id === id);
     assert.ok(record);
-    record.output = { message: "Stillroom could not create a reflection. Please try again later." };
+    record.output = {
+      message: "Stillroom could not create a reflection. Please try again later.",
+      ...(usage ? { usage } : {}),
+    };
     record.status = "failed";
+  }
+
+  async monthlyUsage(monthStart: Date): Promise<{ estimatedUsedUsd: number; trackedRequests: number }> {
+    const tracked = this.records.flatMap((record) => {
+      if (record.isSample || record.createdAt < monthStart || !record.output || typeof record.output !== "object") return [];
+      const usage = record.output.usage;
+      if (!usage || typeof usage !== "object" || !("estimatedCostUsd" in usage)) return [];
+      const cost = Number(usage.estimatedCostUsd);
+      return Number.isFinite(cost) && cost >= 0 ? [cost] : [];
+    });
+    return {
+      estimatedUsedUsd: tracked.reduce((sum, cost) => sum + cost, 0),
+      trackedRequests: tracked.length,
+    };
   }
 
   async list(hash: string, now: Date): Promise<{ records: StillroomLogRecord[]; used: number }> {
@@ -91,7 +115,7 @@ afterEach(async () => {
 
 async function startTestServer(
   store: MemoryStillroomStore,
-  complete: (narrative: string, contexts: string[], selectedStrategies: StillroomSelectedStrategy[]) => Promise<string | null>,
+  complete: (narrative: string, contexts: string[], selectedStrategies: StillroomSelectedStrategy[]) => Promise<MockCompletion>,
 ): Promise<string> {
   const app = express();
   app.use(express.json());
@@ -261,4 +285,47 @@ test("one visitor cannot read another visitor's records", async () => {
   const body = await response.json() as { records: Array<{ input: string }> };
   assert.equal(response.status, 200);
   assert.equal(body.records.length, 0);
+});
+
+test("monthly usage estimates sum token costs across visitor sessions", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => ({
+    content: JSON.stringify({ summary: "A tentative reflection.", strategyIds: [] }),
+    usage: { inputTokens: 1000, cachedInputTokens: 200, outputTokens: 500 },
+  }));
+
+  assert.equal((await reflect(baseUrl, "visitor-a")).status, 200);
+  assert.equal((await reflect(baseUrl, "visitor-b")).status, 200);
+  const response = await fetch(`${baseUrl}/stillroom/usage`);
+  const body = await response.json() as {
+    source: string;
+    model: string;
+    capUsd: number;
+    estimatedUsedUsd: number;
+    remainingUsd: number;
+    trackedRequests: number;
+  };
+
+  assert.equal(response.status, 200);
+  assert.equal(body.source, "app_estimate");
+  assert.equal(body.model, "gpt-5-nano");
+  assert.equal(body.capUsd, 5);
+  assert.ok(Math.abs(body.estimatedUsedUsd - 0.000482) < 1e-12);
+  assert.ok(Math.abs(body.remainingUsd - 4.999518) < 1e-12);
+  assert.equal(body.trackedRequests, 2);
+});
+
+test("token costs are counted even when a returned AI response is rejected", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => ({
+    content: "not JSON",
+    usage: { inputTokens: 1000, cachedInputTokens: 200, outputTokens: 500 },
+  }));
+
+  assert.equal((await reflect(baseUrl)).status, 502);
+  const response = await fetch(`${baseUrl}/stillroom/usage`);
+  const body = await response.json() as { estimatedUsedUsd: number; trackedRequests: number };
+  assert.equal(response.status, 200);
+  assert.ok(Math.abs(body.estimatedUsedUsd - 0.000241) < 1e-12);
+  assert.equal(body.trackedRequests, 1);
 });

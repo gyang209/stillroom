@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -84,6 +84,15 @@ type AiRecord = {
   status: "processing" | "succeeded" | "failed";
   isSample: boolean;
   createdAt: string;
+};
+
+type MonthlyUsage = {
+  source: "app_estimate";
+  model: string;
+  capUsd: number;
+  estimatedUsedUsd: number;
+  remainingUsd: number;
+  trackedRequests: number;
 };
 
 type IdeaOutcome = "not_tried" | "helped" | "did_not_help" | "unsure";
@@ -176,6 +185,80 @@ function CareNotice() {
   );
 }
 
+function useMonthlyUsage() {
+  const [usage, setUsage] = useState<MonthlyUsage | null>(null);
+  const [error, setError] = useState("");
+
+  const refresh = useCallback(async () => {
+    try {
+      const response = await fetch("/api/stillroom/usage", { cache: "no-store" });
+      const payload = await response.json().catch(() => ({})) as MonthlyUsage | { error?: string };
+      if (!response.ok || !("capUsd" in payload)) {
+        throw new Error("The monthly AI estimate could not be loaded.");
+      }
+      setUsage(payload);
+      setError("");
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : "The monthly AI estimate could not be loaded.");
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  return { usage, error, refresh };
+}
+
+function formatEstimateUsd(amount: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  }).format(amount);
+}
+
+function MonthlySpendMeter({ usage, error }: { usage: MonthlyUsage | null; error: string }) {
+  if (!usage) {
+    return (
+      <section className="sr-monthly-budget" aria-label="Monthly OpenAI estimate" data-testid="panel-monthly-budget">
+        <strong>Monthly AI estimate</strong>
+        <p>{error || "Loading this month’s estimated usage…"}</p>
+      </section>
+    );
+  }
+
+  const percentUsed = Math.min(100, Math.max(0, (usage.estimatedUsedUsd / usage.capUsd) * 100));
+  return (
+    <section className="sr-monthly-budget" aria-label="Monthly OpenAI estimate" data-testid="panel-monthly-budget">
+      <div className="sr-monthly-budget-heading">
+        <div>
+          <strong>Monthly OpenAI estimate cap: {formatEstimateUsd(usage.capUsd)}</strong>
+          <span>{formatEstimateUsd(usage.remainingUsd)} estimated remaining this UTC month</span>
+        </div>
+        <b>{formatEstimateUsd(usage.estimatedUsedUsd)} used</b>
+      </div>
+      <div
+        className="sr-monthly-budget-track"
+        role="progressbar"
+        aria-label="Estimated Stillroom OpenAI usage this month"
+        aria-valuemin={0}
+        aria-valuemax={usage.capUsd}
+        aria-valuenow={Math.min(usage.capUsd, usage.estimatedUsedUsd)}
+        aria-valuetext={`${formatEstimateUsd(usage.remainingUsd)} estimated remaining of ${formatEstimateUsd(usage.capUsd)}`}
+        data-testid="progress-monthly-budget"
+      >
+        <span style={{ width: `${percentUsed}%` }} />
+      </div>
+      <p>
+        Aggregate app-side estimate across tracked {usage.model} requests this UTC month ({usage.trackedRequests} tracked). It excludes older untracked calls and other OpenAI account use; it is not your OpenAI bill or a provider-enforced spending cap.{" "}
+        <a href="https://developers.openai.com/api/docs/models/gpt-5-nano" target="_blank" rel="noreferrer">Rate source</a>
+      </p>
+    </section>
+  );
+}
+
 function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -218,6 +301,10 @@ function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
           <h3>Who can see it</h3>
           <p><strong>Diary:</strong> Anyone with access to this browser profile may be able to see its saved diary. Browser storage is not encrypted.</p>
           <p><strong>AI records:</strong> Your real records appear on the AI Records page for this browser session; other ordinary visitors cannot see them there. OpenAI processes the submitted details, and people with access to Stillroom’s app database may be able to view the saved request and reply. Fictional examples are labeled.</p>
+        </section>
+        <section>
+          <h3>Monthly AI estimate</h3>
+          <p>Stillroom’s aggregate app-side estimate uses a $5 monthly cap and reported GPT-5 Nano token usage. All visitors can see the aggregate amount remaining, but not other people’s prompts or records. It covers tracked requests this UTC month; older untracked requests and other OpenAI account usage are excluded. This is not a provider-enforced spending limit.</p>
         </section>
         <section>
           <h3>How to delete data</h3>
@@ -352,6 +439,7 @@ function AiReflectionPanel({
     contexts: string[];
     selectedStrategies: ReflectionSnapshotIdea[];
   } | null>(null);
+  const { usage: monthlyUsage, error: monthlyUsageError, refresh: refreshMonthlyUsage } = useMonthlyUsage();
   const selectedIdeaTitles = submittedRequest?.selectedStrategies.map((idea) => idea.title) ?? [];
   const formatList = (items: string[]) => {
     if (items.length < 2) return items[0] ?? "none";
@@ -421,6 +509,7 @@ function AiReflectionPanel({
       setError(requestError instanceof Error ? requestError.message : "Stillroom couldn't create a reflection right now. Please try again later.");
     } finally {
       setLoading(false);
+      void refreshMonthlyUsage();
     }
   };
 
@@ -435,6 +524,7 @@ function AiReflectionPanel({
         <strong>Your AI note is separate from your diary.</strong>
         <p>Your note, selected check-in themes, selected ideas and feedback are sent to OpenAI (GPT-5 Nano). Stillroom saves the request and AI reply in the app database. They are separate from your local diary. Don’t include names or identifying details.</p>
       </div>
+      <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
       <form className="sr-ai-form" onSubmit={createReflection}>
         <p className="sr-ai-context" data-testid="text-ai-selected-context">
           Step 1 themes included: {selectedContexts.length ? selectedContexts.join(", ") : "none selected"}
@@ -1387,6 +1477,7 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
   const [remainingRequests, setRemainingRequests] = useState(5);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { usage: monthlyUsage, error: monthlyUsageError } = useMonthlyUsage();
 
   useEffect(() => {
     let active = true;
@@ -1454,6 +1545,7 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
           <h1 id="records-title">A record of<br /><em>what was shared.</em></h1>
           <p className="selfreg-intro-copy">This page shows AI requests made in this browser session, along with clearly labeled fictional examples.</p>
         </section>
+        <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
         <section className="sr-records-privacy" role="note" data-testid="notice-records-privacy">
           <ShieldCheck size={18} />
           <p><strong>Session-scoped records.</strong> The database stores each AI prompt, reply, and timestamp. This page shows only this browser session’s real records plus fictional examples. Clearing this browser’s cookies may make earlier session records inaccessible here; it does not erase them from the database. These records are separate from your local diary.</p>

@@ -14,10 +14,24 @@ export type StillroomReservation =
   | { allowed: false; used: number }
   | { allowed: true; id: number; used: number };
 
+export type StillroomUsageEstimate = {
+  model: "gpt-5-nano";
+  inputTokens: number;
+  cachedInputTokens: number;
+  outputTokens: number;
+  estimatedCostUsd: number;
+};
+
+export type StillroomMonthlyUsage = {
+  estimatedUsedUsd: number;
+  trackedRequests: number;
+};
+
 export interface StillroomStore {
   reserve(hash: string, input: string, now: Date): Promise<StillroomReservation>;
-  saveSuccess(id: number, output: Record<string, unknown>): Promise<void>;
-  saveFailure(id: number): Promise<void>;
+  saveSuccess(id: number, output: Record<string, unknown>, usage?: StillroomUsageEstimate): Promise<void>;
+  saveFailure(id: number, usage?: StillroomUsageEstimate): Promise<void>;
+  monthlyUsage(monthStart: Date): Promise<StillroomMonthlyUsage>;
   list(hash: string, now: Date): Promise<{ records: StillroomLogRecord[]; used: number }>;
 }
 
@@ -51,20 +65,42 @@ export function createDrizzleStillroomStore(): StillroomStore {
         return { allowed: true, id: record.id, used: used + 1 };
       });
     },
-    async saveSuccess(id, output) {
+    async saveSuccess(id, output, usage) {
       await db
         .update(stillroomAiLogsTable)
-        .set({ output, status: "succeeded" })
+        .set({ output: usage ? { ...output, usage } : output, status: "succeeded" })
         .where(eq(stillroomAiLogsTable.id, id));
     },
-    async saveFailure(id) {
+    async saveFailure(id, usage) {
       await db
         .update(stillroomAiLogsTable)
         .set({
-          output: { message: "Stillroom could not create a reflection. Please try again later." },
+          output: {
+            message: "Stillroom could not create a reflection. Please try again later.",
+            ...(usage ? { usage } : {}),
+          },
           status: "failed",
         })
         .where(eq(stillroomAiLogsTable.id, id));
+    },
+    async monthlyUsage(monthStart) {
+      const usageCost = sql`${stillroomAiLogsTable.output}->'usage'->>'estimatedCostUsd'`;
+      const [summary] = await db
+        .select({
+          estimatedUsedUsd: sql<string>`COALESCE(SUM((${usageCost})::numeric), 0)::text`,
+          trackedRequests: count(),
+        })
+        .from(stillroomAiLogsTable)
+        .where(and(
+          eq(stillroomAiLogsTable.isSample, false),
+          gte(stillroomAiLogsTable.createdAt, monthStart),
+          sql`${usageCost} ~ '^[0-9]+([.][0-9]+)?$'`,
+        ));
+
+      return {
+        estimatedUsedUsd: Number(summary?.estimatedUsedUsd ?? 0),
+        trackedRequests: Number(summary?.trackedRequests ?? 0),
+      };
     },
     async list(hash, now) {
       const recentSince = new Date(now.getTime() - HOUR_MS);

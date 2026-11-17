@@ -22,6 +22,7 @@ import type {
 import type {
   ApiError,
   HealthStatus,
+  StillroomMonthlyUsageResponse,
   StillroomRecordsResponse,
   StillroomReflectionRequest,
   StillroomReflectionResponse
@@ -285,6 +286,83 @@ export function useListStillroomRecords<TData = Awaited<ReturnType<typeof listSt
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getListStillroomRecordsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetStillroomMonthlyUsageUrl = () => {
+
+
+
+
+  return `/api/stillroom/usage`
+}
+
+/**
+ * @summary Get Stillroom's estimated OpenAI usage for the current UTC month
+ */
+export const getStillroomMonthlyUsage = async ( options?: Parameters<typeof customFetch>[1]): Promise<StillroomMonthlyUsageResponse> => {
+
+  return customFetch<StillroomMonthlyUsageResponse>(getGetStillroomMonthlyUsageUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStillroomMonthlyUsageQueryKey = () => {
+    return [
+    `/api/stillroom/usage`
+    ] as const;
+    }
+
+
+export const getGetStillroomMonthlyUsageQueryOptions = <TData = Awaited<ReturnType<typeof getStillroomMonthlyUsage>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStillroomMonthlyUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStillroomMonthlyUsageQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStillroomMonthlyUsage>>> = ({ signal }) => getStillroomMonthlyUsage({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStillroomMonthlyUsage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStillroomMonthlyUsageQueryResult = NonNullable<Awaited<ReturnType<typeof getStillroomMonthlyUsage>>>
+export type GetStillroomMonthlyUsageQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get Stillroom's estimated OpenAI usage for the current UTC month
+ */
+
+export function useGetStillroomMonthlyUsage<TData = Awaited<ReturnType<typeof getStillroomMonthlyUsage>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStillroomMonthlyUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStillroomMonthlyUsageQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

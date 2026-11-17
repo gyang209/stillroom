@@ -15,6 +15,14 @@ Diary entries stay in this browser's local storage. Do not add sync, accounts, o
 
 **How to apply:** Keep future diary features local-first; any syncing or device backup requires explicit user agreement and an accurate privacy notice.
 
+## AI usage budget framing
+
+Show a $5 monthly app-side usage estimate, not an OpenAI account balance or provider-enforced spend cap. It excludes other OpenAI account usage and older requests without token data.
+
+**Why:** The user chose an app-side estimate and a $5 monthly cap.
+
+**How to apply:** Label the amount as an estimate, state its coverage, and never imply it stops charges at OpenAI.
+
 ## Category framing
 
 Present overload-related categories as optional examples, not a ranked or complete taxonomy. Keep sensory modalities separate from social or task-related demands.

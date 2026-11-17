@@ -90,3 +90,16 @@ export const ListStillroomRecordsResponse = zod.object({
 })
 
 
+/**
+ * @summary Get Stillroom's estimated OpenAI usage for the current UTC month
+ */
+export const GetStillroomMonthlyUsageResponse = zod.object({
+  "source": zod.enum(['app_estimate']),
+  "model": zod.string(),
+  "capUsd": zod.number(),
+  "estimatedUsedUsd": zod.number(),
+  "remainingUsd": zod.number(),
+  "trackedRequests": zod.number().int()
+})
+
+

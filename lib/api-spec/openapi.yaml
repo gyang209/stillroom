@@ -74,6 +74,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StillroomRecordsResponse"
+  /stillroom/usage:
+    get:
+      operationId: getStillroomMonthlyUsage
+      tags: [stillroom]
+      summary: Get Stillroom's estimated OpenAI usage for the current UTC month
+      responses:
+        "200":
+          description: App-side monthly usage estimate and remaining budget
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomMonthlyUsageResponse"
 components:
   schemas:
     HealthStatus:
@@ -203,4 +215,21 @@ components:
         hourlyLimit:
           type: integer
       required: [records, remainingRequests, hourlyLimit]
+    StillroomMonthlyUsageResponse:
+      type: object
+      properties:
+        source:
+          type: string
+          enum: [app_estimate]
+        model:
+          type: string
+        capUsd:
+          type: number
+        estimatedUsedUsd:
+          type: number
+        remainingUsd:
+          type: number
+        trackedRequests:
+          type: integer
+      required: [source, model, capUsd, estimatedUsedUsd, remainingUsd, trackedRequests]
 
