@@ -8,6 +8,7 @@ import pinoHttp from "pino-http";
 import {
   createStillroomRouter,
 } from "./stillroom";
+import type { StillroomSelectedStrategy } from "@workspace/api-zod";
 import type {
   StillroomLogRecord,
   StillroomReservation,
@@ -90,7 +91,7 @@ afterEach(async () => {
 
 async function startTestServer(
   store: MemoryStillroomStore,
-  complete: (narrative: string, contexts: string[]) => Promise<string | null>,
+  complete: (narrative: string, contexts: string[], selectedStrategies: StillroomSelectedStrategy[]) => Promise<string | null>,
 ): Promise<string> {
   const app = express();
   app.use(express.json());
@@ -110,14 +111,20 @@ async function startTestServer(
   return `http://127.0.0.1:${address.port}`;
 }
 
-async function reflect(baseUrl: string, visitor = "visitor-a", narrative = "A busy day") {
+async function reflect(
+  baseUrl: string,
+  visitor = "visitor-a",
+  narrative = "A busy day",
+  contexts: string[] = [],
+  selectedStrategies: StillroomSelectedStrategy[] = [],
+) {
   return fetch(`${baseUrl}/stillroom/reflect`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       "x-test-visitor": visitor,
     },
-    body: JSON.stringify({ narrative, contexts: [], consent: true }),
+    body: JSON.stringify({ narrative, contexts, consent: true, selectedStrategies }),
   });
 }
 
@@ -159,6 +166,67 @@ test("unknown strategy IDs are rejected before they reach the visitor", async ()
   assert.equal(response.status, 502);
   assert.doesNotMatch(body, /unreviewed_action/i);
   assert.equal(store.allRecords()[0]?.status, "failed");
+});
+
+test("Step 1 themes and Step 2 feedback reach AI and are recorded; failed ideas are not repeated", async () => {
+  const store = new MemoryStillroomStore();
+  let received: {
+    narrative: string;
+    contexts: string[];
+    selectedStrategies: StillroomSelectedStrategy[];
+  } | undefined;
+  const selectedStrategies: StillroomSelectedStrategy[] = [
+    { ideaId: "input", outcome: "did_not_help", reflection: "The room still felt too busy." },
+    { ideaId: "pause", outcome: "did_not_help", reflection: "I could not pause right then." },
+  ];
+  const baseUrl = await startTestServer(store, async (narrative, contexts, strategies) => {
+    received = { narrative, contexts, selectedStrategies: strategies };
+    return JSON.stringify({
+      summary: "You tried two ideas and neither felt useful in that moment.",
+      strategyIds: ["one_input", "pause", "ask_support"],
+    });
+  });
+
+  const response = await reflect(
+    baseUrl,
+    "visitor-a",
+    "The room is still loud.",
+    ["Sound and hearing"],
+    selectedStrategies,
+  );
+  const body = await response.json() as {
+    reflection: { summary: string; ideas: Array<{ title: string }> };
+  };
+  assert.equal(response.status, 200);
+  assert.deepEqual(received, {
+    narrative: "The room is still loud.",
+    contexts: ["Sound and hearing"],
+    selectedStrategies,
+  });
+  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask for practical support"]);
+  assert.deepEqual(JSON.parse(store.allRecords()[0]!.input), {
+    narrative: "The room is still loud.",
+    contexts: ["Sound and hearing"],
+    selectedStrategies,
+  });
+});
+
+test("duplicate Step 2 ideas are rejected before calling AI", async () => {
+  const store = new MemoryStillroomStore();
+  let providerCalls = 0;
+  const baseUrl = await startTestServer(store, async () => {
+    providerCalls += 1;
+    return JSON.stringify({ summary: "A tentative reflection.", strategyIds: [] });
+  });
+  const repeated: StillroomSelectedStrategy[] = [
+    { ideaId: "pause", outcome: "not_tried", reflection: "" },
+    { ideaId: "pause", outcome: "helped", reflection: "A different note." },
+  ];
+
+  const response = await reflect(baseUrl, "visitor-a", "A busy day", [], repeated);
+  assert.equal(response.status, 400);
+  assert.equal(providerCalls, 0);
+  assert.equal(store.allRecords().length, 0);
 });
 
 test("six concurrent requests allow at most five in one visitor session per hour", async () => {

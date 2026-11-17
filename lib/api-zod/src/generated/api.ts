@@ -26,12 +26,21 @@ export const createStillroomReflectionBodyContextsItemMax = 100;
 
 export const createStillroomReflectionBodyContextsMax = 10;
 
+export const createStillroomReflectionBodySelectedStrategiesItemReflectionMax = 500;
+
+export const createStillroomReflectionBodySelectedStrategiesMax = 4;
+
 
 
 export const CreateStillroomReflectionBody = zod.object({
   "narrative": zod.string().min(1).max(createStillroomReflectionBodyNarrativeMax),
   "contexts": zod.array(zod.string().max(createStillroomReflectionBodyContextsItemMax)).max(createStillroomReflectionBodyContextsMax),
-  "consent": zod.boolean()
+  "consent": zod.boolean(),
+  "selectedStrategies": zod.array(zod.object({
+  "ideaId": zod.enum(['input', 'pause', 'ground', 'support']),
+  "outcome": zod.enum(['not_tried', 'helped', 'did_not_help', 'unsure']),
+  "reflection": zod.string().max(createStillroomReflectionBodySelectedStrategiesItemReflectionMax)
+})).max(createStillroomReflectionBodySelectedStrategiesMax)
 })
 
 export const createStillroomReflectionResponseReflectionIdeasMax = 3;

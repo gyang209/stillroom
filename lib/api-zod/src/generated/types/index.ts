@@ -18,3 +18,6 @@ export * from './stillroomRecordStatus';
 export * from './stillroomReflection';
 export * from './stillroomReflectionRequest';
 export * from './stillroomReflectionResponse';
+export * from './stillroomSelectedStrategy';
+export * from './stillroomSelectedStrategyIdeaId';
+export * from './stillroomSelectedStrategyOutcome';

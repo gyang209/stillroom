@@ -104,7 +104,25 @@ components:
             maxLength: 100
         consent:
           type: boolean
-      required: [narrative, contexts, consent]
+        selectedStrategies:
+          type: array
+          maxItems: 4
+          items:
+            $ref: "#/components/schemas/StillroomSelectedStrategy"
+      required: [narrative, contexts, consent, selectedStrategies]
+    StillroomSelectedStrategy:
+      type: object
+      properties:
+        ideaId:
+          type: string
+          enum: [input, pause, ground, support]
+        outcome:
+          type: string
+          enum: [not_tried, helped, did_not_help, unsure]
+        reflection:
+          type: string
+          maxLength: 500
+      required: [ideaId, outcome, reflection]
     StillroomIdea:
       type: object
       properties:

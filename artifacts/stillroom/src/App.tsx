@@ -86,6 +86,17 @@ type AiRecord = {
   createdAt: string;
 };
 
+type IdeaOutcome = "not_tried" | "helped" | "did_not_help" | "unsure";
+type SelectedReflectionIdea = { id: string; title: string };
+type ReflectionSnapshotIdea = SelectedReflectionIdea & { outcome: IdeaOutcome; reflection: string };
+
+const ideaOutcomeLabels: Record<IdeaOutcome, string> = {
+  not_tried: "Not tried yet",
+  helped: "Felt useful",
+  did_not_help: "Did not feel useful",
+  unsure: "Not sure",
+};
+
 const momentGroups: MomentGroup[] = [
   {
     id: "sensory-inputs",
@@ -266,25 +277,81 @@ function CategorySources() {
   );
 }
 
-function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContexts: string[]; onOpenRecords: () => void }) {
+function AiReflectionPanel({
+  selectedContexts,
+  selectedIdeas,
+  onOpenRecords,
+}: {
+  selectedContexts: string[];
+  selectedIdeas: SelectedReflectionIdea[];
+  onOpenRecords: () => void;
+}) {
   const [narrative, setNarrative] = useState("");
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reflection, setReflection] = useState<AiReflection | null>(null);
   const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
+  const [ideaFeedback, setIdeaFeedback] = useState<Record<string, { outcome: IdeaOutcome; reflection: string }>>({});
+  const [submittedRequest, setSubmittedRequest] = useState<{
+    narrative: string;
+    contexts: string[];
+    selectedStrategies: ReflectionSnapshotIdea[];
+  } | null>(null);
+  const selectedIdeaTitles = submittedRequest?.selectedStrategies.map((idea) => idea.title) ?? [];
+  const formatList = (items: string[]) => {
+    if (items.length < 2) return items[0] ?? "none";
+    return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+  };
+
+  useEffect(() => {
+    setIdeaFeedback((current) => {
+      const next: Record<string, { outcome: IdeaOutcome; reflection: string }> = {};
+      for (const idea of selectedIdeas) {
+        next[idea.id] = current[idea.id] ?? { outcome: "not_tried", reflection: "" };
+      }
+      const currentIds = Object.keys(current);
+      const nextIds = Object.keys(next);
+      if (
+        currentIds.length === nextIds.length &&
+        nextIds.every((id) => current[id]?.outcome === next[id]?.outcome && current[id]?.reflection === next[id]?.reflection)
+      ) {
+        return current;
+      }
+      return next;
+    });
+  }, [selectedIdeas]);
 
   const createReflection = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     setReflection(null);
+    setSubmittedRequest(null);
     setLoading(true);
+    const requestSnapshot = {
+      narrative: narrative.trim(),
+      contexts: [...selectedContexts],
+      selectedStrategies: selectedIdeas.map((idea) => ({
+        ...idea,
+        outcome: ideaFeedback[idea.id]?.outcome ?? "not_tried" as IdeaOutcome,
+        reflection: ideaFeedback[idea.id]?.reflection.trim() ?? "",
+      })),
+    };
     try {
       const response = await fetch("/api/stillroom/reflect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify({ narrative, contexts: selectedContexts, consent }),
+        body: JSON.stringify({
+          narrative: requestSnapshot.narrative,
+          contexts: requestSnapshot.contexts,
+          consent,
+          selectedStrategies: requestSnapshot.selectedStrategies.map(({ id, outcome, reflection: ideaReflection }) => ({
+            ideaId: id,
+            outcome,
+            reflection: ideaReflection,
+          })),
+        }),
       });
       const payload = await response.json().catch(() => ({})) as {
         error?: string;
@@ -294,6 +361,7 @@ function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContex
       if (!response.ok) throw new Error(payload.error || "Stillroom couldn't create a reflection right now. Please try again later.");
       if (!payload.reflection) throw new Error("The reflection was incomplete. Please try again later.");
       setReflection(payload.reflection);
+      setSubmittedRequest(requestSnapshot);
       setRemainingRequests(payload.remainingRequests ?? null);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Stillroom couldn't create a reflection right now. Please try again later.");
@@ -306,14 +374,65 @@ function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContex
     <section className="sr-ai-panel" aria-labelledby="ai-reflection-title" data-testid="section-ai-reflection">
       <div className="sr-ai-heading">
         <span className="selfreg-step">OPTIONAL · AI REFLECTION</span>
-        <h2 id="ai-reflection-title">A reflection shaped around your words</h2>
-        <p>Describe what’s happening in your own words. The model can connect details in your note and offer a few optional, general ideas.</p>
+        <h2 id="ai-reflection-title">A reflection shaped around your check-in</h2>
+        <p>The model can consider your Step 1 themes, Step 2 ideas, and what you share about them, then offer optional general alternatives.</p>
       </div>
       <div className="sr-ai-data-notice" role="note" data-testid="notice-ai-data">
         <strong>Your AI note is separate from your diary.</strong>
-        <p>Your prompt and AI reply are sent to Replit’s OpenAI integration and saved in the app database. The records page shows this browser session’s AI records and fictional samples. Don’t include names or identifying details. Your diary stays in this browser.</p>
+        <p>Your note, selected check-in themes, selected ideas and feedback are sent to OpenAI (GPT-5 Nano). Stillroom saves the request and AI reply in the app database. They are separate from your local diary. Don’t include names or identifying details.</p>
       </div>
       <form className="sr-ai-form" onSubmit={createReflection}>
+        <p className="sr-ai-context" data-testid="text-ai-selected-context">
+          Step 1 themes included: {selectedContexts.length ? selectedContexts.join(", ") : "none selected"}
+        </p>
+        {selectedIdeas.length > 0 ? (
+          <fieldset className="sr-ai-selected-ideas" data-testid="fieldset-ai-selected-ideas">
+            <legend>Step 2 ideas included in this reflection</legend>
+            {selectedIdeas.map((idea) => {
+              const feedback = ideaFeedback[idea.id] ?? { outcome: "not_tried" as const, reflection: "" };
+              const outcomeId = `ai-idea-outcome-${idea.id}`;
+              const reflectionId = `ai-idea-reflection-${idea.id}`;
+              return (
+                <article className="sr-ai-selected-idea" key={idea.id} data-testid={`card-ai-selected-idea-${idea.id}`}>
+                  <strong>{idea.title}</strong>
+                  <label htmlFor={outcomeId}>How did this idea go?</label>
+                  <select
+                    id={outcomeId}
+                    className="sr-ai-outcome-select"
+                    value={feedback.outcome}
+                    onChange={(event) => setIdeaFeedback((current) => ({
+                      ...current,
+                      [idea.id]: { ...feedback, outcome: event.target.value as IdeaOutcome },
+                    }))}
+                    data-testid={`select-ai-idea-outcome-${idea.id}`}
+                  >
+                    {Object.entries(ideaOutcomeLabels).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                  <label htmlFor={reflectionId}>What would you like the AI to know? <span>optional</span></label>
+                  <textarea
+                    id={reflectionId}
+                    className="diary-note-input sr-ai-idea-reflection"
+                    value={feedback.reflection}
+                    maxLength={500}
+                    onChange={(event) => setIdeaFeedback((current) => ({
+                      ...current,
+                      [idea.id]: { ...feedback, reflection: event.target.value },
+                    }))}
+                    placeholder={`Add a short note about “${idea.title}”…`}
+                    rows={2}
+                    data-testid={`input-ai-idea-reflection-${idea.id}`}
+                  />
+                </article>
+              );
+            })}
+          </fieldset>
+        ) : (
+          <p className="sr-ai-context" data-testid="text-ai-no-selected-ideas">
+            No Step 2 ideas are included. You can add them above or continue without them.
+          </p>
+        )}
         <label className="diary-field-label" htmlFor="ai-narrative">What feels like a lot right now?</label>
         <textarea
           id="ai-narrative"
@@ -326,11 +445,6 @@ function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContex
           placeholder="Share only what you want the AI to consider. You can leave out personal details."
           data-testid="input-ai-narrative"
         />
-        {selectedContexts.length > 0 && (
-          <p className="sr-ai-context" data-testid="text-ai-selected-context">
-            Check-in themes included: {selectedContexts.join(", ")}
-          </p>
-        )}
         <label className="sr-ai-consent">
           <input
             type="checkbox"
@@ -339,7 +453,7 @@ function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContex
             required
             data-testid="checkbox-ai-consent"
           />
-          <span>I understand this note and the AI reply will be sent to the AI service and saved in the app database, separate from my diary.</span>
+          <span>I understand my note, selected themes, chosen ideas, and feedback will be sent to OpenAI, and Stillroom will save the request and AI reply in the app database, separate from my diary.</span>
         </label>
         {error && <div className="sr-ai-error" role="alert" data-testid="status-ai-error">{error}</div>}
         <div className="sr-ai-actions">
@@ -356,6 +470,36 @@ function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContex
         <section className="sr-ai-result" aria-live="polite" aria-labelledby="ai-result-title" data-testid="section-ai-result">
           <span className="sr-ai-draft-label"><Sparkles size={14} /> AI-GENERATED DRAFT · REVIEW AND CHOOSE FOR YOURSELF</span>
           <h3 id="ai-result-title">A possible reflection</h3>
+          {submittedRequest && (
+            <div className="sr-ai-submission-review" data-testid="section-ai-submission-review">
+              <p>
+                <strong>You selected:</strong>{" "}
+                {selectedIdeaTitles.length
+                  ? formatList(selectedIdeaTitles)
+                  : "no Step 2 ideas"}
+                {submittedRequest.contexts.length > 0 && (
+                  <>. Your Step 1 themes were {formatList(submittedRequest.contexts)}</>
+                )}
+                .
+              </p>
+              {submittedRequest.selectedStrategies.length > 0 ? (
+                <ul>
+                  {submittedRequest.selectedStrategies.map((idea) => (
+                    <li key={idea.id}>
+                      <strong>{idea.title}</strong> — {ideaOutcomeLabels[idea.outcome]}.{" "}
+                      {idea.reflection
+                        ? <>You mentioned: “{idea.reflection}”</>
+                        : "No extra reflection was added for this idea."}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No Step 2 idea feedback was included.</p>
+              )}
+              <p><strong>Your note:</strong> {submittedRequest.narrative}</p>
+              <p>Let’s consider some optional next steps.</p>
+            </div>
+          )}
           <p className="sr-ai-summary">{reflection.summary}</p>
           {reflection.ideas.length > 0 ? (
             <div className="sr-ai-ideas">
@@ -379,6 +523,7 @@ function AiReflectionPanel({ selectedContexts, onOpenRecords }: { selectedContex
 
 function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => void; onOpenRecords: () => void }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
+  const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
   const [ideaDone, setIdeaDone] = useState(false);
@@ -400,6 +545,7 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => v
 
   const startAgain = () => {
     setSelectedMoments([]);
+    setSelectedIdeaIds([]);
     setHasExplored(false);
     setChosenIdea(null);
     setIdeaDone(false);
@@ -540,7 +686,7 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => v
                   <div>
                     <span className="selfreg-step">02 <span>·</span> A NEXT STEP</span>
                     <h2 id="ideas-heading">A few things you could try</h2>
-                    <p>These are optional, general ideas—not treatment. Adjust, skip, or stop any one if it doesn’t feel right. They may not suit everyone.</p>
+                    <p>These are optional, general ideas—not treatment. Open an idea to include it in your AI reflection; adjust, skip, or stop any one if it doesn’t feel right.</p>
                   </div>
                   <button className="selfreg-icon-button" type="button" onClick={startAgain} aria-label="Start a fresh check-in" data-testid="button-start-again">
                     <RotateCcw size={17} />
@@ -607,6 +753,19 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => v
                           : <>This feels doable <ArrowRight size={16} /></>}
                       </button>
                     )}
+                    <button
+                      className={`selfreg-try-button${selectedIdeaIds.includes(activeIdea.id) ? " is-done" : ""}`}
+                      type="button"
+                      aria-pressed={selectedIdeaIds.includes(activeIdea.id)}
+                      onClick={() => setSelectedIdeaIds((current) => current.includes(activeIdea.id)
+                        ? current.filter((id) => id !== activeIdea.id)
+                        : [...current, activeIdea.id])}
+                      data-testid={`button-toggle-ai-idea-${activeIdea.id}`}
+                    >
+                      {selectedIdeaIds.includes(activeIdea.id)
+                        ? "Remove from AI reflection"
+                        : "Include in AI reflection"}
+                    </button>
                   </div>
                 )}
                 {!activeIdea && (
@@ -620,6 +779,9 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => v
         </div>
         <AiReflectionPanel
           selectedContexts={selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id)}
+          selectedIdeas={ideas
+            .filter((idea) => selectedIdeaIds.includes(idea.id))
+            .map(({ id, title }) => ({ id, title }))}
           onOpenRecords={onOpenRecords}
         />
 
@@ -1194,8 +1356,23 @@ function RecordsView({ onOpenCheckin, onOpenDiary }: { onOpenCheckin: () => void
 
   const readableInput = (raw: string) => {
     try {
-      const parsed = JSON.parse(raw) as { narrative?: string; contexts?: string[] };
-      return [parsed.narrative, parsed.contexts?.length ? `Check-in themes: ${parsed.contexts.join(", ")}` : ""].filter(Boolean).join("\n\n");
+      const parsed = JSON.parse(raw) as {
+        narrative?: string;
+        contexts?: string[];
+        selectedStrategies?: Array<{ ideaId?: string; outcome?: string; reflection?: string }>;
+      };
+      const selectedStrategyLines = (parsed.selectedStrategies ?? []).map((strategy) => {
+        const title = ideas.find((idea) => idea.id === strategy.ideaId)?.title ?? strategy.ideaId ?? "Selected idea";
+        const outcome = strategy.outcome && strategy.outcome in ideaOutcomeLabels
+          ? ideaOutcomeLabels[strategy.outcome as IdeaOutcome]
+          : strategy.outcome;
+        return `${title}${outcome ? ` — ${outcome}` : ""}${strategy.reflection ? `: ${strategy.reflection}` : ""}`;
+      });
+      return [
+        parsed.narrative,
+        parsed.contexts?.length ? `Check-in themes: ${parsed.contexts.join(", ")}` : "",
+        selectedStrategyLines.length ? `Step 2 ideas:\n${selectedStrategyLines.join("\n")}` : "",
+      ].filter(Boolean).join("\n\n");
     } catch {
       return raw;
     }

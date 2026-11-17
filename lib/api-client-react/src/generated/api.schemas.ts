@@ -13,6 +13,33 @@ export interface ApiError {
   error: string;
 }
 
+export type StillroomSelectedStrategyIdeaId = typeof StillroomSelectedStrategyIdeaId[keyof typeof StillroomSelectedStrategyIdeaId];
+
+
+export const StillroomSelectedStrategyIdeaId = {
+  input: 'input',
+  pause: 'pause',
+  ground: 'ground',
+  support: 'support',
+} as const;
+
+export type StillroomSelectedStrategyOutcome = typeof StillroomSelectedStrategyOutcome[keyof typeof StillroomSelectedStrategyOutcome];
+
+
+export const StillroomSelectedStrategyOutcome = {
+  not_tried: 'not_tried',
+  helped: 'helped',
+  did_not_help: 'did_not_help',
+  unsure: 'unsure',
+} as const;
+
+export interface StillroomSelectedStrategy {
+  ideaId: StillroomSelectedStrategyIdeaId;
+  outcome: StillroomSelectedStrategyOutcome;
+  /** @maxLength 500 */
+  reflection: string;
+}
+
 export interface StillroomReflectionRequest {
   /**
      * @minLength 1
@@ -25,6 +52,8 @@ export interface StillroomReflectionRequest {
      */
   contexts: string[];
   consent: boolean;
+  /** @maxItems 4 */
+  selectedStrategies: StillroomSelectedStrategy[];
 }
 
 export interface StillroomIdea {

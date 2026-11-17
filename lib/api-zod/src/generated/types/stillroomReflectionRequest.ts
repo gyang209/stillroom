@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { StillroomSelectedStrategy } from './stillroomSelectedStrategy';
 
 export interface StillroomReflectionRequest {
   /**
@@ -18,4 +19,6 @@ export interface StillroomReflectionRequest {
      */
   contexts: string[];
   consent: boolean;
+  /** @maxItems 4 */
+  selectedStrategies: StillroomSelectedStrategy[];
 }
