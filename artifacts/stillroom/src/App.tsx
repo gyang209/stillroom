@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -173,6 +173,60 @@ function CareNotice() {
         <p>If you may be in immediate danger, contact local emergency services or a crisis support service where you are.</p>
       </div>
     </aside>
+  );
+}
+
+function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="sr-privacy-dialog"
+      aria-labelledby="privacy-dialog-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      data-testid="dialog-privacy-data"
+    >
+      <div className="sr-privacy-dialog-heading">
+        <div>
+          <span className="selfreg-overline"><span className="selfreg-overline-line" />Privacy &amp; data</span>
+          <h2 id="privacy-dialog-title">Your information, clearly explained</h2>
+        </div>
+        <button type="button" className="sr-privacy-dialog-close" onClick={onClose} aria-label="Close privacy and data information" data-testid="button-close-privacy">
+          <X size={19} />
+        </button>
+      </div>
+      <div className="sr-privacy-dialog-body">
+        <section>
+          <h3>What Stillroom collects</h3>
+          <p><strong>Diary:</strong> Your notes, experiences, strategies, and outcomes are saved in this browser only. They are not sent to Stillroom’s server or OpenAI.</p>
+          <p><strong>Optional AI reflection:</strong> If you consent, the note you submit, selected check-in themes, selected Step 2 ideas, and your feedback about them are sent to OpenAI (GPT-5 Nano). Stillroom stores that request, the AI reply, and a timestamp in its database.</p>
+        </section>
+        <section>
+          <h3>Who can see it</h3>
+          <p><strong>Diary:</strong> Anyone with access to this browser profile may be able to see its saved diary. Browser storage is not encrypted.</p>
+          <p><strong>AI records:</strong> Your real records appear on the AI Records page for this browser session; other ordinary visitors cannot see them there. OpenAI processes the submitted details, and people with access to Stillroom’s app database may be able to view the saved request and reply. Fictional examples are labeled.</p>
+        </section>
+        <section>
+          <h3>How to delete data</h3>
+          <p><strong>Diary:</strong> Open My diary, select the trash icon beside a page, and confirm. To remove all local diary data at once, clear this site’s data in your browser settings. Download a backup first if you may want to keep it.</p>
+          <p className="sr-privacy-dialog-warning"><strong>AI records cannot currently be deleted in the app.</strong> Clearing browser cookies may make them disappear from this session’s records page, but it does not erase the saved copy from Stillroom’s database.</p>
+        </section>
+        <p className="sr-privacy-dialog-reminder">Share only what you choose. Avoid names or details you would not want processed by OpenAI or stored with your AI record.</p>
+      </div>
+    </dialog>
   );
 }
 
@@ -521,7 +575,7 @@ function AiReflectionPanel({
   );
 }
 
-function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => void; onOpenRecords: () => void }) {
+function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpenDiary: () => void; onOpenRecords: () => void; onOpenPrivacy: () => void }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
@@ -551,10 +605,6 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => v
     setIdeaDone(false);
   };
 
-  const scrollToCareNote = () => {
-    document.getElementById("care-note")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   return (
     <main className="selfreg-page" data-testid="page-stillroom-checkin">
       <div className="selfreg-shell">
@@ -574,9 +624,9 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords }: { onOpenDiary: () => v
             <button className="selfreg-nav-button" type="button" onClick={onOpenRecords} data-testid="nav-ai-records">
               <Database size={14} /><span>AI records</span>
             </button>
-            <button className="selfreg-help-link" type="button" onClick={scrollToCareNote} data-testid="button-about-this-tool">
-              <CircleHelp size={16} strokeWidth={1.7} />
-              <span>About this tool</span>
+            <button className="selfreg-help-link" type="button" onClick={onOpenPrivacy} aria-haspopup="dialog" aria-label="Privacy and data information" title="Privacy & data" data-testid="nav-privacy">
+              <ShieldCheck size={16} strokeWidth={1.7} />
+              <span>Privacy</span>
             </button>
           </nav>
         </header>
@@ -815,7 +865,7 @@ function displayDate(date: string) {
     : parsed.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
-function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void; onOpenRecords: () => void }) {
+function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenCheckin: () => void; onOpenRecords: () => void; onOpenPrivacy: () => void }) {
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [readError, setReadError] = useState("");
@@ -1053,6 +1103,9 @@ function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void
             </button>
             <button className="selfreg-nav-button" type="button" onClick={onOpenRecords} data-testid="nav-ai-records">
               <Database size={14} /><span>AI records</span>
+            </button>
+            <button className="selfreg-nav-button" type="button" onClick={onOpenPrivacy} aria-haspopup="dialog" aria-label="Privacy and data information" title="Privacy & data" data-testid="nav-privacy">
+              <ShieldCheck size={14} /><span>Privacy</span>
             </button>
           </nav>
         </header>
@@ -1329,7 +1382,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords }: { onOpenCheckin: () => void
   );
 }
 
-function RecordsView({ onOpenCheckin, onOpenDiary }: { onOpenCheckin: () => void; onOpenDiary: () => void }) {
+function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenCheckin: () => void; onOpenDiary: () => void; onOpenPrivacy: () => void }) {
   const [records, setRecords] = useState<AiRecord[]>([]);
   const [remainingRequests, setRemainingRequests] = useState(5);
   const [loading, setLoading] = useState(true);
@@ -1390,6 +1443,9 @@ function RecordsView({ onOpenCheckin, onOpenDiary }: { onOpenCheckin: () => void
           <nav className="selfreg-header-actions" aria-label="Main navigation">
             <button className="selfreg-nav-button" type="button" onClick={onOpenCheckin} data-testid="nav-checkin"><span>Check-in</span></button>
             <button className="selfreg-nav-button" type="button" onClick={onOpenDiary} data-testid="nav-diary"><BookOpen size={15} /><span>My diary</span></button>
+            <button className="selfreg-nav-button" type="button" onClick={onOpenPrivacy} aria-haspopup="dialog" aria-label="Privacy and data information" title="Privacy & data" data-testid="nav-privacy">
+              <ShieldCheck size={14} /><span>Privacy</span>
+            </button>
           </nav>
         </header>
         <CareNotice />
@@ -1452,13 +1508,21 @@ function RecordsView({ onOpenCheckin, onOpenDiary }: { onOpenCheckin: () => void
 
 function App() {
   const [view, setView] = useState<"checkin" | "diary" | "records">("checkin");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const openCheckin = () => setView("checkin");
   const openDiary = () => setView("diary");
   const openRecords = () => setView("records");
-  if (view === "records") return <RecordsView onOpenCheckin={openCheckin} onOpenDiary={openDiary} />;
-  return view === "checkin"
-    ? <StillroomCheckin onOpenDiary={openDiary} onOpenRecords={openRecords} />
-    : <DiaryView onOpenCheckin={openCheckin} onOpenRecords={openRecords} />;
+  const openPrivacy = () => setPrivacyOpen(true);
+  return (
+    <>
+      {view === "records"
+        ? <RecordsView onOpenCheckin={openCheckin} onOpenDiary={openDiary} onOpenPrivacy={openPrivacy} />
+        : view === "checkin"
+          ? <StillroomCheckin onOpenDiary={openDiary} onOpenRecords={openRecords} onOpenPrivacy={openPrivacy} />
+          : <DiaryView onOpenCheckin={openCheckin} onOpenRecords={openRecords} onOpenPrivacy={openPrivacy} />}
+      {privacyOpen && <PrivacyDataDialog onClose={() => setPrivacyOpen(false)} />}
+    </>
+  );
 }
 
 export default App;
