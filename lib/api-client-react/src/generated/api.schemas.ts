@@ -22,6 +22,13 @@ export const StillroomSelectedStrategyIdeaId = {
   ground: 'ground',
   support: 'support',
   one_task: 'one_task',
+  sound: 'sound',
+  conversation: 'conversation',
+  light: 'light',
+  touch: 'touch',
+  smell: 'smell',
+  breath: 'breath',
+  journal: 'journal',
 } as const;
 
 export type StillroomSelectedStrategyOutcome = typeof StillroomSelectedStrategyOutcome[keyof typeof StillroomSelectedStrategyOutcome];
@@ -56,7 +63,7 @@ export interface StillroomReflectionRequest {
      */
   contexts: string[];
   consent: boolean;
-  /** @maxItems 5 */
+  /** @maxItems 12 */
   selectedStrategies: StillroomSelectedStrategy[];
 }
 
@@ -69,6 +76,12 @@ export interface StillroomIdea {
   title: string;
   suggestion: string;
   fitNote: string;
+  /** @maxItems 4 */
+  steps?: string[];
+  safetyNote?: string;
+  evidenceLabel?: string;
+  evidenceNote?: string;
+  reviewedOn?: string;
   /** @maxItems 3 */
   sources?: StillroomSource[];
 }
@@ -88,6 +101,13 @@ export const StillroomModelReflectionStrategyIdsItem = {
   one_input: 'one_input',
   ask_support: 'ask_support',
   grounding: 'grounding',
+  sound: 'sound',
+  conversation: 'conversation',
+  light: 'light',
+  touch: 'touch',
+  smell: 'smell',
+  breath: 'breath',
+  journal: 'journal',
 } as const;
 
 export interface StillroomModelReflection {

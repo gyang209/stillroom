@@ -15,4 +15,11 @@ export const StillroomSelectedStrategyIdeaId = {
   ground: 'ground',
   support: 'support',
   one_task: 'one_task',
+  sound: 'sound',
+  conversation: 'conversation',
+  light: 'light',
+  touch: 'touch',
+  smell: 'smell',
+  breath: 'breath',
+  journal: 'journal',
 } as const;

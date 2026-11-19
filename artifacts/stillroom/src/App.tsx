@@ -49,6 +49,9 @@ import {
   type StrategyOutcome,
 } from "./lib/diary-storage";
 import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
+import { copingIdeas, toReflectionIdea, type CopingIdea, type CopingIdeaId } from "@workspace/stillroom-content";
+import type { StillroomReflection } from "@workspace/api-client-react";
+import { CopingMethodDetails } from "./components/CopingMethodDetails";
 
 type Moment = {
   id: string;
@@ -63,25 +66,8 @@ type MomentGroup = {
   moments: Moment[];
 };
 
-type Idea = {
-  id: string;
-  title: string;
-  summary: string;
-  detail: string;
-  icon: LucideIcon;
-  tag: string;
-  sources: { label: string; url: string }[];
-};
-
-type AiReflection = {
-  summary: string;
-  ideas: {
-    title: string;
-    suggestion: string;
-    fitNote: string;
-    sources?: { label: string; url: string }[];
-  }[];
-};
+type Idea = CopingIdea & { icon: LucideIcon };
+type AiReflection = StillroomReflection;
 
 type AiRecord = {
   id: number;
@@ -168,62 +154,12 @@ const momentGroups: MomentGroup[] = [
 ];
 const moments = momentGroups.flatMap((group) => group.moments);
 
-const ideas: Idea[] = [
-  {
-    id: "input",
-    title: "Change one thing around you",
-    summary: "Change one thing around you, if you want.",
-    detail: "If it is safe, change one thing that feels uncomfortable: lower a device’s volume, look away from a screen, or ask for more personal space. Keep sounds and information you need to stay safe. You can skip this idea.",
-    icon: Headphones,
-    tag: "A small environment shift",
-    sources: [
-      { label: "Norfolk and Suffolk NHS: Sound and hearing", url: "https://www.nsft.nhs.uk/auditory-sensory-processing" },
-      { label: "NHS England: Sensory-friendly resource pack", url: "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" },
-      { label: "Leicestershire NHS: Supporting sensory needs", url: "https://www.leicspart.nhs.uk/autism-space/health-and-lifestyle/strategies-for-supporting-sensory-processing-needs" },
-    ],
-  },
-  {
-    id: "pause",
-    title: "Take a short break",
-    summary: "Take a short break, if you want.",
-    detail: "You could pause between tasks or sit somewhere comfortable. There is no special way to sit or breathe. Start again when you are ready.",
-    icon: Pause,
-    tag: "Low effort",
-    sources: [{ label: "CDC guidance on managing stress", url: "https://www.cdc.gov/mental-health/living-with/index.html" }],
-  },
-  {
-    id: "ground",
-    title: "Notice one simple thing",
-    summary: "Look at one ordinary thing nearby.",
-    detail: "You could notice a table, a color, or your feet on the floor. If this does not feel good, stop or choose another idea.",
-    icon: Leaf,
-    tag: "Optional, at your pace",
-    sources: [{ label: "WHO: Doing What Matters in Times of Stress", url: "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1" }],
-  },
-  {
-    id: "support",
-    title: "Ask someone you trust for help",
-    summary: "Ask someone you trust for help.",
-    detail: "You could ask someone to sit with you or make the room quieter. Share only what you want to share.",
-    icon: MessageCircle,
-    tag: "Connection",
-    sources: [
-      { label: "NHS: Anxiety, fear and panic", url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic" },
-      { label: "CDC: Managing stress", url: "https://www.cdc.gov/mental-health/living-with" },
-    ],
-  },
-  {
-    id: "one_task",
-    title: "Choose one small next step",
-    summary: "Pick one small task, if that fits.",
-    detail: "If many tasks or changes feel hard, you could choose one small next step and leave the rest for later. Skip this if it does not fit.",
-    icon: Check,
-    tag: "One thing at a time",
-    sources: [
-      { label: "NHS: Anxiety, fear and panic", url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic" },
-    ],
-  },
-];
+const ideaIcons: Record<CopingIdeaId, LucideIcon> = {
+  input: Headphones, sound: Volume2, conversation: MessageCircle,
+  light: Sun, touch: Hand, smell: Coffee, ground: Leaf,
+  breath: Wind, one_task: Check, pause: Pause, support: MessageCircle, journal: BookOpen,
+};
+const ideas: Idea[] = copingIdeas.map((idea) => ({ ...idea, icon: ideaIcons[idea.id] }));
 
 function CareNotice() {
   return (
@@ -760,16 +696,7 @@ function AiReflectionPanel({
               {reflection.ideas.map((idea, index) => (
                 <article className="sr-ai-idea" key={`${idea.title}-${index}`}>
                   <strong>{idea.title}</strong>
-                  <p>{idea.suggestion}</p>
-                  <small>{idea.fitNote}</small>
-              {idea.sources?.length ? (
-                <div className="sr-ai-idea-sources" aria-label={`Sources for ${idea.title}`}>
-                  <span>Sources:</span>
-                  {idea.sources.map((source) => (
-                    <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
-                  ))}
-                </div>
-              ) : null}
+              <CopingMethodDetails idea={idea} />
                 </article>
               ))}
             </div>
@@ -804,24 +731,14 @@ function StillroomCheckin({
   const [hasExplored, setHasExplored] = useState(false);
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
   const [ideaDone, setIdeaDone] = useState(false);
+  const [showAllIdeas, setShowAllIdeas] = useState(false);
   const stepTwoRef = useRef<HTMLElement | null>(null);
   const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger, otherDetails });
   const recommendedIdeaIds = new Set<string>(stepThreeRanking.recommendedIds);
   const orderedIdeas = stepThreeRanking.orderedIds
     .map((id) => ideas.find((idea) => idea.id === id))
-    .filter((idea): idea is Idea => Boolean(idea))
-    .map((idea) => {
-      const soundMentioned = selectedMoments.includes("noise") ||
-        /\b(sound|sounds|noise|noisy|loud|alarm|voices?|music|traffic|shouting|bang)\b/i.test(`${trigger} ${otherDetails}`);
-      if (idea.id === "input" && soundMentioned) {
-        return {
-          ...idea,
-          summary: "If it is safe, reduce one sound.",
-          detail: "You mentioned sound. If it is safe, lower an optional device’s volume or move a little farther from the sound. Keep alarms, traffic, and instructions you need to hear. Do not force yourself to stay near a painful sound. Skip this if moving or changing the sound is not safe.",
-        };
-      }
-      return idea;
-    });
+    .filter((idea): idea is Idea => Boolean(idea));
+  const visibleIdeas = showAllIdeas ? orderedIdeas : orderedIdeas.slice(0, 3);
   const activeIdea = orderedIdeas.find((idea) => idea.id === chosenIdea);
 
   const toggleMoment = (id: string) => {
@@ -834,6 +751,7 @@ function StillroomCheckin({
 
   const exploreIdeas = () => {
     setHasExplored(true);
+    setShowAllIdeas(false);
     setChosenIdea(null);
     setIdeaDone(false);
   };
@@ -845,6 +763,7 @@ function StillroomCheckin({
   };
 
   const startAgain = () => {
+    setShowAllIdeas(false);
     setSelectedMoments([]);
     setSelectedIdeaIds([]);
     setOtherDetails("");
@@ -1088,11 +1007,12 @@ function StillroomCheckin({
                 )}
                 <details className="selfreg-idea-evidence">
                   <summary>About these sources</summary>
-                  <p>These ideas draw on public NHS, CDC, and WHO guidance. Some sensory advice was written for autistic people or care settings. It does not mean you have a condition, and it may not fit you. These sources do not prove that an idea will work for you.</p>
+                  <p>These ideas draw on public NHS and WHO guidance and peer-reviewed studies. Some advice was written for autistic people, clinical groups, or work and study settings. It does not mean you have a condition, and it may not fit you. Each idea explains its evidence limits.</p>
                   <p>We checked the linked guidance when building this list. This step does not search the web live or use AI. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
+                  <p>Sources reviewed 19 November 2026. These app steps are adaptations, not tested treatments. No option is guaranteed to help or be safe for everyone.</p>
                 </details>
-                <div className="selfreg-idea-list" role="group" aria-label={recommendedIdeaIds.size ? "Optional ideas sorted from your answers" : "Optional general coping ideas"}>
-                  {orderedIdeas.map((idea, index) => {
+                <div id="step-three-idea-list" className="selfreg-idea-list" role="group" aria-label={recommendedIdeaIds.size ? "Optional ideas sorted from your answers" : "Optional general coping ideas"}>
+                  {visibleIdeas.map((idea, index) => {
                     const Icon = idea.icon;
                     const selected = chosenIdea === idea.id;
                     const mayFit = recommendedIdeaIds.has(idea.id);
@@ -1108,7 +1028,7 @@ function StillroomCheckin({
                         aria-expanded={selected}
                         data-testid={`button-idea-${idea.id}`}
                       >
-                        <span className="selfreg-idea-number">0{index + 1}</span>
+                        <span className="selfreg-idea-number">{String(index + 1).padStart(2, "0")}</span>
                         <span className="selfreg-idea-icon"><Icon size={18} strokeWidth={1.7} /></span>
                         <span className="selfreg-idea-copy">
                           <strong>{idea.title}</strong>
@@ -1120,28 +1040,30 @@ function StillroomCheckin({
                     );
                   })}
                 </div>
+                <button
+                  type="button"
+                  className="selfreg-more-ideas"
+                  aria-expanded={showAllIdeas}
+                  aria-controls="step-three-idea-list"
+                  onClick={() => {
+                    if (showAllIdeas && !orderedIdeas.slice(0, 3).some((idea) => idea.id === chosenIdea)) setChosenIdea(null);
+                    setShowAllIdeas((current) => !current);
+                  }}
+                  data-testid="button-more-coping-ideas"
+                >
+                  {showAllIdeas ? "Show fewer ideas" : `See ${orderedIdeas.length - 3} more ideas`}
+                </button>
                 {activeIdea && (
                   <div className="selfreg-idea-detail" data-testid={`detail-idea-${activeIdea.id}`}>
                     <div className="selfreg-detail-top">
-                      <span>{activeIdea.tag}</span>
+                      <span>Optional self-help · not treatment</span>
                       <button type="button" onClick={() => { setChosenIdea(null); setIdeaDone(false); }} aria-label="Close idea details" data-testid="button-close-idea-details">
                         <X size={16} />
                       </button>
                     </div>
-                    <p>{activeIdea.detail}</p>
-                    <div className="selfreg-idea-sources" aria-label={`Sources for ${activeIdea.title}`}>
-                      <span>Source{activeIdea.sources.length === 1 ? "" : "s"}:</span>
-                      {activeIdea.sources.map((source) => (
-                        <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">
-                          {source.label}
-                        </a>
-                      ))}
-                    </div>
+                    <h3 className="selfreg-active-idea-title">{activeIdea.title}</h3>
+                    <CopingMethodDetails idea={toReflectionIdea(activeIdea)} />
                     {activeIdea.id === "pause" && <GuidedPause />}
-                    {activeIdea.id === "ground" && (
-                      <div className="selfreg-skip-note"><Minus size={14} />Not for you? Skip it or choose another idea.</div>
-                    )}
-                    {activeIdea.id !== "pause" && (
                       <button
                         className={`selfreg-try-button${ideaDone ? " is-done" : ""}`}
                         type="button"
@@ -1153,7 +1075,6 @@ function StillroomCheckin({
                           ? <><CheckCircle2 size={17} /> I’ve chosen this for now</>
                           : <>This feels doable <ArrowRight size={16} /></>}
                       </button>
-                    )}
                     <button
                       className={`selfreg-try-button${selectedIdeaIds.includes(activeIdea.id) ? " is-done" : ""}`}
                       type="button"
@@ -1875,15 +1796,8 @@ function RecordsView({
                         <p>{reflection.summary}</p>
                         {reflection.ideas.map((idea, index) => (
                           <div className="sr-record-idea" key={`${idea.title}-${index}`}>
-                            <b>{idea.title}</b><p>{idea.suggestion}</p><small>{idea.fitNote}</small>
-                            {idea.sources?.length ? (
-                              <div className="sr-record-idea-sources" aria-label={`Sources for ${idea.title}`}>
-                                <span>Sources:</span>
-                                {idea.sources.map((source) => (
-                                  <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
-                                ))}
-                              </div>
-                            ) : null}
+                            <b>{idea.title}</b>
+                            <CopingMethodDetails idea={idea} />
                           </div>
                         ))}
                       </>

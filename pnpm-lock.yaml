@@ -181,6 +181,9 @@ importers:
       '@workspace/db':
         specifier: workspace:*
         version: link:../../lib/db
+      '@workspace/stillroom-content':
+        specifier: workspace:*
+        version: link:../../lib/stillroom-content
       cookie-parser:
         specifier: ^1.4.7
         version: 1.4.7
@@ -533,6 +536,9 @@ importers:
       '@workspace/api-client-react':
         specifier: workspace:*
         version: link:../../lib/api-client-react
+      '@workspace/stillroom-content':
+        specifier: workspace:*
+        version: link:../../lib/stillroom-content
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -664,6 +670,8 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 25.9.9
+
+  lib/stillroom-content: {}
 
   scripts:
     devDependencies:

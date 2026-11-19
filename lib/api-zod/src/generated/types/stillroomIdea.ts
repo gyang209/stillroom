@@ -11,6 +11,12 @@ export interface StillroomIdea {
   title: string;
   suggestion: string;
   fitNote: string;
+  /** @maxItems 4 */
+  steps?: string[];
+  safetyNote?: string;
+  evidenceLabel?: string;
+  evidenceNote?: string;
+  reviewedOn?: string;
   /** @maxItems 3 */
   sources?: StillroomSource[];
 }

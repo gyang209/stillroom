@@ -22,6 +22,6 @@ export interface StillroomReflectionRequest {
      */
   contexts: string[];
   consent: boolean;
-  /** @maxItems 5 */
+  /** @maxItems 12 */
   selectedStrategies: StillroomSelectedStrategy[];
 }

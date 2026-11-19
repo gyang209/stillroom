@@ -126,7 +126,7 @@ components:
           type: boolean
         selectedStrategies:
           type: array
-          maxItems: 5
+          maxItems: 12
           items:
             $ref: "#/components/schemas/StillroomSelectedStrategy"
       required: [narrative, contexts, consent, selectedStrategies]
@@ -135,7 +135,7 @@ components:
       properties:
         ideaId:
           type: string
-          enum: [input, pause, ground, support, one_task]
+          enum: [input, pause, ground, support, one_task, sound, conversation, light, touch, smell, breath, journal]
         outcome:
           type: string
           enum: [not_tried, helped, did_not_help, unsure]
@@ -160,6 +160,19 @@ components:
         suggestion:
           type: string
         fitNote:
+          type: string
+        steps:
+          type: array
+          maxItems: 4
+          items:
+            type: string
+        safetyNote:
+          type: string
+        evidenceLabel:
+          type: string
+        evidenceNote:
+          type: string
+        reviewedOn:
           type: string
         sources:
           type: array
@@ -191,7 +204,7 @@ components:
           uniqueItems: true
           items:
             type: string
-            enum: [pause, one_task, one_input, ask_support, grounding]
+            enum: [pause, one_task, one_input, ask_support, grounding, sound, conversation, light, touch, smell, breath, journal]
       required: [summary, strategyIds]
     StillroomReflectionResponse:
       type: object

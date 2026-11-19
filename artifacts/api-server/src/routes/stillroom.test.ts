@@ -8,7 +8,12 @@ import pinoHttp from "pino-http";
 import {
   createStillroomRouter,
 } from "./stillroom";
-import type { StillroomSelectedStrategy } from "@workspace/api-zod";
+import {
+  CreateStillroomReflectionBody,
+  CreateStillroomReflectionResponse,
+  type StillroomSelectedStrategy,
+} from "@workspace/api-zod";
+import { copingIdeas, toReflectionIdea } from "@workspace/stillroom-content";
 import type {
   StillroomLogRecord,
   StillroomReservation,
@@ -252,8 +257,8 @@ test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are record
       trigger: "A crowded, noisy room.",
     },
   });
-  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask someone for help"]);
-  assert.equal(body.reflection.ideas[0]?.sources?.[0]?.url, "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic");
+  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask someone you trust for help"]);
+  assert.equal(body.reflection.ideas[0]?.sources?.[0]?.url, "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/");
   assert.deepEqual(JSON.parse(store.allRecords()[0]!.input), {
     narrative: "The room is still loud.",
     otherDetails: "My skin feels prickly.",
@@ -287,8 +292,63 @@ test("AI can select grounding and source links come from the reviewed catalog", 
     "Notice one simple thing",
   ]);
   assert.ok(body.reflection.ideas.every((idea) => (idea.sources?.length ?? 0) > 0));
-  assert.ok(body.reflection.ideas[0]?.sources?.some((source) => source.url.includes("nsft.nhs.uk")));
+  assert.ok(body.reflection.ideas[0]?.sources?.some((source) => source.url.includes("leicspart.nhs.uk")));
   assert.ok(body.reflection.ideas[1]?.sources?.some((source) => source.url.includes("who.int")));
+});
+
+test("all catalog selections fit the API and new replies use exactly the same reviewed text", async () => {
+  const store = new MemoryStillroomStore();
+  const selectedStrategies = copingIdeas.map(({ id }) => ({
+    ideaId: id, outcome: "not_tried" as const, reflection: `I have not tried ${id}.`,
+  }));
+  const request = CreateStillroomReflectionBody.parse({
+    narrative: "Light and noise are hard today.", contexts: ["Sounds", "Lights and screens"],
+    consent: true, selectedStrategies,
+  });
+  assert.equal(request.selectedStrategies.length, 12);
+  assert.equal(new Set(copingIdeas.map((idea) => idea.id)).size, copingIdeas.length);
+  assert.equal(new Set(copingIdeas.map((idea) => idea.modelId)).size, copingIdeas.length);
+  const responseIds = ["sound", "light", "breath"];
+  const baseUrl = await startTestServer(store, async (_narrative, _contexts, received) => {
+    assert.deepEqual(received, selectedStrategies);
+    return JSON.stringify({ summary: "You selected a few ideas you have not tried.", strategyIds: responseIds });
+  });
+  const response = await reflect(baseUrl, "visitor-a", request.narrative, request.contexts, selectedStrategies);
+  assert.equal(response.status, 200);
+  const payload = CreateStillroomReflectionResponse.parse(await response.json());
+  assert.deepEqual(payload.reflection.ideas, responseIds.map((id) => toReflectionIdea(copingIdeas.find((idea) => idea.modelId === id)!)));
+  assert.equal(JSON.parse(store.allRecords()[0]!.input).selectedStrategies.length, 12);
+  assert.deepEqual((store.allRecords()[0]!.output as { ideas: unknown[] }).ideas, payload.reflection.ideas);
+});
+
+test("unhelpful specific options cannot be repeated through the legacy generic alternative", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "You said the sound change did not help.",
+    strategyIds: ["sound", "one_input", "ask_support"],
+  }));
+  const response = await reflect(baseUrl, "visitor-a", "Still uncomfortable", ["Sounds"], [
+    { ideaId: "sound", outcome: "did_not_help", reflection: "Turning it down did not help." },
+  ]);
+  assert.equal(response.status, 200);
+  const payload = CreateStillroomReflectionResponse.parse(await response.json());
+  assert.deepEqual(payload.reflection.ideas, [toReflectionIdea(copingIdeas.find((idea) => idea.id === "support")!)]);
+});
+
+test("all reviewed strategies are selectable and return source and safety metadata", async () => {
+  // One isolated fake visitor per request avoids touching real quotas or calling a provider.
+  const store = new MemoryStillroomStore();
+  let nextId = "";
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "Here is an optional idea.", strategyIds: [nextId],
+  }));
+  for (const idea of copingIdeas) {
+    nextId = idea.modelId;
+    const response = await reflect(baseUrl, `catalog-${idea.id}`);
+    assert.equal(response.status, 200, idea.id);
+    const payload = CreateStillroomReflectionResponse.parse(await response.json());
+    assert.deepEqual(payload.reflection.ideas, [toReflectionIdea(idea)]);
+  }
 });
 
 test("other check-in details can be sent without repeating them in the AI note", async () => {

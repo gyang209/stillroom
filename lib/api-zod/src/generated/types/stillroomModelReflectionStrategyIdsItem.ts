@@ -15,4 +15,11 @@ export const StillroomModelReflectionStrategyIdsItem = {
   one_input: 'one_input',
   ask_support: 'ask_support',
   grounding: 'grounding',
+  sound: 'sound',
+  conversation: 'conversation',
+  light: 'light',
+  touch: 'touch',
+  smell: 'smell',
+  breath: 'breath',
+  journal: 'journal',
 } as const;

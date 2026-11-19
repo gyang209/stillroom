@@ -275,6 +275,21 @@
 .selfreg-idea-evidence { margin-top: 12px; color: #405f50; font-size: 14px; line-height: 1.6; }
 .selfreg-idea-evidence summary { cursor: pointer; font-weight: 600; }
 .selfreg-idea-evidence p { margin: 8px 0; }
+.selfreg-more-ideas { display: block; min-height: 44px; margin: 12px 0; padding: 8px 12px; border: 1px solid #789582; border-radius: 4px; background: #fbfaf5; color: #294d3d; font: inherit; font-weight: 600; cursor: pointer; }
+.selfreg-active-idea-title { margin: 10px 0; font-size: 18px; color: #243f32; }
+.sr-method-details { color: #344d40; font-size: 15px; line-height: 1.65; }
+.sr-method-details .sr-method-steps { margin: 10px 0; padding-left: 24px; }
+.sr-method-steps li + li { margin-top: 8px; }
+.selfreg-page .sr-method-details .sr-method-safety { margin: 12px 0; padding: 10px 12px; border-left: 3px solid #815238; background: #f7efe5; color: #513c2f; font-size: 14px; line-height: 1.6; }
+.sr-method-evidence { margin: 12px 0; font-size: 14px; line-height: 1.6; }
+.sr-method-evidence summary { cursor: pointer; font-weight: 600; }
+.sr-method-evidence summary span { font-weight: 400; }
+.sr-method-evidence p { margin: 8px 0; }
+.sr-method-sources { padding-top: 10px; border-top: 1px solid #cbd5c9; font-size: 14px; }
+.sr-method-sources ul { padding-left: 18px; margin: 6px 0 12px; }
+.sr-method-sources li + li { margin-top: 8px; }
+.sr-method-sources a { color: #294d3d; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.sr-method-sources a:focus-visible, .selfreg-more-ideas:focus-visible { outline: 3px solid #335f4a; outline-offset: 3px; }
 .selfreg-idea-chevron { color: #6e8477; transition: transform .18s ease; flex: 0 0 auto; }
 .selfreg-idea.is-chosen .selfreg-idea-chevron { transform: rotate(90deg); }
 .selfreg-idea-detail { background: rgba(251, 250, 245, .78); border: 1px solid rgba(49, 95, 80, .18); padding: 13px 14px 12px; margin-top: 12px; border-radius: 4px; animation: sr-reveal .22s ease both; }
@@ -568,7 +583,7 @@
 .sr-ai-submission-review ul { display: grid; gap: 6px; margin: 6px 0 9px; padding-left: 18px; }
 .sr-ai-submission-review li { overflow-wrap: anywhere; }
 .sr-ai-summary { margin: 0; color: #3f584c; font-size: 12px; line-height: 1.6; }
-.sr-ai-ideas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+.sr-ai-ideas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
 .sr-ai-idea { padding: 12px; border: 1px solid #dbe2d5; border-radius: 4px; background: #fffef9; }
 .sr-ai-idea strong { color: #395b49; font-size: 11px; }
 .sr-ai-idea p { margin: 6px 0; color: #4e6658; font-size: 10px; line-height: 1.55; }

@@ -34,7 +34,7 @@ export const createStillroomReflectionBodyContextsMax = 10;
 
 export const createStillroomReflectionBodySelectedStrategiesItemReflectionMax = 500;
 
-export const createStillroomReflectionBodySelectedStrategiesMax = 5;
+export const createStillroomReflectionBodySelectedStrategiesMax = 12;
 
 
 
@@ -46,11 +46,13 @@ export const CreateStillroomReflectionBody = zod.object({
   "contexts": zod.array(zod.string().max(createStillroomReflectionBodyContextsItemMax)).max(createStillroomReflectionBodyContextsMax),
   "consent": zod.boolean(),
   "selectedStrategies": zod.array(zod.object({
-  "ideaId": zod.enum(['input', 'pause', 'ground', 'support', 'one_task']),
+  "ideaId": zod.enum(['input', 'pause', 'ground', 'support', 'one_task', 'sound', 'conversation', 'light', 'touch', 'smell', 'breath', 'journal']),
   "outcome": zod.enum(['not_tried', 'helped', 'did_not_help', 'unsure']),
   "reflection": zod.string().max(createStillroomReflectionBodySelectedStrategiesItemReflectionMax)
 })).max(createStillroomReflectionBodySelectedStrategiesMax)
 })
+
+export const createStillroomReflectionResponseReflectionIdeasItemStepsMax = 4;
 
 export const createStillroomReflectionResponseReflectionIdeasItemSourcesMax = 3;
 
@@ -65,6 +67,11 @@ export const CreateStillroomReflectionResponse = zod.object({
   "title": zod.string(),
   "suggestion": zod.string(),
   "fitNote": zod.string(),
+  "steps": zod.array(zod.string()).max(createStillroomReflectionResponseReflectionIdeasItemStepsMax).optional(),
+  "safetyNote": zod.string().optional(),
+  "evidenceLabel": zod.string().optional(),
+  "evidenceNote": zod.string().optional(),
+  "reviewedOn": zod.string().optional(),
   "sources": zod.array(zod.object({
   "label": zod.string(),
   "url": zod.string().url()
@@ -78,6 +85,8 @@ export const CreateStillroomReflectionResponse = zod.object({
 /**
  * @summary List this browser session's AI records and sample records
  */
+export const listStillroomRecordsResponseRecordsItemOutputOneIdeasItemStepsMax = 4;
+
 export const listStillroomRecordsResponseRecordsItemOutputOneIdeasItemSourcesMax = 3;
 
 export const listStillroomRecordsResponseRecordsItemOutputOneIdeasMax = 3;
@@ -94,6 +103,11 @@ export const ListStillroomRecordsResponse = zod.object({
   "title": zod.string(),
   "suggestion": zod.string(),
   "fitNote": zod.string(),
+  "steps": zod.array(zod.string()).max(listStillroomRecordsResponseRecordsItemOutputOneIdeasItemStepsMax).optional(),
+  "safetyNote": zod.string().optional(),
+  "evidenceLabel": zod.string().optional(),
+  "evidenceNote": zod.string().optional(),
+  "reviewedOn": zod.string().optional(),
   "sources": zod.array(zod.object({
   "label": zod.string(),
   "url": zod.string().url()
