@@ -1,0 +1,123 @@
+{
+  "sources": [
+    {
+      "key": "gapfill-fincham-meta",
+      "title": "Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/",
+      "publicationDate": "2023-01-09",
+      "tier": "Tier 1 — peer-reviewed systematic review and meta-analysis of randomized controlled trials",
+      "evidencePath": "research/sources/gapfill-selfhelp-breathing-evidence-01-fincham-meta-analysis.md",
+      "evidenceType": "Meta-analysis of RCTs",
+      "scope": "Primary outcome was self-reported stress after breathwork vs non-breathwork controls: 12 RCTs, 785 analysed adults. Studies covered nonclinical, physical-health, and one mental-health sample; interventions included ten primarily slow-paced and two fast-paced studies, with estimated total practice ranging 80–5,625 minutes. Secondary syntheses examined anxiety and depression."
+    },
+    {
+      "key": "gapfill-balban-trial",
+      "title": "Brief structured respiration practices enhance mood and reduce physiological arousal",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/",
+      "publicationDate": "2023",
+      "tier": "Tier 1 — peer-reviewed randomized controlled trial",
+      "evidencePath": "research/sources/gapfill-selfhelp-breathing-evidence-02-balban-trial.md",
+      "evidenceType": "Remote, repeated-measures RCT",
+      "scope": "Adults 18+ were randomized to one of three structured five-minute daily breathing exercises or mindfulness meditation for 28 days. Of 108 enrolled, 100 participants were analyzed (78 breathwork, 22 meditation). People with specified self-reported moderate-to-severe psychiatric or medical conditions were excluded. The cyclic-sighing protocol included a second maximal inhale and slow full exhale; it is not an unforced gentle-breathing protocol."
+    },
+    {
+      "key": "gapfill-nhs-breathing",
+      "title": "Breathing exercises for stress",
+      "url": "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress",
+      "publicationDate": "Not stated on fetched page",
+      "tier": "Tier 1 — UK public health service (NHS)",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-01-nhs-breathing.md",
+      "evidenceType": "Public self-help guidance, not a trial",
+      "scope": "General stress self-help. Recommends letting the breath flow as deeply as comfortable without forcing it; guidance does not establish optimal dose or efficacy for sensory overload."
+    },
+    {
+      "key": "gapfill-who-stress-guide",
+      "title": "Doing What Matters in Times of Stress: An Illustrated Guide",
+      "url": "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1",
+      "publicationDate": "2020",
+      "tier": "Tier 1 — World Health Organization public-health guidance",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-04-who-grounding-guide.md",
+      "evidenceType": "Illustrated self-help guide, not an efficacy trial",
+      "scope": "General stress-management guidance. Warns that breathing too deeply, hard, or quickly may trigger panic, anxiety, dizziness, or light-headedness; dizziness guidance says not to take deep breaths."
+    },
+    {
+      "key": "gapfill-chin-brief-review",
+      "title": "A systematic review of brief respiratory, embodiment, cognitive, and mindfulness interventions to reduce state anxiety",
+      "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1412928/full",
+      "publicationDate": "2024-06-11",
+      "tier": "Tier 1 — peer-reviewed systematic review and meta-analysis of RCTs",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-03-brief-interventions-review.md",
+      "evidenceType": "Systematic review/meta-analysis of acute RCT interventions",
+      "scope": "Twelve RCT reports in adults without medical diagnoses; brief breathing-only approaches produced inconsistent state-anxiety results, ranging from large to no effects by technique. It is distinct from the broader Fincham synthesis of stress and longer/more varied practice."
+    },
+    {
+      "key": "gapfill-nhsinform-snippet",
+      "title": "Tips for doing breathing and relaxation exercises",
+      "url": "https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/tips-for-doing-breathing-and-relaxation-exercises",
+      "publicationDate": "Not stated in search result",
+      "tier": "Tier 1 — NHS Scotland public-health service",
+      "evidencePath": "research/sources/gapfill-snippets.md",
+      "evidenceType": "Search-result snippet for public self-help guidance",
+      "scope": "Snippet says breathing and relaxation exercises may help with stress/anxiety; it does not specify technique, dose, or safety."
+    }
+  ],
+  "findings": [
+    {
+      "claim": "The 2023 Fincham meta-analysis supports a small-to-medium average reduction in post-intervention self-reported stress versus non-breathwork controls (12 RCTs, Hedges' g = -0.35, 95% CI -0.55 to -0.14; I² = 42%). This pooled estimate is for heterogeneous breathwork, not an estimate for one gentle breathing script or sensory overload.",
+      "sourceKeys": ["gapfill-fincham-meta"]
+    },
+    {
+      "claim": "In that meta-analysis, 10 of 12 stress-outcome trials primarily used slow-paced breathing and two used fast-paced breathing. Samples included five nonclinical studies, six physical-health studies, and only one mental-health study; the significant result was found in nonclinical, but not physical-health or the single mental-health sample. Estimated total intervention/home-practice time spanned 80–5,625 minutes, and duration or frequency did not significantly correlate with effect size. These data do not define an optimal brief dose.",
+      "sourceKeys": ["gapfill-fincham-meta"]
+    },
+    {
+      "claim": "The same review found small-to-medium pooled effects on anxiety (20 studies, g = -0.32, 95% CI -0.48 to -0.16; I² = 51%) and depression (18 studies, g = -0.40, 95% CI -0.58 to -0.22; I² = 58%). These secondary pooled results are not proof that a specific brief breathing exercise treats an anxiety or depressive disorder.",
+      "sourceKeys": ["gapfill-fincham-meta"]
+    },
+    {
+      "claim": "Safety evidence in the Fincham review is weak: only four included studies (six counting secondary-outcome studies) actively reported adverse events. A small subgroup in one fast-paced breathwork study with unipolar/bipolar depression reported hot flushes, shortness of breath, and/or sweating; they continued, and none left because of adverse effects. Incomplete monitoring means non-reporting cannot establish absence of harm.",
+      "sourceKeys": ["gapfill-fincham-meta"]
+    },
+    {
+      "claim": "Balban et al. randomized adult participants to cyclic sighing, box breathing, cyclic hyperventilation with retention, or mindfulness meditation for five minutes once daily over 28 days. The analyzed comparison was 78 breathwork participants versus 22 meditation participants; both groups showed immediate pre/post changes in affect and state anxiety, while breathwork's advantage over meditation was for positive affect and respiratory-rate reduction, not state-anxiety change. This active-comparator trial does not isolate a general benefit versus no intervention.",
+      "sourceKeys": ["gapfill-balban-trial"]
+    },
+    {
+      "claim": "Balban trial eligibility limits transfer: it enrolled adults able to participate remotely in English and excluded self-reported moderate-to-severe conditions considered potentially exacerbated, including heart disease, glaucoma, seizure history, pregnancy, psychosis, suicidality, bipolar disorder, and substance-use disorders. Most participants came from a Stanford undergraduate psychology class. Ten percent reported exercise-related negative experiences in an optional debriefing questionnaire; this was not described as systematic adverse-event surveillance, and the available report does not characterize those experiences.",
+      "sourceKeys": ["gapfill-balban-trial"]
+    },
+    {
+      "claim": "The trial's cyclic-sighing instructions included a second inhale to maximally fill the lungs and slow, full exhalation. Do not present this exact protocol as gentle or force-free public-app breathing; any soft, natural-breath noticing script is an adaptation, not a tested Balban protocol.",
+      "sourceKeys": ["gapfill-balban-trial", "gapfill-nhs-breathing"]
+    },
+    {
+      "claim": "The apparent evidence mismatch reflects different questions: the Fincham review pools varied breathwork programs and outcomes such as post-program stress, anxiety, and depression; the brief-intervention review examines acute state-anxiety effects and finds breathing-alone results inconsistent across techniques. Neither gives a single, established optimal gentle-breathing dose or proves benefit for sensory overload.",
+      "sourceKeys": ["gapfill-fincham-meta", "gapfill-chin-brief-review"]
+    },
+    {
+      "claim": "For public wording, NHS advises not forcing the breath, and WHO cautions that breathing too deeply, hard, or quickly can cause panic, anxiety, dizziness, or light-headedness. Avoid promising that breathing is harmless or universally calming; offer an easy opt-out and a non-breathing alternative.",
+      "sourceKeys": ["gapfill-nhs-breathing", "gapfill-who-stress-guide"]
+    }
+  ],
+  "candidates": [
+    {
+      "step": "Optional breath noticing (adapted, not a tested trial script): “If it feels okay, notice one ordinary breath as it is. Let it stay easy—no need to make it bigger, slower, or hold it. You can stop or switch to noticing a steady object or feeling your feet supported.”",
+      "sourceKeys": ["gapfill-nhs-breathing", "gapfill-who-stress-guide", "gapfill-fincham-meta", "gapfill-balban-trial"],
+      "safety": "Keep optional; do not instruct deep/maximal breaths, rapid breathing, or breath holds. Stop and return to ordinary breathing or choose another cue if dizzy, panicky, short of breath, or uncomfortable.",
+      "limitations": "The exact app wording and brief opt-in are product adaptations, not a protocol validated by these trials. No optimal dose for gentle breathing is established, adverse-event monitoring is limited, and the evidence concerns stress/anxiety outcomes rather than sensory-overload efficacy."
+    },
+    {
+      "step": "Non-breath option: “If focusing on breathing is not for you, look at one neutral object or feel a familiar surface under your hand; there is nothing you need to change.”",
+      "sourceKeys": ["gapfill-who-stress-guide", "gapfill-balban-trial"],
+      "safety": "Let the person choose or skip the cue. Do not suggest that it will necessarily calm them or prevent sensory overload.",
+      "limitations": "This is an adapted low-demand alternative, not a specific tested intervention from the cited breathing studies."
+    }
+  ],
+  "gaps": [
+    "No optimal dose, duration, or frequency is established for gentle, unforced breath-awareness in a public self-help app; the pooled trial protocols vary substantially.",
+    "Adverse-event reporting and monitoring are incomplete across breathwork RCTs; the Balban trial's 10% negative-experience finding is from an optional debriefing and lacks characterization.",
+    "The Balban trial excludes several potentially vulnerable health groups and is not sufficient to establish safety or efficacy for those excluded populations.",
+    "No cited evidence demonstrates that gentle breathing reduces sensory overload specifically; do not extrapolate general stress or anxiety findings into an overload benefit claim.",
+    "The 2024 review of acute breathing-only interventions reports mixed results, so any public-app breath prompt should be optional, modest, non-promissory, and clearly distinguished from the specific structured RCT protocols."
+  ]
+}

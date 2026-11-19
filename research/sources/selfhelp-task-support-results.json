@@ -1,0 +1,141 @@
+{
+  "sources": [
+    {
+      "key": "selfhelp-nhs-stress",
+      "evidencePath": "research/sources/selfhelp-task-support-01-nhs-stress.md",
+      "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress",
+      "title": "Get help with stress - NHS",
+      "publicationDate": "Not stated on the fetched page summary.",
+      "credibilityTier": "Tier 1 (public health service / national health service guidance)",
+      "evidenceType": "Public-facing professional guidance; not an intervention trial.",
+      "scope": "General stress self-help, including manageable targets, planning, talking to others, and escalation routes."
+    },
+    {
+      "key": "selfhelp-microbreak-review",
+      "evidencePath": "research/sources/selfhelp-task-support-02-microbreak-meta-analysis.md",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/",
+      "title": "\"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance",
+      "publicationDate": "2022-08-31",
+      "credibilityTier": "Tier 1 (peer-reviewed systematic review/meta-analysis, archived in PubMed Central)",
+      "evidenceType": "Systematic review and random-effects meta-analysis of experimental and quasi-experimental studies.",
+      "scope": "19 papers / 22 study samples, 2,335 healthy workers or students doing demanding work-related tasks; short scheduled breaks up to 10 minutes. Small pooled benefits for vigor and fatigue; no significant performance effect. Not clinical treatment evidence."
+    },
+    {
+      "key": "selfhelp-journaling-review",
+      "evidencePath": "research/sources/selfhelp-task-support-03-journaling-meta-analysis.md",
+      "url": "https://fmch.bmj.com/content/10/1/e001154",
+      "title": "Efficacy of journaling in the management of mental illness: a systematic review and meta-analysis",
+      "publicationDate": "2022-03-18",
+      "credibilityTier": "Tier 1 (peer-reviewed systematic review/meta-analysis in Family Medicine and Community Health / BMJ)",
+      "evidenceType": "Systematic review and meta-analysis of 20 RCTs.",
+      "scope": "Clinical populations with PTSD, anxiety, or depression; mostly expressive writing and some gratitude journaling, usually 2–4 sessions. Reported modest average effect with high heterogeneity and limited/inconsistent-quality evidence; does not establish effectiveness of brief generic app journaling in the public."
+    },
+    {
+      "key": "selfhelp-samhsa-ask",
+      "evidencePath": "research/sources/selfhelp-task-support-snippets.md",
+      "url": "https://www.samhsa.gov/find-support/how-to-cope/how-to-ask-for-help",
+      "title": "Mental Health, Drugs and Alcohol: How to Ask For Help?",
+      "publicationDate": "Not stated in search result.",
+      "credibilityTier": "Tier 1 (US federal behavioral-health agency guidance)",
+      "evidenceType": "Public-facing support guidance (search snippet only).",
+      "scope": "Snippet says talking with someone trusted may provide support and ease burden; not evidence that a particular request or adjustment improves outcomes."
+    },
+    {
+      "key": "selfhelp-acas-adjustments",
+      "evidencePath": "research/sources/selfhelp-task-support-snippets.md",
+      "url": "https://www.acas.org.uk/reasonable-adjustments/mental-health-adjustments",
+      "title": "Mental health adjustments - Reasonable adjustments at work",
+      "publicationDate": "Not stated in search result.",
+      "credibilityTier": "Tier 1 (UK employment-relations advisory body guidance)",
+      "evidenceType": "Professional workplace guidance (search snippet only).",
+      "scope": "Snippet emphasizes individualized workplace adjustments; supports avoiding one-size-fits-all assumptions, not a clinical efficacy claim."
+    },
+    {
+      "key": "selfhelp-cdc-stress",
+      "evidencePath": "research/sources/selfhelp-task-support-snippets.md",
+      "url": "https://www.cdc.gov/mental-health/living-with?utm",
+      "title": "Managing Stress | Mental Health | CDC",
+      "publicationDate": "Not stated in search result.",
+      "credibilityTier": "Tier 1 (US public health agency)",
+      "evidenceType": "Search result identifies official CDC stress page only; substantive content not captured.",
+      "scope": "No substantive claim used; page surfaced but snippet lacked guidance details."
+    }
+  ],
+  "findings": [
+    {
+      "claim": "NHS recommends setting small, easily achievable targets rather than trying to do everything at once, and also points to planning/time management and talking with others.",
+      "sourceKeys": [
+        "selfhelp-nhs-stress"
+      ],
+      "evidenceType": "Guidance, not controlled evidence."
+    },
+    {
+      "claim": "In studies of healthy employees/students doing work-related tasks, micro-breaks of 10 minutes or less had small pooled benefits for vigor (d=.36) and fatigue (d=.35), but performance improvement was not statistically significant (d=.16, p=.116).",
+      "sourceKeys": [
+        "selfhelp-microbreak-review"
+      ],
+      "evidenceType": "Systematic review/meta-analysis of experimental and quasi-experimental studies; modest benefits in specific task contexts."
+    },
+    {
+      "claim": "A review of 20 RCTs in people with PTSD, anxiety, or depression found a modest average journaling benefit versus controls (reported 5% greater reduction on mental-health scales), but effects varied substantially (I² 71.2%–83.8%) and quality was limited/inconsistent.",
+      "sourceKeys": [
+        "selfhelp-journaling-review"
+      ],
+      "evidenceType": "Systematic review/meta-analysis of clinical populations; not proof for generic brief journaling in a public self-help app."
+    },
+    {
+      "claim": "SAMHSA snippet says talking to someone trusted can provide support and ease burden; Acas snippet says workplace adjustments should be individualized to the person and job.",
+      "sourceKeys": [
+        "selfhelp-samhsa-ask",
+        "selfhelp-acas-adjustments"
+      ],
+      "evidenceType": "Public-facing guidance snippets, not controlled intervention evidence."
+    }
+  ],
+  "candidates": [
+    {
+      "step": "Pick one manageable next action: name a single task, shrink it to the smallest useful step, and leave the rest for later.",
+      "sourceKeys": [
+        "selfhelp-nhs-stress"
+      ],
+      "fit": "When someone feels overloaded by a to-do list and would like a practical starting point.",
+      "safety": "Optional; skip if prioritizing is not useful or if essential urgent needs require attention. Keep the step user-chosen; do not imply small steps solve the underlying problem.",
+      "limitations": "Guidance-based suggestion, not evidence that a one-step prompt is an effective treatment; task demands and capacity differ."
+    },
+    {
+      "step": "Offer an optional brief reset between demanding tasks—pause, stretch, look away, or get water, then choose whether to resume.",
+      "sourceKeys": [
+        "selfhelp-microbreak-review"
+      ],
+      "fit": "People doing sustained work/study who can pause safely and find a reset helpful.",
+      "safety": "User chooses whether and when; skip where pausing is unsafe or impractical. Stop/adjust if it increases discomfort; do not promise improved performance or harmlessness.",
+      "limitations": "Review tested scheduled breaks up to 10 minutes mainly in work/task settings; found small vigor/fatigue effects, no significant performance effect, and did not establish a universal ideal break or effect for clinical distress."
+    },
+    {
+      "step": "If useful and safe, ask one trusted person or relevant manager for one concrete practical change (for example, help prioritizing, a clarification, or a short pause).",
+      "sourceKeys": [
+        "selfhelp-samhsa-ask",
+        "selfhelp-acas-adjustments"
+      ],
+      "fit": "People who have someone they trust or a workplace contact and want practical support.",
+      "safety": "Completely optional; user chooses recipient and what to disclose. Avoid suggesting workplace disclosure where privacy, discrimination, or safety concerns exist; seek another support route if needed.",
+      "limitations": "Support/adjustment guidance only; the specific one-request format is a low-burden design extrapolation, not a proven intervention. Acas workplace guidance applies to employment context and accommodations vary."
+    },
+    {
+      "step": "Offer a brief, private check-in note: ‘What is weighing on me? What do I need next?’ Allow skipping, saving privately, or deleting.",
+      "sourceKeys": [
+        "selfhelp-journaling-review"
+      ],
+      "fit": "People who already find writing reflective or want a short way to organize thoughts; not a required daily practice.",
+      "safety": "Make optional and private, with skip/delete controls. Invite stopping if writing worsens distress; do not prompt detailed trauma recounting or imply journaling is treatment. Provide routes to human/professional support when distress is severe or persistent.",
+      "limitations": "The review studied clinical journaling interventions, mostly expressive writing and some gratitude writing; evidence is heterogeneous and does not establish benefit or safety for a generic brief prompt or every user. The review's low-adverse-effect characterization is not proof of harmlessness."
+    }
+  ],
+  "gaps": [
+    "No controlled evidence found here for the exact app design of one-task prompts or asking for one practical adjustment.",
+    "The micro-break meta-analysis is limited to work/task contexts; evidence for pauses during acute emotional distress or for an optimal break schedule was not established.",
+    "Journaling evidence is mostly clinical intervention studies, not brief routine check-ins in a broad public audience; adverse effects and who may worsen need stronger investigation.",
+    "CDC stress page surfaced, but search snippet did not show substantive claims; no claims drawn from it. The Acas worker-support result likewise showed only title/navigation.",
+    "No population-specific evidence was reviewed for children, young people, neurodivergent users, trauma survivors, or users with severe/acute symptoms."
+  ]
+}

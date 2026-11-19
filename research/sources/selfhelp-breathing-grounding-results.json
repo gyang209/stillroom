@@ -1,0 +1,135 @@
+{
+  "sources": [
+    {
+      "key": "selfhelp-nhs-breathing",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-01-nhs-breathing.md",
+      "url": "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/?app=true",
+      "title": "Breathing exercises for stress",
+      "publicationDate": "Not stated on fetched page",
+      "credibilityTier": "Tier 1 — UK public health service (NHS)",
+      "evidenceType": "Public self-help guidance, not a trial",
+      "scope": "General stress self-help. Recommends an unforced breath, nose in/mouth out, optional count, and at least five minutes; does not specify adverse-event monitoring."
+    },
+    {
+      "key": "selfhelp-who-grounding",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-04-who-grounding-guide.md",
+      "url": "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1",
+      "title": "Doing What Matters in Times of Stress: An Illustrated Guide",
+      "publicationDate": "2020 (WHO publication page dated 29 April 2020)",
+      "credibilityTier": "Tier 1 — World Health Organization multilateral public-health guidance",
+      "evidenceType": "Illustrated self-help guide; not an efficacy trial or systematic review",
+      "scope": "General stress-management skills for people experiencing stress. Provides grounding and breathing cautions; does not establish efficacy for sensory overload."
+    },
+    {
+      "key": "selfhelp-frontiers-review",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-03-brief-interventions-review.md",
+      "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1412928/full",
+      "title": "A systematic review of brief respiratory, embodiment, cognitive, and mindfulness interventions to reduce state anxiety",
+      "publicationDate": "2024",
+      "credibilityTier": "Tier 1 — peer-reviewed academic journal systematic review",
+      "evidenceType": "Systematic review of randomized controlled trials",
+      "scope": "Brief interventions and state anxiety, including breathing-based interventions in mainly healthy adults. Breathing-only effects were inconsistent and not significant overall versus controls; substantial heterogeneity and limited trial count; adverse-event reporting not established in retrieved review answer."
+    },
+    {
+      "key": "selfhelp-nhsinform-tips",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-snippets.md",
+      "url": "https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/tips-for-doing-breathing-and-relaxation-exercises",
+      "title": "Tips for doing breathing and relaxation exercises",
+      "publicationDate": "Not stated in search result",
+      "credibilityTier": "Tier 1 — NHS Scotland public health service",
+      "evidenceType": "Public self-help guidance; search snippet only",
+      "scope": "Snippet says breathing and relaxation exercises may relieve stress/anxiety; no specific steps, dose, safety, or proof of efficacy available from snippet."
+    },
+    {
+      "key": "selfhelp-breathwork-review-2023",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-snippets.md",
+      "url": "https://doi.org/10.3390/brainsci13121612",
+      "title": "Breathing Practices for Stress and Anxiety Reduction: Conceptual Framework of Implementation Guidelines Based on a Systematic Review of the Published Literature",
+      "publicationDate": "December 2023",
+      "credibilityTier": "Tier 1 — peer-reviewed academic journal paper; only search snippet captured",
+      "evidenceType": "Systematic review / conceptual framework (as indexed in search result)",
+      "scope": "Search snippet notes null or negative findings among cited studies as well as broad benefits claims; snippet alone does not support magnitude, specific technique/dose, or safety conclusions."
+    },
+    {
+      "key": "selfhelp-five-senses-trial",
+      "evidencePath": "research/sources/selfhelp-breathing-grounding-snippets.md",
+      "url": "https://www.sciencedirect.com/science/article/pii/S1557308725002999",
+      "title": "Ground yourself: Using five senses technique to cope with test anxiety among nursing students",
+      "publicationDate": "January 2026 (journal issue)",
+      "credibilityTier": "Tier 1 — peer-reviewed academic journal; only search snippet captured",
+      "evidenceType": "Trial (search snippet reports self-reported test-anxiety reduction)",
+      "scope": "Nursing students and test anxiety only. The snippet does not provide design details, size, effect estimate, dose, or adverse events, and cannot support claims for sensory overload."
+    }
+  ],
+  "findings": [
+    {
+      "claim": "NHS guidance describes letting the breath flow into the belly without forcing it, breathing gently and regularly through the nose in and mouth out, optionally counting 1–5, and repeating for at least five minutes. This is guidance, not proof that a five-minute protocol works for everyone.",
+      "sourceKeys": [
+        "selfhelp-nhs-breathing"
+      ]
+    },
+    {
+      "claim": "WHO grounding guidance combines noticing thoughts/feelings, slowing down and connecting with the body (feet pressing down, stretching or hands pressing together), then refocusing on the immediate environment and activity; it may include naming sights, sounds, and other senses. WHO frames grounding as a way to stay present while distress passes, not as making distress disappear.",
+      "sourceKeys": [
+        "selfhelp-who-grounding"
+      ]
+    },
+    {
+      "claim": "WHO cautions against breathing too deeply, hard, or quickly because it can trigger panic, anxiety, dizziness, or light-headedness; for dizziness it advises slowing and breathing as shallowly as possible. Do not characterize breathing exercises as harmless.",
+      "sourceKeys": [
+        "selfhelp-who-grounding"
+      ]
+    },
+    {
+      "claim": "A 2024 RCT systematic review found breathing-alone brief interventions had inconsistent results and no significant overall reduction in state anxiety versus controls; reported protocols ranged roughly 17.5–45 minutes. Heterogeneity, few RCTs, and methodological limitations constrain conclusions; retrieved information did not establish systematic adverse-event reporting.",
+      "sourceKeys": [
+        "selfhelp-frontiers-review"
+      ]
+    },
+    {
+      "claim": "A 2023 review snippet acknowledges null or negative results in some studies alongside positive claims, indicating mixed findings; the search snippet does not establish a best protocol or effect size.",
+      "sourceKeys": [
+        "selfhelp-breathwork-review-2023"
+      ]
+    },
+    {
+      "claim": "A 2026 journal search snippet reports reduced self-reported test anxiety using a five-senses technique among nursing students. This is a narrow adjacent outcome and does not establish efficacy for sensory overload.",
+      "sourceKeys": [
+        "selfhelp-five-senses-trial"
+      ]
+    },
+    {
+      "claim": "There is no evidence in the reviewed material establishing that five-senses grounding reduces sensory overload specifically. General stress/anxiety or test-anxiety findings should not be extrapolated to sensory-overload efficacy.",
+      "sourceKeys": [
+        "selfhelp-who-grounding",
+        "selfhelp-five-senses-trial"
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "step": "Optional gentle breath noticing: sit or stand comfortably; let the breath move naturally, without taking bigger breaths, speeding up, or holding it. If comfortable, notice the easy movement of the belly or use a quiet, non-demanding count; try briefly (for example, 1–2 minutes) and stop or return to ordinary breathing whenever it feels unpleasant. Do not promise a particular calming effect.",
+      "sourceKeys": [
+        "selfhelp-nhs-breathing",
+        "selfhelp-who-grounding"
+      ],
+      "safety": "Avoid forced deep breaths, rapid breathing, and breath holds. Stop/return to natural breathing if dizzy, panicky, more short of breath, or uncomfortable; seek appropriate help for severe or persistent symptoms.",
+      "limitations": "The 1–2 minute starting option is a conservative product adaptation, not a researched optimal dose; NHS suggests at least 5 minutes and WHO permits short practice, while RCT evidence for breathing-only state-anxiety effects is inconsistent. General adult guidance is not individualized medical advice."
+    },
+    {
+      "step": "Optional external grounding: notice that stress is present; press feet gently into the floor or feel a hand against a familiar surface; identify a few neutral things in the room (for example, 3 things seen and 2 sounds), then name what you are doing now. The user can skip any sense or count and choose only one neutral cue.",
+      "sourceKeys": [
+        "selfhelp-who-grounding",
+        "selfhelp-five-senses-trial"
+      ],
+      "safety": "Keep it voluntary; skip sensory channels, close eyes only if that feels safe, or stop if noticing sounds/lights/textures increases distress. Do not require scanning all five senses or insist on continuing.",
+      "limitations": "WHO provides this as general stress guidance rather than trial-proven treatment. The available five-senses trial snippet concerns nursing-student test anxiety, not sensory overload; no efficacy claim for overload is justified."
+    }
+  ],
+  "gaps": [
+    "No high-quality trial or systematic review located here tests five-senses grounding specifically for sensory overload; the adjacent nursing-student trial is not generalizable to that claim.",
+    "Retrieved evidence does not identify an optimal, brief, gentle, unforced breathing dose for public self-help; protocols and results vary.",
+    "Adverse events are incompletely reported in the reviewed trial synthesis. WHO guidance identifies dizziness, panic, anxiety, and light-headedness as possible consequences of breathing too deeply, hard, or quickly; absence of other reported harms is not proof of safety.",
+    "Need full-text review of the 2023 breathing review and 2026 nursing-student trial to verify methods, populations, sample sizes, intervention details, effect estimates, and harms."
+  ]
+}

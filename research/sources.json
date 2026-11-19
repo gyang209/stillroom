@@ -53,7 +53,13 @@
     "url": "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack",
     "publicationDate": "2023-04-12",
     "tier": "Tier 1 — NHS England guidance",
-    "evidencePath": "research/sources/autism-experience-02-nhs-england-sensory-friendly-pack.md"
+    "evidencePath": "research/sources/autism-experience-02-nhs-england-sensory-friendly-pack.md",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-environment-snippets.md",
+      "research/sources/selfhelp-body-senses-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Official sensory-friendly environment resource; not efficacy research.",
+    "selfHelpScope": "Pack covers sensory sensitivities/autism and sensory-friendly ward principles; snippets only do not support more detailed recommendations."
   },
   {
     "key": "autism-sensory-meta-analysis",
@@ -293,6 +299,573 @@
     "url": "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1",
     "publicationDate": "2020",
     "tier": "Tier 1 — World Health Organization self-help guide",
-    "evidencePath": "research/sources/coping-ideas-who-doing-what-matters.md"
+    "evidencePath": "research/sources/coping-ideas-who-doing-what-matters.md",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-breathing-grounding-04-who-grounding-guide.md"
+    ],
+    "selfHelpEvidenceType": "Illustrated self-help guide, not an efficacy trial",
+    "selfHelpScope": "General stress-management guidance. Warns that breathing too deeply, hard, or quickly may trigger panic, anxiety, dizziness, or light-headedness; dizziness guidance says not to take deep breaths.",
+    "selfHelpPreferredEvidencePath": "research/sources/selfhelp-breathing-grounding-04-who-grounding-guide.md"
+  },
+  {
+    "key": "selfhelp-apd-nhs",
+    "evidencePath": "research/sources/selfhelp-environment-01-nhs-auditory-processing.md",
+    "url": "https://www.nhs.uk/conditions/auditory-processing-disorder",
+    "title": "Auditory processing disorder (APD) - NHS",
+    "publicationDate": "Not stated; page last reviewed 31 July 2023",
+    "credibilityTier": "Tier 1 — NHS national public health service; authoritative patient guidance, but not a trial.",
+    "evidenceType": "Clinical guidance / patient information",
+    "scope": "People with auditory processing disorder or related difficulties, including children; communication tactics and reducing competing background noise.",
+    "tier": "Tier 1 — NHS national public health service; authoritative patient guidance, but not a trial.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-environment-01-nhs-auditory-processing.md"
+    ],
+    "selfHelpEvidenceType": "Clinical guidance / patient information",
+    "selfHelpScope": "People with auditory processing disorder or related difficulties, including children; communication tactics and reducing competing background noise."
+  },
+  {
+    "key": "selfhelp-hyperacusis-rotherham",
+    "evidencePath": "research/sources/selfhelp-environment-04-rotherham-hyperacusis.md",
+    "url": "https://www.therotherhamft.nhs.uk/patients-and-visitors/patient-information/hyperacusis-sound-sensitivity",
+    "title": "Hyperacusis (sound sensitivity) | The Rotherham NHS Foundation Trust",
+    "publicationDate": "Not stated; page last reviewed 17 January 2026",
+    "credibilityTier": "Tier 1 — NHS Foundation Trust audiology patient information; clinical advice, not a controlled intervention study.",
+    "evidenceType": "Audiology patient guidance",
+    "scope": "Hyperacusis; advises against routine earplugs/ear defenders in non-industrial settings and against avoiding sensitive sounds as a long-term strategy; management tactics are discussed.",
+    "tier": "Tier 1 — NHS Foundation Trust audiology patient information; clinical advice, not a controlled intervention study.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-environment-04-rotherham-hyperacusis.md"
+    ],
+    "selfHelpEvidenceType": "Audiology patient guidance",
+    "selfHelpScope": "Hyperacusis; advises against routine earplugs/ear defenders in non-industrial settings and against avoiding sensitive sounds as a long-term strategy; management tactics are discussed."
+  },
+  {
+    "key": "selfhelp-visual-moorfields",
+    "evidencePath": "research/sources/selfhelp-environment-03-moorfields-visual-comfort.md",
+    "url": "https://moorfields.nhs.uk/children-and-young-people/paediatric-low-vision-assessment/visual-comfort",
+    "title": "Visual comfort - Moorfields Eye Hospital",
+    "publicationDate": "Not stated",
+    "credibilityTier": "Tier 1 — specialist NHS eye hospital clinical guidance; recommendations are practical guidance, not comparative trial evidence.",
+    "evidenceType": "Ophthalmology/low-vision patient guidance",
+    "scope": "Primarily children with visual impairment; lighting, glare and reading comfort adjustments.",
+    "tier": "Tier 1 — specialist NHS eye hospital clinical guidance; recommendations are practical guidance, not comparative trial evidence.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-environment-03-moorfields-visual-comfort.md"
+    ],
+    "selfHelpEvidenceType": "Ophthalmology/low-vision patient guidance",
+    "selfHelpScope": "Primarily children with visual impairment; lighting, glare and reading comfort adjustments."
+  },
+  {
+    "key": "selfhelp-2020-study",
+    "evidencePath": "research/sources/selfhelp-environment-05-2023-2020-rule-study.md",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1097/OPX.0000000000001971",
+    "title": "20-20-20 Rule: Are These Numbers Justified?",
+    "publicationDate": "1 January 2023",
+    "credibilityTier": "Tier 1 — peer-reviewed academic journal (Optometry and Vision Science); original study, although small and task-specific.",
+    "evidenceType": "Experimental original investigation",
+    "scope": "30 young participants completed a 40-minute cognitively demanding tablet reading task under four break schedules; findings do not establish effectiveness in broader populations or settings.",
+    "tier": "Tier 1 — peer-reviewed academic journal (Optometry and Vision Science); original study, although small and task-specific.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-environment-05-2023-2020-rule-study.md"
+    ],
+    "selfHelpEvidenceType": "Experimental original investigation",
+    "selfHelpScope": "30 young participants completed a 40-minute cognitively demanding tablet reading task under four break schedules; findings do not establish effectiveness in broader populations or settings."
+  },
+  {
+    "key": "selfhelp-break-study-snippet",
+    "evidencePath": "research/sources/selfhelp-environment-snippets.md",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0014483525002349",
+    "title": "The impact of break schedules on digital eye strain symptoms and ocular accommodation during prolonged near work",
+    "publicationDate": "Not stated in search result",
+    "credibilityTier": "Tier 1 — academic journal article indexed by ScienceDirect; search snippet only, details unverified.",
+    "evidenceType": "Original study (inferred from title/snippet; full design not checked)",
+    "scope": "Prolonged near-work digital eye strain; snippet reports symptom relief with 10-minute or self-paced breaks, but gives no sample/method details.",
+    "tier": "Tier 1 — academic journal article indexed by ScienceDirect; search snippet only, details unverified.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-environment-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Original study (inferred from title/snippet; full design not checked)",
+    "selfHelpScope": "Prolonged near-work digital eye strain; snippet reports symptom relief with 10-minute or self-paced breaks, but gives no sample/method details."
+  },
+  {
+    "key": "selfhelp-nhs-breathing",
+    "evidencePath": "research/sources/selfhelp-breathing-grounding-01-nhs-breathing.md",
+    "url": "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/?app=true",
+    "title": "Breathing exercises for stress",
+    "publicationDate": "Publication date not stated; last reviewed 12 June 2026",
+    "credibilityTier": "Tier 1 — UK public health service (NHS)",
+    "evidenceType": "Public self-help guidance, not a trial",
+    "scope": "General stress self-help. Recommends an unforced breath, nose in/mouth out, optional count, and at least five minutes; does not specify adverse-event monitoring.",
+    "tier": "Tier 1 — UK public health service (NHS)",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-breathing-grounding-01-nhs-breathing.md",
+      "research/sources/selfhelp-verify-nhs-breathing.md"
+    ],
+    "selfHelpEvidenceType": "Public self-help guidance, not a trial",
+    "selfHelpScope": "General stress self-help. Recommends letting the breath flow as deeply as comfortable without forcing it; guidance does not establish optimal dose or efficacy for sensory overload.",
+    "alternateUrls": [
+      "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress"
+    ],
+    "selfHelpPreferredEvidencePath": "research/sources/selfhelp-verify-nhs-breathing.md"
+  },
+  {
+    "key": "selfhelp-frontiers-review",
+    "evidencePath": "research/sources/selfhelp-breathing-grounding-03-brief-interventions-review.md",
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1412928/full",
+    "title": "A systematic review of brief respiratory, embodiment, cognitive, and mindfulness interventions to reduce state anxiety",
+    "publicationDate": "2024",
+    "credibilityTier": "Tier 1 — peer-reviewed academic journal systematic review",
+    "evidenceType": "Systematic review of randomized controlled trials",
+    "scope": "Brief interventions and state anxiety, including breathing-based interventions in mainly healthy adults. Breathing-only effects were inconsistent and not significant overall versus controls; substantial heterogeneity and limited trial count; adverse-event reporting not established in retrieved review answer.",
+    "tier": "Tier 1 — peer-reviewed academic journal systematic review",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-breathing-grounding-03-brief-interventions-review.md",
+      "research/sources/selfhelp-verify-brief-anxiety-review.md"
+    ],
+    "selfHelpEvidenceType": "Systematic review/meta-analysis of acute RCT interventions",
+    "selfHelpScope": "Twelve RCT reports in adults without medical diagnoses; brief breathing-only approaches produced inconsistent state-anxiety results, ranging from large to no effects by technique. It is distinct from the broader Fincham synthesis of stress and longer/more varied practice.",
+    "selfHelpPreferredEvidencePath": "research/sources/selfhelp-verify-brief-anxiety-review.md"
+  },
+  {
+    "key": "selfhelp-nhsinform-tips",
+    "evidencePath": "research/sources/selfhelp-breathing-grounding-snippets.md",
+    "url": "https://www.nhsinform.scot/healthy-living/mental-wellbeing/breathing-and-relaxation-exercises/tips-for-doing-breathing-and-relaxation-exercises",
+    "title": "Tips for doing breathing and relaxation exercises",
+    "publicationDate": "Not stated in search result",
+    "credibilityTier": "Tier 1 — NHS Scotland public health service",
+    "evidenceType": "Public self-help guidance; search snippet only",
+    "scope": "Snippet says breathing and relaxation exercises may relieve stress/anxiety; no specific steps, dose, safety, or proof of efficacy available from snippet.",
+    "tier": "Tier 1 — NHS Scotland public health service",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-breathing-grounding-snippets.md",
+      "research/sources/gapfill-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Public self-help guidance; search snippet only",
+    "selfHelpScope": "Snippet says breathing and relaxation exercises may relieve stress/anxiety; no specific steps, dose, safety, or proof of efficacy available from snippet."
+  },
+  {
+    "key": "selfhelp-breathwork-review-2023",
+    "evidencePath": "research/sources/selfhelp-breathing-grounding-snippets.md",
+    "url": "https://doi.org/10.3390/brainsci13121612",
+    "title": "Breathing Practices for Stress and Anxiety Reduction: Conceptual Framework of Implementation Guidelines Based on a Systematic Review of the Published Literature",
+    "publicationDate": "December 2023",
+    "credibilityTier": "Tier 1 — peer-reviewed academic journal paper; only search snippet captured",
+    "evidenceType": "Systematic review / conceptual framework (as indexed in search result)",
+    "scope": "Search snippet notes null or negative findings among cited studies as well as broad benefits claims; snippet alone does not support magnitude, specific technique/dose, or safety conclusions.",
+    "tier": "Tier 1 — peer-reviewed academic journal paper; only search snippet captured",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-breathing-grounding-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Systematic review / conceptual framework (as indexed in search result)",
+    "selfHelpScope": "Search snippet notes null or negative findings among cited studies as well as broad benefits claims; snippet alone does not support magnitude, specific technique/dose, or safety conclusions."
+  },
+  {
+    "key": "selfhelp-five-senses-trial",
+    "evidencePath": "research/sources/selfhelp-breathing-grounding-snippets.md",
+    "url": "https://www.sciencedirect.com/science/article/pii/S1557308725002999",
+    "title": "Ground yourself: Using five senses technique to cope with test anxiety among nursing students",
+    "publicationDate": "January 2026 (journal issue)",
+    "credibilityTier": "Tier 1 — peer-reviewed academic journal; only search snippet captured",
+    "evidenceType": "Trial (search snippet reports self-reported test-anxiety reduction)",
+    "scope": "Nursing students and test anxiety only. The snippet does not provide design details, size, effect estimate, dose, or adverse events, and cannot support claims for sensory overload.",
+    "tier": "Tier 1 — peer-reviewed academic journal; only search snippet captured",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-breathing-grounding-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Trial (search snippet reports self-reported test-anxiety reduction)",
+    "selfHelpScope": "Nursing students and test anxiety only. The snippet does not provide design details, size, effect estimate, dose, or adverse events, and cannot support claims for sensory overload."
+  },
+  {
+    "key": "selfhelp-nhs-stress",
+    "evidencePath": "research/sources/selfhelp-task-support-01-nhs-stress.md",
+    "url": "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress",
+    "title": "Get help with stress - NHS",
+    "publicationDate": "Not stated on the fetched page summary.",
+    "credibilityTier": "Tier 1 (public health service / national health service guidance)",
+    "evidenceType": "Public-facing professional guidance; not an intervention trial.",
+    "scope": "General stress self-help, including manageable targets, planning, talking to others, and escalation routes.",
+    "tier": "Tier 1 (public health service / national health service guidance)",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-task-support-01-nhs-stress.md"
+    ],
+    "selfHelpEvidenceType": "Public-facing professional guidance; not an intervention trial.",
+    "selfHelpScope": "General stress self-help, including manageable targets, planning, talking to others, and escalation routes."
+  },
+  {
+    "key": "selfhelp-microbreak-review",
+    "evidencePath": "research/sources/selfhelp-task-support-02-microbreak-meta-analysis.md",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/",
+    "title": "\"Give me a break!\" A systematic review and meta-analysis on the efficacy of micro-breaks for increasing well-being and performance",
+    "publicationDate": "2022-08-31",
+    "credibilityTier": "Tier 1 (peer-reviewed systematic review/meta-analysis, archived in PubMed Central)",
+    "evidenceType": "Systematic review and random-effects meta-analysis of experimental and quasi-experimental studies.",
+    "scope": "19 papers / 22 study samples, 2,335 healthy workers or students doing demanding work-related tasks; short scheduled breaks up to 10 minutes. Small pooled benefits for vigor and fatigue; no significant performance effect. Not clinical treatment evidence.",
+    "tier": "Tier 1 (peer-reviewed systematic review/meta-analysis, archived in PubMed Central)",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-task-support-02-microbreak-meta-analysis.md",
+      "research/sources/selfhelp-verify-microbreak-review.md"
+    ],
+    "selfHelpEvidenceType": "Systematic review and random-effects meta-analysis of experimental and quasi-experimental studies.",
+    "selfHelpScope": "19 papers / 22 study samples, 2,335 healthy workers or students doing demanding work-related tasks; short scheduled breaks up to 10 minutes. Small pooled benefits for vigor and fatigue; no significant performance effect. Not clinical treatment evidence.",
+    "selfHelpPreferredEvidencePath": "research/sources/selfhelp-verify-microbreak-review.md"
+  },
+  {
+    "key": "selfhelp-journaling-review",
+    "evidencePath": "research/sources/selfhelp-task-support-03-journaling-meta-analysis.md",
+    "url": "https://fmch.bmj.com/content/10/1/e001154",
+    "title": "Efficacy of journaling in the management of mental illness: a systematic review and meta-analysis",
+    "publicationDate": "2022-03-18",
+    "credibilityTier": "Tier 1 (peer-reviewed systematic review/meta-analysis in Family Medicine and Community Health / BMJ)",
+    "evidenceType": "Systematic review and meta-analysis of 20 RCTs.",
+    "scope": "Clinical populations with PTSD, anxiety, or depression; mostly expressive writing and some gratitude journaling, usually 2–4 sessions. Reported modest average effect with high heterogeneity and limited/inconsistent-quality evidence; does not establish effectiveness of brief generic app journaling in the public.",
+    "tier": "Tier 1 (peer-reviewed systematic review/meta-analysis in Family Medicine and Community Health / BMJ)",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-task-support-03-journaling-meta-analysis.md"
+    ],
+    "selfHelpEvidenceType": "Systematic review and meta-analysis of 20 RCTs.",
+    "selfHelpScope": "Clinical populations with PTSD, anxiety, or depression; mostly expressive writing and some gratitude journaling, usually 2–4 sessions. Reported modest average effect with high heterogeneity and limited/inconsistent-quality evidence; does not establish effectiveness of brief generic app journaling in the public."
+  },
+  {
+    "key": "selfhelp-samhsa-ask",
+    "evidencePath": "research/sources/selfhelp-task-support-snippets.md",
+    "url": "https://www.samhsa.gov/find-support/how-to-cope/how-to-ask-for-help",
+    "title": "Mental Health, Drugs and Alcohol: How to Ask For Help?",
+    "publicationDate": "Not stated in search result.",
+    "credibilityTier": "Tier 1 (US federal behavioral-health agency guidance)",
+    "evidenceType": "Public-facing support guidance (search snippet only).",
+    "scope": "Snippet says talking with someone trusted may provide support and ease burden; not evidence that a particular request or adjustment improves outcomes.",
+    "tier": "Tier 1 (US federal behavioral-health agency guidance)",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-task-support-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Public-facing support guidance (search snippet only).",
+    "selfHelpScope": "Snippet says talking with someone trusted may provide support and ease burden; not evidence that a particular request or adjustment improves outcomes."
+  },
+  {
+    "key": "selfhelp-acas-adjustments",
+    "evidencePath": "research/sources/selfhelp-task-support-snippets.md",
+    "url": "https://www.acas.org.uk/reasonable-adjustments/mental-health-adjustments",
+    "title": "Mental health adjustments - Reasonable adjustments at work",
+    "publicationDate": "Not stated in search result.",
+    "credibilityTier": "Tier 1 (UK employment-relations advisory body guidance)",
+    "evidenceType": "Professional workplace guidance (search snippet only).",
+    "scope": "Snippet emphasizes individualized workplace adjustments; supports avoiding one-size-fits-all assumptions, not a clinical efficacy claim.",
+    "tier": "Tier 1 (UK employment-relations advisory body guidance)",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-task-support-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Professional workplace guidance (search snippet only).",
+    "selfHelpScope": "Snippet emphasizes individualized workplace adjustments; supports avoiding one-size-fits-all assumptions, not a clinical efficacy claim."
+  },
+  {
+    "key": "selfhelp-cdc-stress",
+    "evidencePath": "research/sources/selfhelp-task-support-snippets.md",
+    "url": "https://www.cdc.gov/mental-health/living-with?utm",
+    "title": "Managing Stress | Mental Health | CDC",
+    "publicationDate": "Not stated in search result.",
+    "credibilityTier": "Tier 1 (US public health agency)",
+    "evidenceType": "Search result identifies official CDC stress page only; substantive content not captured.",
+    "scope": "No substantive claim used; page surfaced but snippet lacked guidance details.",
+    "tier": "Tier 1 (US public health agency)",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-task-support-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Search result identifies official CDC stress page only; substantive content not captured.",
+    "selfHelpScope": "No substantive claim used; page surfaced but snippet lacked guidance details."
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-03-rcot-weighted-blankets.md",
+    "url": "https://www.rcot.co.uk/media/1018/download?attachment",
+    "title": "Weighted blankets for children and adults: A guide for occupational therapists",
+    "publicationDate": "January 2023 (stated in search-result snippet)",
+    "credibilityTier": "Tier 1 — professional occupational therapy body; authoritative practice guidance, not a primary efficacy study.",
+    "evidenceType": "Professional guidance synthesizing cited RCTs, observational study and systematic review; mixed and limited intervention evidence.",
+    "scope": "Professional guidance for OT decisions for children and adults; includes risk assessment, consent and safe-use cautions.",
+    "key": "selfhelp-rcot-weighted",
+    "tier": "Tier 1 — professional occupational therapy body; authoritative practice guidance, not a primary efficacy study.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-03-rcot-weighted-blankets.md"
+    ],
+    "selfHelpEvidenceType": "Professional guidance synthesizing cited RCTs, observational study and systematic review; mixed and limited intervention evidence.",
+    "selfHelpScope": "Professional guidance for OT decisions for children and adults; includes risk assessment, consent and safe-use cautions."
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-04-northumbria-dressing.md",
+    "url": "https://sensoryot.northumbria.nhs.uk/wp-content/uploads/2026/09/Top-Tips-for-Dressing.pdf",
+    "title": "Top Tips for Dressing — Sensory Processing",
+    "publicationDate": "Review date June 2026",
+    "credibilityTier": "Tier 1 — NHS Foundation Trust occupational therapy service; locally issued practical guidance.",
+    "evidenceType": "Professional practice tip sheet; no controlled evaluation or treatment-efficacy evidence reported.",
+    "scope": "Practical dressing suggestions for people who find dressing difficult, including clothing seams, fabric, scents, movement and balance; not diagnosis or treatment guidance.",
+    "key": "selfhelp-northumbria-dressing",
+    "tier": "Tier 1 — NHS Foundation Trust occupational therapy service; locally issued practical guidance.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-04-northumbria-dressing.md"
+    ],
+    "selfHelpEvidenceType": "Professional practice tip sheet; no controlled evaluation or treatment-efficacy evidence reported.",
+    "selfHelpScope": "Practical dressing suggestions for people who find dressing difficult, including clothing seams, fabric, scents, movement and balance; not diagnosis or treatment guidance."
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-05-nhs-dizziness.md",
+    "url": "https://www.nhs.uk/conditions/dizziness/",
+    "title": "Dizziness — NHS",
+    "publicationDate": "Last reviewed 21 April 2023; next review due 21 April 2026 (overdue as of 2026-11-19)",
+    "credibilityTier": "Tier 1 — UK national public health service; official symptom and safety advice.",
+    "evidenceType": "Public-facing clinical self-care and referral guidance; not sensory intervention research.",
+    "scope": "General dizziness/off-balance symptoms, immediate self-care, hazardous activities to avoid, and when to seek medical advice.",
+    "key": "selfhelp-nhs-dizziness",
+    "tier": "Tier 1 — UK national public health service; official symptom and safety advice.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-05-nhs-dizziness.md"
+    ],
+    "selfHelpEvidenceType": "Public-facing clinical self-care and referral guidance; not sensory intervention research.",
+    "selfHelpScope": "General dizziness/off-balance symptoms, immediate self-care, hazardous activities to avoid, and when to seek medical advice."
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+    "url": "https://www.awp.nhs.uk/patients-and-carers/reasonable-adjustments/sensory",
+    "title": "Sensory — Avon and Wiltshire Mental Health Partnership NHS Trust",
+    "publicationDate": "Not stated",
+    "credibilityTier": "Tier 1 — NHS mental-health trust reasonable-adjustments resource; snippet evidence only.",
+    "evidenceType": "Public-facing professional accessibility guidance; snippet says situations can heighten experiences and evoke aversive reactions, not intervention evidence.",
+    "scope": "Sensory reasonable adjustments; page fetch failed (429), so only the saved search snippet is used.",
+    "key": "selfhelp-awp-sensory",
+    "tier": "Tier 1 — NHS mental-health trust reasonable-adjustments resource; snippet evidence only.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-snippets.md",
+      "research/sources/gapfill-selfhelp-adult-adjustments-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Search-result excerpt from public-facing accessibility guidance.",
+    "selfHelpScope": "Snippet says situations can heighten sensory experiences and evoke aversive reactions; excerpt is truncated and gives no specific strategies or outcomes.",
+    "selfHelpPreferredEvidencePath": "research/sources/gapfill-selfhelp-adult-adjustments-snippets.md"
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+    "url": "https://www.bfr.bund.de/en/service/frequently-asked-questions/topic/aetherische-oele-duftende-wirkungen-mit-einschraenkungen",
+    "title": "Essential oils: Fragrant benefits with limitations — BfR",
+    "publicationDate": "02 September 2026",
+    "credibilityTier": "Tier 1 — German Federal Institute for Risk Assessment; government scientific risk-assessment body, snippet evidence only.",
+    "evidenceType": "Public risk-information FAQ; not fetched, no sensory-regulation efficacy claim supported by snippet.",
+    "scope": "Search snippet establishes the topic/title/date only; detailed safety advice remains unverified in this review.",
+    "key": "selfhelp-bfr-essential-oils",
+    "tier": "Tier 1 — German Federal Institute for Risk Assessment; government scientific risk-assessment body, snippet evidence only.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Public risk-information FAQ; not fetched, no sensory-regulation efficacy claim supported by snippet.",
+    "selfHelpScope": "Search snippet establishes the topic/title/date only; detailed safety advice remains unverified in this review."
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+    "url": "https://rnli.org/water-safety/know-the-risks/cold-water-shock",
+    "title": "Cold water shock — RNLI Water Safety",
+    "publicationDate": "Not stated",
+    "credibilityTier": "Tier 2 — specialist national water-safety charity/rescue service; authoritative safety guidance, not medical intervention research.",
+    "evidenceType": "Public safety guidance; snippet warns cold-water shock can precede drowning.",
+    "scope": "Cold-water entry risk; not advice about ordinary cool sensory contact or a treatment.",
+    "key": "selfhelp-rnli-cold-water",
+    "tier": "Tier 2 — specialist national water-safety charity/rescue service; authoritative safety guidance, not medical intervention research.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Public safety guidance; snippet warns cold-water shock can precede drowning.",
+    "selfHelpScope": "Cold-water entry risk; not advice about ordinary cool sensory contact or a treatment."
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+    "url": "https://bedslutonchildrenshealth.nhs.uk/services/bedfordshire-and-luton-childrens-occupational-therapy-service/environmental-adaptations-for-children-with-sensory-differences",
+    "title": "Environmental adaptations for children with sensory differences — Bedfordshire and Luton Children’s Occupational Therapy Service",
+    "publicationDate": "Not stated",
+    "credibilityTier": "Tier 1 — NHS children’s OT service; snippet evidence only.",
+    "evidenceType": "Professional environmental-adjustment guidance; not controlled evidence of efficacy.",
+    "scope": "Children’s school/bathroom environments; snippets include avoiding crowded corridors and loud or smelly bathrooms.",
+    "key": "selfhelp-nhs-beds-env",
+    "tier": "Tier 1 — NHS children’s OT service; snippet evidence only.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Professional environmental-adjustment guidance; not controlled evidence of efficacy.",
+    "selfHelpScope": "Children’s school/bathroom environments; snippets include avoiding crowded corridors and loud or smelly bathrooms."
+  },
+  {
+    "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+    "url": "https://bedslutonchildrenshealth.nhs.uk/services/bedfordshire-and-luton-childrens-occupational-therapy-service/helping-your-child-with-sensitivities/heavy-work-exercises",
+    "title": "Heavy work exercises — Bedfordshire and Luton Children’s Occupational Therapy Service",
+    "publicationDate": "Not stated",
+    "credibilityTier": "Tier 1 — NHS children’s OT service; snippet evidence only.",
+    "evidenceType": "Professional description of activity category; snippet gives no efficacy or safety outcome evidence.",
+    "scope": "Children; defines heavy work as effortful muscle/joint activity including push, pull and lift.",
+    "key": "selfhelp-nhs-heavy-work",
+    "tier": "Tier 1 — NHS children’s OT service; snippet evidence only.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-body-senses-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Professional description of activity category; snippet gives no efficacy or safety outcome evidence.",
+    "selfHelpScope": "Children; defines heavy work as effortful muscle/joint activity including push, pull and lift."
+  },
+  {
+    "key": "selfhelp-adult-smi-review",
+    "title": "Sensory modulation interventions for adults with mental illness: A scoping review",
+    "url": "https://journals.sagepub.com/doi/full/10.1177/15691861231204896",
+    "publicationDate": "2023 (exact date not stated in retrieved result)",
+    "evidencePath": "research/sources/selfhelp-evidence-boundaries-02-adult-sensory-modulation.md",
+    "tier": "Tier 1",
+    "credibilityRationale": "Peer-reviewed academic scoping review; credible synthesis, but scoping review maps literature rather than establishing intervention efficacy.",
+    "evidenceType": "Scoping review of 17 studies (published 2010–2020)",
+    "scope": "Adults with mental illness in psychiatric and related service settings; sensory modulation modalities and implementation, not the general public.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-evidence-boundaries-02-adult-sensory-modulation.md"
+    ],
+    "selfHelpEvidenceType": "Scoping review of 17 studies (published 2010–2020)",
+    "selfHelpScope": "Adults with mental illness in psychiatric and related service settings; sensory modulation modalities and implementation, not the general public."
+  },
+  {
+    "key": "selfhelp-ahrq-autism-review",
+    "title": "Interventions Targeting Sensory Challenges in Children With Autism Spectrum Disorder—An Update",
+    "url": "https://effectivehealthcare.ahrq.gov/sites/default/files/pdf/asd-interventions_research-2017.pdf",
+    "publicationDate": "2017",
+    "evidencePath": "research/sources/selfhelp-evidence-boundaries-04-ahrq-autism-review.md",
+    "tier": "Tier 1",
+    "credibilityRationale": "U.S. Agency for Healthcare Research and Quality systematic evidence review; strong institutional methods, but archived and population-specific.",
+    "evidenceType": "Systematic review of comparative studies, including RCTs and cohorts",
+    "scope": "Autistic children aged 2–12; not adults or a general-public self-help intervention review. Archived report is older and should not be treated as current guidance.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-evidence-boundaries-04-ahrq-autism-review.md"
+    ],
+    "selfHelpEvidenceType": "Systematic review of comparative studies, including RCTs and cohorts",
+    "selfHelpScope": "Autistic children aged 2–12; not adults or a general-public self-help intervention review. Archived report is older and should not be treated as current guidance."
+  },
+  {
+    "key": "selfhelp-nhs-hearing",
+    "title": "Hearing loss",
+    "url": "https://www.nhs.uk/conditions/hearing-loss/",
+    "publicationDate": "Not stated in retrieved result",
+    "evidencePath": "research/sources/selfhelp-evidence-boundaries-03-nhs-hearing-redflags.md",
+    "tier": "Tier 1",
+    "credibilityRationale": "National public health service clinical information.",
+    "evidenceType": "Public-facing clinical guidance",
+    "scope": "Urgent-care advice for hearing loss; not sensory-modulation efficacy evidence.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-evidence-boundaries-03-nhs-hearing-redflags.md"
+    ],
+    "selfHelpEvidenceType": "Public-facing clinical guidance",
+    "selfHelpScope": "Urgent-care advice for hearing loss; not sensory-modulation efficacy evidence."
+  },
+  {
+    "key": "selfhelp-rcot-asi-guidance",
+    "title": "Informed View: Using sensory integration therapy with children and young people",
+    "url": "https://www.rcot.co.uk/sites/default/files/2026-03/RCOT_Guidance%20-%20Using%20sensory%20integration%20therapy%20with%20children%20and%20young%20people%20-%20March%202026_0.pdf",
+    "publicationDate": "March 2026 (as stated in title/URL)",
+    "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+    "tier": "Tier 1",
+    "credibilityRationale": "Royal College of Occupational Therapists professional-body guidance; snippet only, and guidance is not itself trial evidence.",
+    "evidenceType": "Professional guidance (snippet evidence only)",
+    "scope": "ASI in children and young people; snippet describes trained-therapist, in-person delivery, not app-based self-help.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-evidence-boundaries-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Professional guidance (snippet evidence only)",
+    "selfHelpScope": "ASI in children and young people; snippet describes trained-therapist, in-person delivery, not app-based self-help."
+  },
+  {
+    "key": "selfhelp-nhs-chest-pain",
+    "title": "Chest pain",
+    "url": "https://www.nhs.uk/symptoms/chest-pain/",
+    "publicationDate": "Not stated in search result",
+    "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+    "tier": "Tier 1",
+    "credibilityRationale": "National public health service clinical information; snippet evidence only.",
+    "evidenceType": "Public-facing urgent-care guidance (snippet evidence only)",
+    "scope": "Emergency advice for chest pain/possible heart attack; not sensory-intervention evidence.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-evidence-boundaries-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Public-facing urgent-care guidance (snippet evidence only)",
+    "selfHelpScope": "Emergency advice for chest pain/possible heart attack; not sensory-intervention evidence."
+  },
+  {
+    "key": "selfhelp-autism-mse-review",
+    "title": "The use of multisensory environments in children and adults with autism spectrum disorder: A systematic review",
+    "url": "https://journals.sagepub.com/doi/10.1177/13623613251320424",
+    "publicationDate": "2025-03-14 (first published online)",
+    "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+    "tier": "Tier 1",
+    "credibilityRationale": "Peer-reviewed academic systematic review; only the search-result snippet was retrievable here, so no detailed findings are relied upon.",
+    "evidenceType": "Systematic review (snippet evidence only)",
+    "scope": "Multisensory environments for autistic children and adults; cannot infer applicability to non-autistic users or casual app prompts.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-evidence-boundaries-snippets.md",
+      "research/sources/gapfill-selfhelp-adult-adjustments-02-multisensory-review-2025.md"
+    ],
+    "selfHelpEvidenceType": "Systematic review of multisensory-environment interventions for autistic children and adults.",
+    "selfHelpScope": "Ten studies published 2005–2024, including three RCTs and seven non-randomized studies; participants aged 3–52. Reviews structured multisensory-room interventions, not ordinary brief self-help adjustments.",
+    "alternateUrls": [
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC12255839/"
+    ],
+    "selfHelpPreferredEvidencePath": "research/sources/gapfill-selfhelp-adult-adjustments-02-multisensory-review-2025.md"
+  },
+  {
+    "key": "selfhelp-nhs-vertigo",
+    "title": "Vertigo",
+    "url": "https://www.nhs.uk/conditions/vertigo",
+    "publicationDate": "Not stated in search result",
+    "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+    "tier": "Tier 1",
+    "credibilityRationale": "National public health service clinical information; snippet evidence only.",
+    "evidenceType": "Public-facing clinical guidance (snippet evidence only)",
+    "scope": "Vertigo symptom information; snippet supports GP advice for recurrent or life-affecting vertigo, but not emergency red flags.",
+    "selfHelpEvidencePaths": [
+      "research/sources/selfhelp-evidence-boundaries-snippets.md"
+    ],
+    "selfHelpEvidenceType": "Public-facing clinical guidance (snippet evidence only)",
+    "selfHelpScope": "Vertigo symptom information; snippet supports GP advice for recurrent or life-affecting vertigo, but not emergency red flags."
+  },
+  {
+    "key": "gapfill-fincham-meta",
+    "title": "Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/",
+    "publicationDate": "2023-01-09",
+    "tier": "Tier 1 — peer-reviewed systematic review and meta-analysis of randomized controlled trials",
+    "evidencePath": "research/sources/gapfill-selfhelp-breathing-evidence-01-fincham-meta-analysis.md",
+    "evidenceType": "Meta-analysis of RCTs",
+    "scope": "Primary outcome was self-reported stress after breathwork vs non-breathwork controls: 12 RCTs, 785 analysed adults. Studies covered nonclinical, physical-health, and one mental-health sample; interventions included ten primarily slow-paced and two fast-paced studies, with estimated total practice ranging 80–5,625 minutes. Secondary syntheses examined anxiety and depression.",
+    "selfHelpEvidencePaths": [
+      "research/sources/gapfill-selfhelp-breathing-evidence-01-fincham-meta-analysis.md"
+    ],
+    "selfHelpEvidenceType": "Meta-analysis of RCTs",
+    "selfHelpScope": "Primary outcome was self-reported stress after breathwork vs non-breathwork controls: 12 RCTs, 785 analysed adults. Studies covered nonclinical, physical-health, and one mental-health sample; interventions included ten primarily slow-paced and two fast-paced studies, with estimated total practice ranging 80–5,625 minutes. Secondary syntheses examined anxiety and depression.",
+    "selfHelpPreferredEvidencePath": "research/sources/gapfill-selfhelp-breathing-evidence-01-fincham-meta-analysis.md"
+  },
+  {
+    "key": "gapfill-balban-trial",
+    "title": "Brief structured respiration practices enhance mood and reduce physiological arousal",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9873947/",
+    "publicationDate": "2023",
+    "tier": "Tier 1 — peer-reviewed randomized controlled trial",
+    "evidencePath": "research/sources/gapfill-selfhelp-breathing-evidence-02-balban-trial.md",
+    "evidenceType": "Remote, repeated-measures RCT",
+    "scope": "Adults 18+ were randomized to one of three structured five-minute daily breathing exercises or mindfulness meditation for 28 days. Of 108 enrolled, 100 participants were analyzed (78 breathwork, 22 meditation). People with specified self-reported moderate-to-severe psychiatric or medical conditions were excluded. The cyclic-sighing protocol included a second maximal inhale and slow full exhale; it is not an unforced gentle-breathing protocol.",
+    "selfHelpEvidencePaths": [
+      "research/sources/gapfill-selfhelp-breathing-evidence-02-balban-trial.md"
+    ],
+    "selfHelpEvidenceType": "Remote, repeated-measures RCT",
+    "selfHelpScope": "Adults 18+ were randomized to one of three structured five-minute daily breathing exercises or mindfulness meditation for 28 days. Of 108 enrolled, 100 participants were analyzed (78 breathwork, 22 meditation). People with specified self-reported moderate-to-severe psychiatric or medical conditions were excluded. The cyclic-sighing protocol included a second maximal inhale and slow full exhale; it is not an unforced gentle-breathing protocol.",
+    "selfHelpPreferredEvidencePath": "research/sources/gapfill-selfhelp-breathing-evidence-02-balban-trial.md"
+  },
+  {
+    "key": "gapfill-leicestershire-sensory",
+    "title": "Strategies for supporting sensory processing needs | Autism Space | Leicestershire Partnership NHS Trust",
+    "url": "https://www.leicspart.nhs.uk/autism-space/health-and-lifestyle/strategies-for-supporting-sensory-processing-needs",
+    "publicationDate": "Not stated",
+    "tier": "Tier 1 — NHS Foundation Trust public-facing practical guidance; not a controlled study or formal clinical guideline.",
+    "evidencePath": "research/sources/gapfill-selfhelp-adult-adjustments-01-leicestershire-sensory-guidance.md",
+    "evidenceType": "Public-facing professional sensory-support and reasonable-adjustment guidance.",
+    "scope": "Autism Space advice about everyday sensory needs and adjustments at home, work, education, and public places. Includes adult-relevant examples (including workplace adjustments) but is not exclusively adult guidance; its listed local OT referral workshop is for children's services.",
+    "selfHelpEvidencePaths": [
+      "research/sources/gapfill-selfhelp-adult-adjustments-01-leicestershire-sensory-guidance.md"
+    ],
+    "selfHelpEvidenceType": "Public-facing professional sensory-support and reasonable-adjustment guidance.",
+    "selfHelpScope": "Autism Space advice about everyday sensory needs and adjustments at home, work, education, and public places. Includes adult-relevant examples (including workplace adjustments) but is not exclusively adult guidance; its listed local OT referral workshop is for children's services.",
+    "selfHelpPreferredEvidencePath": "research/sources/gapfill-selfhelp-adult-adjustments-01-leicestershire-sensory-guidance.md"
   }
 ]

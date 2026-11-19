@@ -1,0 +1,182 @@
+{
+  "sources": [
+    {
+      "key": "selfhelp-adult-smi-review",
+      "title": "Sensory modulation interventions for adults with mental illness: A scoping review",
+      "url": "https://journals.sagepub.com/doi/full/10.1177/15691861231204896",
+      "publicationDate": "2023 (exact date not stated in retrieved result)",
+      "evidencePath": "research/sources/selfhelp-evidence-boundaries-02-adult-sensory-modulation.md",
+      "tier": "Tier 1",
+      "credibilityRationale": "Peer-reviewed academic scoping review; credible synthesis, but scoping review maps literature rather than establishing intervention efficacy.",
+      "evidenceType": "Scoping review of 17 studies (published 2010–2020)",
+      "scope": "Adults with mental illness in psychiatric and related service settings; sensory modulation modalities and implementation, not the general public."
+    },
+    {
+      "key": "selfhelp-ahrq-autism-review",
+      "title": "Interventions Targeting Sensory Challenges in Children With Autism Spectrum Disorder—An Update",
+      "url": "https://effectivehealthcare.ahrq.gov/sites/default/files/pdf/asd-interventions_research-2017.pdf",
+      "publicationDate": "2017",
+      "evidencePath": "research/sources/selfhelp-evidence-boundaries-04-ahrq-autism-review.md",
+      "tier": "Tier 1",
+      "credibilityRationale": "U.S. Agency for Healthcare Research and Quality systematic evidence review; strong institutional methods, but archived and population-specific.",
+      "evidenceType": "Systematic review of comparative studies, including RCTs and cohorts",
+      "scope": "Autistic children aged 2–12; not adults or a general-public self-help intervention review. Archived report is older and should not be treated as current guidance."
+    },
+    {
+      "key": "selfhelp-nhs-hearing",
+      "title": "Hearing loss",
+      "url": "https://www.nhs.uk/conditions/hearing-loss/",
+      "publicationDate": "Not stated in retrieved result",
+      "evidencePath": "research/sources/selfhelp-evidence-boundaries-03-nhs-hearing-redflags.md",
+      "tier": "Tier 1",
+      "credibilityRationale": "National public health service clinical information.",
+      "evidenceType": "Public-facing clinical guidance",
+      "scope": "Urgent-care advice for hearing loss; not sensory-modulation efficacy evidence."
+    },
+    {
+      "key": "selfhelp-rcot-asi-guidance",
+      "title": "Informed View: Using sensory integration therapy with children and young people",
+      "url": "https://www.rcot.co.uk/sites/default/files/2026-03/RCOT_Guidance%20-%20Using%20sensory%20integration%20therapy%20with%20children%20and%20young%20people%20-%20March%202026_0.pdf",
+      "publicationDate": "March 2026 (as stated in title/URL)",
+      "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+      "tier": "Tier 1",
+      "credibilityRationale": "Royal College of Occupational Therapists professional-body guidance; snippet only, and guidance is not itself trial evidence.",
+      "evidenceType": "Professional guidance (snippet evidence only)",
+      "scope": "ASI in children and young people; snippet describes trained-therapist, in-person delivery, not app-based self-help."
+    },
+    {
+      "key": "selfhelp-nhs-chest-pain",
+      "title": "Chest pain",
+      "url": "https://www.nhs.uk/symptoms/chest-pain/",
+      "publicationDate": "Not stated in search result",
+      "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+      "tier": "Tier 1",
+      "credibilityRationale": "National public health service clinical information; snippet evidence only.",
+      "evidenceType": "Public-facing urgent-care guidance (snippet evidence only)",
+      "scope": "Emergency advice for chest pain/possible heart attack; not sensory-intervention evidence."
+    },
+    {
+      "key": "selfhelp-autism-mse-review",
+      "title": "The use of multisensory environments in children and adults with autism spectrum disorder: A systematic review",
+      "url": "https://journals.sagepub.com/doi/10.1177/13623613251320424",
+      "publicationDate": "2025-03-14 (first published online)",
+      "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+      "tier": "Tier 1",
+      "credibilityRationale": "Peer-reviewed academic systematic review; only the search-result snippet was retrievable here, so no detailed findings are relied upon.",
+      "evidenceType": "Systematic review (snippet evidence only)",
+      "scope": "Multisensory environments for autistic children and adults; cannot infer applicability to non-autistic users or casual app prompts."
+    },
+    {
+      "key": "selfhelp-nhs-vertigo",
+      "title": "Vertigo",
+      "url": "https://www.nhs.uk/conditions/vertigo",
+      "publicationDate": "Not stated in search result",
+      "evidencePath": "research/sources/selfhelp-evidence-boundaries-snippets.md",
+      "tier": "Tier 1",
+      "credibilityRationale": "National public health service clinical information; snippet evidence only.",
+      "evidenceType": "Public-facing clinical guidance (snippet evidence only)",
+      "scope": "Vertigo symptom information; snippet supports GP advice for recurrent or life-affecting vertigo, but not emergency red flags."
+    }
+  ],
+  "findings": [
+    {
+      "claim": "The adult mental-health sensory-modulation literature identified by the scoping review consists of 17 studies published from 2010–2020, with varied designs, service settings, modalities, and durations; the review describes the evidence base as early and calls for caution.",
+      "sourceKeys": [
+        "selfhelp-adult-smi-review"
+      ]
+    },
+    {
+      "claim": "Across those adult studies, designs included pilot intervention studies, mixed-methods, qualitative, case-control, and single-case studies. Reported study sample sizes ranged from one to 8,029; the largest figure should not be mistaken for a typical intervention trial.",
+      "sourceKeys": [
+        "selfhelp-adult-smi-review"
+      ]
+    },
+    {
+      "claim": "The adult review studied adults with mental illness in clinical/service contexts (including inpatient, emergency, community, and forensic settings), not a representative general-public app population. It catalogued items such as fidgets, sensory rooms, aromatherapy, weighted blankets, and music equipment, but did not establish any one as broadly effective.",
+      "sourceKeys": [
+        "selfhelp-adult-smi-review"
+      ]
+    },
+    {
+      "claim": "AHRQ reviewed comparative sensory-challenge interventions for autistic children aged 2–12 (24 studies: 20 RCTs, one nonrandomized trial, and three retrospective cohorts); it does not directly answer whether self-guided strategies help adults or the general public.",
+      "sourceKeys": [
+        "selfhelp-ahrq-autism-review"
+      ]
+    },
+    {
+      "claim": "In AHRQ, evidence strength for several sensory approaches was low, while some approaches/outcomes had insufficient evidence; most reported outcomes were short-term and durable effects were rarely assessed. Reports of harms were rare, which is not proof of harmlessness.",
+      "sourceKeys": [
+        "selfhelp-ahrq-autism-review"
+      ]
+    },
+    {
+      "claim": "RCOT describes Ayres Sensory Integration as a play-based intervention delivered in person by a trained therapist, typically in a clinic with specific equipment; this professional intervention should not be presented as an app exercise.",
+      "sourceKeys": [
+        "selfhelp-rcot-asi-guidance"
+      ]
+    },
+    {
+      "claim": "The 2025 autism multisensory-environment review snippet states that evidence-based guidelines were not available despite widespread use; snippet does not establish benefit or effect size, and the topic is autism-specific.",
+      "sourceKeys": [
+        "selfhelp-autism-mse-review"
+      ]
+    },
+    {
+      "claim": "NHS advises urgent GP appointment or NHS 111 for sudden hearing loss in one or both ears, worsening hearing over days or weeks, or hearing loss with earache/discharge.",
+      "sourceKeys": [
+        "selfhelp-nhs-hearing"
+      ]
+    },
+    {
+      "claim": "NHS chest-pain information says to get immediate medical help if a heart attack is suspected and call 999 for sudden chest pain/discomfort that does not go away; do not classify this as overload.",
+      "sourceKeys": [
+        "selfhelp-nhs-chest-pain"
+      ]
+    },
+    {
+      "claim": "NHS advises seeing a GP if vertigo keeps recurring or affects daily life. The retrieved snippet does not specify emergency warning signs associated with dizziness.",
+      "sourceKeys": [
+        "selfhelp-nhs-vertigo"
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "step": "If a familiar sensory situation feels uncomfortable and you are otherwise safe, offer one optional, reversible adjustment: step to a quieter/less bright place, lower the volume, or pause the activity. Let the person choose; doing nothing is also an option.",
+      "sourceKeys": [
+        "selfhelp-adult-smi-review"
+      ],
+      "whoItFits": "People who themselves identify a temporary sensory discomfort and want to experiment with a low-effort environmental change; not a diagnostic or treatment recommendation.",
+      "safety": "Stop or undo the change if distress, disorientation, pain, or symptoms worsen. Do not use the prompt to explain away new or severe symptoms; direct users to care for urgent red flags.",
+      "limitations": "These particular app prompts have not been shown by the cited review to be effective in general-public trials. Review evidence is heterogeneous and mainly from adult mental-health services."
+    },
+    {
+      "step": "Offer an opt-in choice to use or hold a personally preferred, non-restrictive comfort item (for example, a simple hand fidget), with a clear “skip/stop” option; avoid prescribing a sensory schedule or a particular tool.",
+      "sourceKeys": [
+        "selfhelp-adult-smi-review"
+      ],
+      "whoItFits": "Only users who already know a particular item feels comfortable and useful to them; no diagnosis required or implied.",
+      "safety": "Stop immediately if it feels unpleasant, increases agitation, interferes with awareness or movement, or is unsafe in the setting. Do not recommend restrictive devices or imply a tool is proven harmless.",
+      "limitations": "Fidgets were among modalities catalogued in service-based studies, not established as effective for the general public; evidence does not establish benefit for an individual user."
+    },
+    {
+      "step": "Use a care-boundary message: sudden hearing loss needs urgent GP/NHS 111 advice; sudden persistent chest pain or suspected heart attack needs emergency help. Recurrent or life-affecting vertigo merits GP advice.",
+      "sourceKeys": [
+        "selfhelp-nhs-hearing",
+        "selfhelp-nhs-chest-pain",
+        "selfhelp-nhs-vertigo"
+      ],
+      "whoItFits": "All users; especially when symptoms are new, physical, severe, worsening, or unlike their usual experience.",
+      "safety": "Do not label red-flag symptoms as “sensory overload” or delay care to try a coping exercise. Emergency instructions should be localized to the user’s country; this evidence is UK NHS advice.",
+      "limitations": "The retrieved NHS vertigo snippet only supports GP review for recurrent/life-affecting vertigo; it did not provide emergency dizziness warning signs. The app needs a separate locally validated triage resource for those."
+    }
+  ],
+  "gaps": [
+    "No retrieved high-quality trials establish that app-delivered sensory self-help works for the general public, adults without a diagnosed condition, or as a substitute for clinical care.",
+    "The adult mental-health scoping review covers studies published 2010–2020; current, adequately powered adult trials, replication, longer-term outcomes, and adverse-event monitoring remain unclear.",
+    "AHRQ’s autism evidence review is limited to children aged 2–12 and is from 2017; evidence cannot be generalized to autistic adults or the public, and it is not current practice guidance.",
+    "The 2025 multisensory-environment review and March 2026 RCOT guidance were represented by search snippets only; detailed results and any conditions of application need full-text review before making stronger claims.",
+    "Retrieved NHS dizziness information did not specify emergency red flags; investigate validated local guidance for dizziness with neurological symptoms, fainting, severe headache, or other acute presentations before publishing a red-flag list.",
+    "Harms were infrequently reported in the AHRQ evidence review; absence of reports should not be presented as proof that sensory tools or activities are harmless."
+  ]
+}

@@ -1,0 +1,241 @@
+{
+  "sources": [
+    {
+      "sourceKey": "selfhelp-rcot-weighted",
+      "evidencePath": "research/sources/selfhelp-body-senses-03-rcot-weighted-blankets.md",
+      "url": "https://www.rcot.co.uk/media/1018/download?attachment",
+      "title": "Weighted blankets for children and adults: A guide for occupational therapists",
+      "publicationDate": "January 2023 (stated in search-result snippet)",
+      "credibilityTier": "Tier 1 — professional occupational therapy body; authoritative practice guidance, not a primary efficacy study.",
+      "evidenceType": "Professional guidance synthesizing cited RCTs, observational study and systematic review; mixed and limited intervention evidence.",
+      "scope": "Professional guidance for OT decisions for children and adults; includes risk assessment, consent and safe-use cautions."
+    },
+    {
+      "sourceKey": "selfhelp-northumbria-dressing",
+      "evidencePath": "research/sources/selfhelp-body-senses-04-northumbria-dressing.md",
+      "url": "https://sensoryot.northumbria.nhs.uk/wp-content/uploads/2026/09/Top-Tips-for-Dressing.pdf",
+      "title": "Top Tips for Dressing — Sensory Processing",
+      "publicationDate": "Review date June 2026",
+      "credibilityTier": "Tier 1 — NHS Foundation Trust occupational therapy service; locally issued practical guidance.",
+      "evidenceType": "Professional practice tip sheet; no controlled evaluation or treatment-efficacy evidence reported.",
+      "scope": "Practical dressing suggestions for people who find dressing difficult, including clothing seams, fabric, scents, movement and balance; not diagnosis or treatment guidance."
+    },
+    {
+      "sourceKey": "selfhelp-nhs-dizziness",
+      "evidencePath": "research/sources/selfhelp-body-senses-05-nhs-dizziness.md",
+      "url": "https://www.nhs.uk/conditions/dizziness/",
+      "title": "Dizziness — NHS",
+      "publicationDate": "Last reviewed 21 April 2023; next review due 21 April 2026 (overdue as of 2026-11-19)",
+      "credibilityTier": "Tier 1 — UK national public health service; official symptom and safety advice.",
+      "evidenceType": "Public-facing clinical self-care and referral guidance; not sensory intervention research.",
+      "scope": "General dizziness/off-balance symptoms, immediate self-care, hazardous activities to avoid, and when to seek medical advice."
+    },
+    {
+      "sourceKey": "selfhelp-awp-sensory",
+      "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+      "url": "https://www.awp.nhs.uk/patients-and-carers/reasonable-adjustments/sensory",
+      "title": "Sensory — Avon and Wiltshire Mental Health Partnership NHS Trust",
+      "publicationDate": "Not stated",
+      "credibilityTier": "Tier 1 — NHS mental-health trust reasonable-adjustments resource; snippet evidence only.",
+      "evidenceType": "Public-facing professional accessibility guidance; snippet says situations can heighten experiences and evoke aversive reactions, not intervention evidence.",
+      "scope": "Sensory reasonable adjustments; page fetch failed (429), so only the saved search snippet is used."
+    },
+    {
+      "sourceKey": "selfhelp-nhs-england-sensory",
+      "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+      "url": "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack",
+      "title": "Sensory-friendly resource pack — NHS England",
+      "publicationDate": "12 April 2023 (published and updated, per snippet)",
+      "credibilityTier": "Tier 1 — national NHS commissioning and service body; snippet evidence only.",
+      "evidenceType": "Official sensory-friendly environment resource; not efficacy research.",
+      "scope": "Pack covers sensory sensitivities/autism and sensory-friendly ward principles; snippets only do not support more detailed recommendations."
+    },
+    {
+      "sourceKey": "selfhelp-bfr-essential-oils",
+      "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+      "url": "https://www.bfr.bund.de/en/service/frequently-asked-questions/topic/aetherische-oele-duftende-wirkungen-mit-einschraenkungen",
+      "title": "Essential oils: Fragrant benefits with limitations — BfR",
+      "publicationDate": "02 September 2026",
+      "credibilityTier": "Tier 1 — German Federal Institute for Risk Assessment; government scientific risk-assessment body, snippet evidence only.",
+      "evidenceType": "Public risk-information FAQ; not fetched, no sensory-regulation efficacy claim supported by snippet.",
+      "scope": "Search snippet establishes the topic/title/date only; detailed safety advice remains unverified in this review."
+    },
+    {
+      "sourceKey": "selfhelp-rnli-cold-water",
+      "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+      "url": "https://rnli.org/water-safety/know-the-risks/cold-water-shock",
+      "title": "Cold water shock — RNLI Water Safety",
+      "publicationDate": "Not stated",
+      "credibilityTier": "Tier 2 — specialist national water-safety charity/rescue service; authoritative safety guidance, not medical intervention research.",
+      "evidenceType": "Public safety guidance; snippet warns cold-water shock can precede drowning.",
+      "scope": "Cold-water entry risk; not advice about ordinary cool sensory contact or a treatment."
+    },
+    {
+      "sourceKey": "selfhelp-nhs-beds-env",
+      "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+      "url": "https://bedslutonchildrenshealth.nhs.uk/services/bedfordshire-and-luton-childrens-occupational-therapy-service/environmental-adaptations-for-children-with-sensory-differences",
+      "title": "Environmental adaptations for children with sensory differences — Bedfordshire and Luton Children’s Occupational Therapy Service",
+      "publicationDate": "Not stated",
+      "credibilityTier": "Tier 1 — NHS children’s OT service; snippet evidence only.",
+      "evidenceType": "Professional environmental-adjustment guidance; not controlled evidence of efficacy.",
+      "scope": "Children’s school/bathroom environments; snippets include avoiding crowded corridors and loud or smelly bathrooms."
+    },
+    {
+      "sourceKey": "selfhelp-nhs-heavy-work",
+      "evidencePath": "research/sources/selfhelp-body-senses-snippets.md",
+      "url": "https://bedslutonchildrenshealth.nhs.uk/services/bedfordshire-and-luton-childrens-occupational-therapy-service/helping-your-child-with-sensitivities/heavy-work-exercises",
+      "title": "Heavy work exercises — Bedfordshire and Luton Children’s Occupational Therapy Service",
+      "publicationDate": "Not stated",
+      "credibilityTier": "Tier 1 — NHS children’s OT service; snippet evidence only.",
+      "evidenceType": "Professional description of activity category; snippet gives no efficacy or safety outcome evidence.",
+      "scope": "Children; defines heavy work as effortful muscle/joint activity including push, pull and lift."
+    }
+  ],
+  "findings": [
+    {
+      "claim": "An NHS occupational therapy dressing tip sheet suggests removable tags, inside-out/seamless socks or underwear, softer fabrics, and unscented laundry products as practical adaptations; these are practice suggestions, not proven treatments.",
+      "sourceKeys": [
+        "selfhelp-northumbria-dressing"
+      ]
+    },
+    {
+      "claim": "The same tip sheet suggests selecting clothes ahead and letting the person choose; it says sitting while dressing may help people who struggle with balance. No controlled effectiveness evidence is offered.",
+      "sourceKeys": [
+        "selfhelp-northumbria-dressing"
+      ]
+    },
+    {
+      "claim": "NHS guidance for dizziness advises resting/lying down until symptoms pass, rising and moving slowly, avoiding sudden bending/standing, and avoiding driving, ladders or machinery while dizzy; persistent/recurrent symptoms or listed associated changes merit GP advice.",
+      "sourceKeys": [
+        "selfhelp-nhs-dizziness"
+      ]
+    },
+    {
+      "claim": "RCOT reports mixed study findings and limited evidence for weighted blankets (including limited evidence for sleep benefit), and calls for an individualized risk assessment, informed consent and assessment of breathing, temperature regulation, ability to remove blanket, skin integrity, alertness and other individual risks.",
+      "sourceKeys": [
+        "selfhelp-rcot-weighted"
+      ]
+    },
+    {
+      "claim": "RCOT says follow product weight/size instructions (usually no more than 10% body weight), remove the blanket when asleep if used at night, and never use it as restraint; the 10% figure is manufacturer guidance, not evidence of universal safety.",
+      "sourceKeys": [
+        "selfhelp-rcot-weighted"
+      ]
+    },
+    {
+      "claim": "An NHS children’s OT service lists avoiding crowded corridors and loud or smelly bathrooms as examples of school environmental adjustments; applicability is specifically pediatric/school context.",
+      "sourceKeys": [
+        "selfhelp-nhs-beds-env"
+      ]
+    },
+    {
+      "claim": "An RNLI snippet warns that entering water at 15°C and below can cause cold-water shock, a precursor to drowning; this supports avoiding cold-water immersion as an app regulation suggestion, not a claim about brief cool face washing.",
+      "sourceKeys": [
+        "selfhelp-rnli-cold-water"
+      ]
+    },
+    {
+      "claim": "An NHS trust sensory page snippet describes heightened sensory experiences and aversive reactions, but the fetched snippet is truncated and does not substantiate any particular strategy for personal space or touch.",
+      "sourceKeys": [
+        "selfhelp-awp-sensory"
+      ]
+    },
+    {
+      "claim": "The BfR essential-oils FAQ is dated 2 September 2026 and titled 'Fragrant benefits with limitations'; the available snippet alone does not establish detailed hazards or efficacy for sensory overload.",
+      "sourceKeys": [
+        "selfhelp-bfr-essential-oils"
+      ]
+    },
+    {
+      "claim": "An NHS children’s OT snippet defines heavy work as effortful muscle/joint activity such as pushing, pulling and lifting, but does not establish that it regulates sensory states or is safe for every person.",
+      "sourceKeys": [
+        "selfhelp-nhs-heavy-work"
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "step": "Offer an optional clothing-comfort checklist: remove/cut out irritating tags, try seamless or inside-out seams, choose a softer familiar fabric, or let the person select clothes in advance. Offer seated dressing if balance is uncomfortable.",
+      "whoFits": "Anyone who finds particular garments or dressing uncomfortable; sitting is relevant for people who feel unsteady while dressing.",
+      "optOutAndStop": "Every option is voluntary; keep the usual choice available. Stop or switch if any fabric/fit makes discomfort worse. Do not ask users to endure textures to 'get used to them'.",
+      "safety": "No forced tight garments, massage or touch. Check ordinary weather-appropriate clothing and mobility; sitting can reduce fall exposure but does not explain new/recurrent balance symptoms.",
+      "limitations": "NHS OT tip sheet is practical guidance, not controlled treatment evidence; it does not establish benefit for all ages or causes.",
+      "sourceKeys": [
+        "selfhelp-northumbria-dressing",
+        "selfhelp-nhs-dizziness"
+      ]
+    },
+    {
+      "step": "For smell discomfort, optionally choose unscented laundry products or move to a less strongly scented environment / request a practical adjustment such as an alternate route or space.",
+      "whoFits": "People who personally identify fragrance or environmental smells as uncomfortable; NHS school examples are children-specific.",
+      "optOutAndStop": "No essential oils or added fragrance are needed. Offer to leave/return or choose another option; never use scent exposure as a challenge.",
+      "safety": "Do not apply or diffuse essential oils as a presumed regulator. People with breathing symptoms or other health concerns should follow their clinician’s advice; this review did not verify detailed essential-oil precautions.",
+      "limitations": "Unscented laundry is an NHS OT suggestion; avoiding loud/smelly bathrooms and crowded corridors is an NHS child-school example. Neither source proves therapeutic efficacy.",
+      "sourceKeys": [
+        "selfhelp-northumbria-dressing",
+        "selfhelp-nhs-beds-env",
+        "selfhelp-bfr-essential-oils"
+      ]
+    },
+    {
+      "step": "For unwanted touch, make 'no touch', 'more space', or 'ask before touching' user-controlled choices; suggest stepping away or communicating a boundary only if the user wants. Do not use touch-based exercises in the app.",
+      "whoFits": "Anyone who does not want touch or needs more interpersonal distance, whether or not they have a diagnosis.",
+      "optOutAndStop": "The user can skip, change or dismiss the suggestion; never initiate touch, pressure, hugging or exposure.",
+      "safety": "This is an autonomy/accessibility design safeguard, not an evidence-based therapy. Available NHS search evidence notes aversive sensory experiences but does not directly test personal-space scripts.",
+      "limitations": "No retrieved source in this review evaluated specific unwanted-touch scripts; avoid claims about sensory diagnoses or treatment.",
+      "sourceKeys": [
+        "selfhelp-awp-sensory"
+      ]
+    },
+    {
+      "step": "If movement feels uncomfortable but there is no concerning symptom, offer staying still/seated or choosing a familiar, gentle everyday movement; stop immediately if dizzy, faint, unsteady, painful or more uncomfortable. Do not suggest balance challenges or exposure plans.",
+      "whoFits": "Adults using general self-regulation options who feel mildly uncomfortable with movement and are not experiencing unexplained/recurrent symptoms.",
+      "optOutAndStop": "Movement is optional. Sit or lie down safely if dizzy; avoid driving, ladders and machinery while dizzy. Seek medical advice for persistent/recurrent dizziness, worry, or NHS-listed associated symptoms.",
+      "safety": "NHS symptom guidance takes precedence; do not frame dizziness as merely sensory or coach users through it.",
+      "limitations": "NHS page is general symptom advice (last reviewed 2023, due for review 2026), not vestibular therapy evidence; movement tolerance depends on cause and person.",
+      "sourceKeys": [
+        "selfhelp-nhs-dizziness"
+      ]
+    },
+    {
+      "step": "Do not recommend weighted blankets as a routine self-help intervention. If users ask about one, provide balanced evidence and advise checking product instructions and seeking individualized occupational-therapy/clinical advice when relevant health, mobility, breathing, temperature, skin, alertness or removal concerns apply.",
+      "whoFits": "People independently considering a weighted blanket; extra caution for anyone unable to remove it reliably or with relevant health/safety factors.",
+      "optOutAndStop": "Never use as restraint; consent must be ongoing; RCOT recommends removal when asleep. Stop and seek urgent assistance for breathing difficulty.",
+      "safety": "A common 10%-body-weight product instruction is not a guarantee of safety. Ensure ability to remove independently and follow a professional individualized risk assessment where needed.",
+      "limitations": "RCOT guidance reports limited/mixed evidence; outcomes in studied clinical groups cannot be generalized to all app users. Guidance is not proof of benefit or harmlessness.",
+      "sourceKeys": [
+        "selfhelp-rcot-weighted"
+      ]
+    },
+    {
+      "step": "Do not prescribe 'heavy work' or intense exercise as a sensory fix; at most offer a voluntary, ordinary light push/pull task such as moving an empty laundry basket, only if comfortable and physically safe.",
+      "whoFits": "A person who already finds a familiar everyday movement comfortable; no diagnosis is needed.",
+      "optOutAndStop": "Skip entirely; stop for pain, breathlessness, dizziness, fatigue or strain. Do not lift heavy items, climb, or challenge balance.",
+      "safety": "Avoid weight/force instructions, deep pressure, forced exertion or strenuous tasks; keep movement accessible and supervised as appropriate.",
+      "limitations": "NHS materials describe heavy work and provide a dressing example but do not establish general efficacy, safe dosage or adult suitability. This is a conservative, low-intensity adaptation rather than evidence of treatment.",
+      "sourceKeys": [
+        "selfhelp-northumbria-dressing",
+        "selfhelp-nhs-heavy-work"
+      ]
+    },
+    {
+      "step": "Do not suggest cold-water immersion, cold shock or sudden intense cold as grounding; choose a non-shocking alternative such as leaving a strong stimulus or sitting somewhere comfortable.",
+      "whoFits": "All users, especially anyone tempted to use cold immersion to change how they feel.",
+      "optOutAndStop": "No immersion or forced cold exposure; stop any activity that causes distress or physical symptoms.",
+      "safety": "RNLI warns of cold-water shock and drowning risk at/under 15°C water entry. This does not address the safety/effectiveness of ordinary cool water contact, so do not overgeneralize.",
+      "limitations": "RNLI safety snippet, not a clinical grounding study; no efficacy claim for alternative grounding steps.",
+      "sourceKeys": [
+        "selfhelp-rnli-cold-water"
+      ]
+    }
+  ],
+  "gaps": [
+    "No fetched source directly addressed unwanted touch or personal-space scripts; respect for consent and distance is a prudent accessibility safeguard, not a studied sensory intervention here.",
+    "No full source was fetched on essential oil inhalation, topical exposure, contraindications or efficacy for sensory overload. The BfR source snippet only provides title/date; avoid detailed safety assertions until reviewed.",
+    "No specific peer-reviewed systematic review was fetched for weighted blankets; RCOT summarizes several studies and cites a systematic review, but stronger claims need review of the original studies and recent research.",
+    "No robust efficacy or dosing evidence was identified for heavy work as an adult self-regulation intervention; NHS child OT material is guidance, not trial evidence.",
+    "The NHS dizziness page was last reviewed in 2023 and its next review date was April 2026; current NHS medical advice should be rechecked before app publication.",
+    "No controlled evidence was established for dressing tips, environmental scent avoidance, cold-water alternatives, or general movement suggestions as self-regulation treatments.",
+    "Population scope is uneven: several sensory OT materials target children or school settings, while the app serves a broad public audience."
+  ]
+}

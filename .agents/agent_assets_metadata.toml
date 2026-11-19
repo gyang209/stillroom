@@ -5,14 +5,14 @@ generated = []
 id = "E4Z5-XJO95ByYhh4xFjiM"
 uri = "file://research/notes.md"
 type = "text"
-title = "Research Notes: Common Sources of Overload"
-description = "Research scope, coverage checklist, and findings log for credible descriptions of sensory and related overload."
+title = "Research notes: Specific self-help options"
+description = "Research scope, evidence checks, and running findings for Stillroom."
 logical_id = "cfa2baf5-83f6-4413-8b51-3e27496d5bd6"
-content_hash = "sha256:0422f84d2bd07abb136c20b283534acd954ebfe35bb57929064fdaaee04f986a"
-size = 2190
-mtime_ms = 1793312469209
-storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/cfa2baf5-83f6-4413-8b51-3e27496d5bd6/63108c85-0ef6-44c1-bd34-f3b35dac8eec"
-storage_version_token = "1793312474208855"
+content_hash = "sha256:2c62f5eb8eea560cd0d8b19de3af93f1378a609db18618fc03c03b0988cb45de"
+size = 1997
+mtime_ms = 1795129220480
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/cfa2baf5-83f6-4413-8b51-3e27496d5bd6/c7fcc56f-4522-467e-ae8a-e0d603554cc6"
+storage_version_token = "1795129221169104"
 content_type = "text/markdown"
 
 [[outputs]]
@@ -70,3 +70,17 @@ mtime_ms = 1794210785089
 storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/2192c1a4-bc83-491e-96ec-a14ce47aade4/a3204150-351c-430c-a822-5885487abda3"
 storage_version_token = "1794210792345576"
 content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+[[outputs]]
+id = "gOF7n4ZmYG7QqqAU_-y0K"
+uri = "file://research/specific-self-help-evidence.md"
+type = "text"
+title = "Stillroom: Specific self-help options and evidence"
+description = "Eleven optional card suggestions, direct source links, a 36-source screening ledger, and clear safety and evidence limits. No app changes made."
+logical_id = "d990326c-4c9c-466c-b995-74d8fa909559"
+content_hash = "sha256:216743fee491664de2e79c741e954829dbda3d339b716acd3baf6b174c212b90"
+size = 43070
+mtime_ms = 1795129868692
+storage_uri = "gcs://replit-rams-assets-riker/rams/assets/repl:5c2c8e43-ab23-48de-b7ea-31a956c41505/d990326c-4c9c-466c-b995-74d8fa909559/e3b7a293-f1db-4931-9684-511e9b72e835"
+storage_version_token = "1795129883310778"
+content_type = "text/markdown"

@@ -1,0 +1,93 @@
+{
+  "sources": [
+    {
+      "key": "gapfill-leicestershire-sensory",
+      "title": "Strategies for supporting sensory processing needs | Autism Space | Leicestershire Partnership NHS Trust",
+      "url": "https://www.leicspart.nhs.uk/autism-space/health-and-lifestyle/strategies-for-supporting-sensory-processing-needs",
+      "publicationDate": "Not stated",
+      "tier": "Tier 1 — NHS Foundation Trust public-facing practical guidance; not a controlled study or formal clinical guideline.",
+      "evidencePath": "research/sources/gapfill-selfhelp-adult-adjustments-01-leicestershire-sensory-guidance.md",
+      "evidenceType": "Public-facing professional sensory-support and reasonable-adjustment guidance.",
+      "scope": "Autism Space advice about everyday sensory needs and adjustments at home, work, education, and public places. Includes adult-relevant examples (including workplace adjustments) but is not exclusively adult guidance; its listed local OT referral workshop is for children's services."
+    },
+    {
+      "key": "gapfill-mse-review-2025",
+      "title": "The use of multisensory environments in children and adults with autism spectrum disorder: A systematic review",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12255839/",
+      "publicationDate": "14 March 2025 (first published online); Autism. 2025;29(8):1921–1938.",
+      "tier": "Tier 1 — peer-reviewed systematic review; the underlying evidence is small, heterogeneous, and mostly fair/observational quality.",
+      "evidencePath": "research/sources/gapfill-selfhelp-adult-adjustments-02-multisensory-review-2025.md",
+      "evidenceType": "Systematic review of multisensory-environment interventions for autistic children and adults.",
+      "scope": "Ten studies published 2005–2024, including three RCTs and seven non-randomized studies; participants aged 3–52. Reviews structured multisensory-room interventions, not ordinary brief self-help adjustments."
+    },
+    {
+      "key": "gapfill-awp-sensory-snippet",
+      "title": "Sensory :: Avon and Wiltshire Mental Health Partnership NHS Trust",
+      "url": "https://www.awp.nhs.uk/patients-and-carers/reasonable-adjustments/sensory",
+      "publicationDate": "Not stated",
+      "tier": "Tier 1 — NHS mental-health trust reasonable-adjustments resource; snippet evidence only.",
+      "evidencePath": "research/sources/gapfill-selfhelp-adult-adjustments-snippets.md",
+      "evidenceType": "Search-result excerpt from public-facing accessibility guidance.",
+      "scope": "Snippet says situations can heighten sensory experiences and evoke aversive reactions; excerpt is truncated and gives no specific strategies or outcomes."
+    }
+  ],
+  "findings": [
+    {
+      "claim": "Leicestershire Partnership NHS Trust presents sensory differences as individual, changeable needs and says people may meet some needs themselves or request reasonable adjustments for access and fairness. It gives concrete options: softer clothes/removing labels and warning before touch; unscented products, ventilation or leaving strong-smell spaces; reducing bright light, lamps, visual breaks or changing seating; and reducing noise, warning before loud sounds, or choosing headphones/music. These are practical examples, not demonstrated treatments.",
+      "sourceKeys": ["gapfill-leicestershire-sensory"]
+    },
+    {
+      "claim": "The Leicestershire guidance explicitly recommends choice and control: let people choose when/how they are touched, respect both sensory seeking and avoidance, and do not force activities. This is adult-relevant access guidance, but the page is not exclusively for adults and its local OT referral detail is pediatric.",
+      "sourceKeys": ["gapfill-leicestershire-sensory"]
+    },
+    {
+      "claim": "The 2025 review included 10 studies (three RCTs and seven non-randomized studies); study participants ranged from 3 to 52 years, with four studies involving adults and one including adults and children. RCTs were all rated fair; the non-randomized studies were rated one poor, four fair, and two good, with moderate overall risk of bias for that group.",
+      "sourceKeys": ["gapfill-mse-review-2025"]
+    },
+    {
+      "claim": "MSE findings were mixed and outcome-specific: some studies reported changes in repetitive behavior, attention, sensory responses, or preoperative anxiety, while other measured outcomes showed no significant change. Better participant control or preference-matched stimuli appeared promising in some studies, but the review concluded the evidence was insufficient to establish general efficacy.",
+      "sourceKeys": ["gapfill-mse-review-2025"]
+    },
+    {
+      "claim": "The review reports small samples, heterogeneous interventions/outcomes, unclear participant characterization, limited adult evidence, and inconsistent adverse-outcome reporting; the authors could not pool effect sizes. Findings from structured multisensory rooms cannot establish that a simple sensory adjustment benefits everyone or is harmless.",
+      "sourceKeys": ["gapfill-mse-review-2025"]
+    },
+    {
+      "claim": "An AWP NHS Trust search snippet describes situations that can heighten sensory experiences and evoke aversive reactions, but the snippet is truncated and does not support any particular adjustment or outcome claim.",
+      "sourceKeys": ["gapfill-awp-sensory-snippet"]
+    }
+  ],
+  "candidates": [
+    {
+      "script": "“Would changing what you’re wearing help? You could try a softer or familiar fabric, remove a label if you want, or leave things as they are.”",
+      "sourceKeys": ["gapfill-leicestershire-sensory"],
+      "status": "App-script adaptation of NHS practical examples; not a verbatim NHS recommendation or proven intervention.",
+      "guardrails": "Offer as optional and reversible; do not require contact, a clothing change, or enduring an uncomfortable texture."
+    },
+    {
+      "script": "“Would it help to move away from a strong smell, get some fresh air, or use an unscented product? You can also choose to do nothing.”",
+      "sourceKeys": ["gapfill-leicestershire-sensory"],
+      "status": "App-script adaptation of NHS examples; not evidence that scents regulate distress.",
+      "guardrails": "Do not recommend adding fragrances or essential oils. Make leaving/opening a window conditional on the setting being safe and feasible."
+    },
+    {
+      "script": "“Would you like to adjust the light—perhaps use a lamp, reduce glare, change seats, or take a short visual break?”",
+      "sourceKeys": ["gapfill-leicestershire-sensory"],
+      "status": "App-script adaptation of NHS examples, not an ophthalmic prescription or treatment claim.",
+      "guardrails": "Keep it preference-led and reversible; do not imply that one lighting level suits everyone."
+    },
+    {
+      "script": "“You can choose one small change, keep it, change it back, or stop. What feels most comfortable right now?”",
+      "sourceKeys": ["gapfill-leicestershire-sensory", "gapfill-mse-review-2025"],
+      "status": "App-script adaptation of the NHS emphasis on choice and a cautious translation of exploratory MSE findings about user control; MSE results do not validate this script.",
+      "guardrails": "No forced exposure or sensory activity. Present as an experiment in comfort, not a way to treat sensory overload."
+    }
+  ],
+  "gaps": [
+    "The Leicestershire page is adult-relevant rather than adult-exclusive, and it does not report comparative evidence that the listed everyday adjustments improve outcomes.",
+    "The AWP NHS result was available only as a truncated search snippet; it needs a successful full-page fetch before any detailed adult adjustment guidance can be attributed to it.",
+    "The 2025 MSE review includes only a small number of adults and largely specialized, structured interventions; it does not establish efficacy of standalone clothing, scent, lighting, or sound self-help cards.",
+    "The reviewed MSE studies had heterogeneous, often behavioral outcomes and inconsistent reporting of adverse effects. Absence of reported adverse effects is not evidence that interventions are harmless.",
+    "No basis was found here for a general claim that reducing sensory input prevents overload or that a specific sensory adjustment works for all adults; offer individualized choice and avoid treatment claims."
+  ]
+}

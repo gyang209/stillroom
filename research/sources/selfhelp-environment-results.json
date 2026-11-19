@@ -1,0 +1,145 @@
+{
+  "sources": [
+    {
+      "key": "selfhelp-apd-nhs",
+      "evidencePath": "research/sources/selfhelp-environment-01-nhs-auditory-processing.md",
+      "url": "https://www.nhs.uk/conditions/auditory-processing-disorder",
+      "title": "Auditory processing disorder (APD) - NHS",
+      "publicationDate": "Not stated; page last reviewed 31 July 2023",
+      "credibilityTier": "Tier 1 — NHS national public health service; authoritative patient guidance, but not a trial.",
+      "evidenceType": "Clinical guidance / patient information",
+      "scope": "People with auditory processing disorder or related difficulties, including children; communication tactics and reducing competing background noise."
+    },
+    {
+      "key": "selfhelp-hyperacusis-rotherham",
+      "evidencePath": "research/sources/selfhelp-environment-04-rotherham-hyperacusis.md",
+      "url": "https://www.therotherhamft.nhs.uk/patients-and-visitors/patient-information/hyperacusis-sound-sensitivity",
+      "title": "Hyperacusis (sound sensitivity) | The Rotherham NHS Foundation Trust",
+      "publicationDate": "Not stated; page last reviewed 17 January 2026",
+      "credibilityTier": "Tier 1 — NHS Foundation Trust audiology patient information; clinical advice, not a controlled intervention study.",
+      "evidenceType": "Audiology patient guidance",
+      "scope": "Hyperacusis; advises against routine earplugs/ear defenders in non-industrial settings and against avoiding sensitive sounds as a long-term strategy; management tactics are discussed."
+    },
+    {
+      "key": "selfhelp-visual-moorfields",
+      "evidencePath": "research/sources/selfhelp-environment-03-moorfields-visual-comfort.md",
+      "url": "https://moorfields.nhs.uk/children-and-young-people/paediatric-low-vision-assessment/visual-comfort",
+      "title": "Visual comfort - Moorfields Eye Hospital",
+      "publicationDate": "Not stated",
+      "credibilityTier": "Tier 1 — specialist NHS eye hospital clinical guidance; recommendations are practical guidance, not comparative trial evidence.",
+      "evidenceType": "Ophthalmology/low-vision patient guidance",
+      "scope": "Primarily children with visual impairment; lighting, glare and reading comfort adjustments."
+    },
+    {
+      "key": "selfhelp-2020-study",
+      "evidencePath": "research/sources/selfhelp-environment-05-2023-2020-rule-study.md",
+      "url": "https://onlinelibrary.wiley.com/doi/10.1097/OPX.0000000000001971",
+      "title": "20-20-20 Rule: Are These Numbers Justified?",
+      "publicationDate": "1 January 2023",
+      "credibilityTier": "Tier 1 — peer-reviewed academic journal (Optometry and Vision Science); original study, although small and task-specific.",
+      "evidenceType": "Experimental original investigation",
+      "scope": "30 young participants completed a 40-minute cognitively demanding tablet reading task under four break schedules; findings do not establish effectiveness in broader populations or settings."
+    },
+    {
+      "key": "selfhelp-sensory-pack-snippet",
+      "evidencePath": "research/sources/selfhelp-environment-snippets.md",
+      "url": "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack",
+      "title": "NHS England » Sensory-friendly resource pack",
+      "publicationDate": "12 April 2023 (published and last updated per search result)",
+      "credibilityTier": "Tier 1 — NHS England national public service resource; search snippet only.",
+      "evidenceType": "Public-service guidance/resource pack (snippet evidence only)",
+      "scope": "Learning disabilities/autism; snippet confirms sections on sensory sensitivities and sensory-friendly ward principles, but not specific techniques or effects."
+    },
+    {
+      "key": "selfhelp-break-study-snippet",
+      "evidencePath": "research/sources/selfhelp-environment-snippets.md",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0014483525002349",
+      "title": "The impact of break schedules on digital eye strain symptoms and ocular accommodation during prolonged near work",
+      "publicationDate": "Not stated in search result",
+      "credibilityTier": "Tier 1 — academic journal article indexed by ScienceDirect; search snippet only, details unverified.",
+      "evidenceType": "Original study (inferred from title/snippet; full design not checked)",
+      "scope": "Prolonged near-work digital eye strain; snippet reports symptom relief with 10-minute or self-paced breaks, but gives no sample/method details."
+    }
+  ],
+  "findings": [
+    {
+      "claim": "For APD-related listening difficulty, NHS suggests reducing competing TV/radio noise and improving the listening environment; face-to-face speech, written/picture support, repetition/rephrasing, short simple sentences and moderate speaking pace can help communication.",
+      "sourceKeys": [
+        "selfhelp-apd-nhs"
+      ]
+    },
+    {
+      "claim": "Rotherham NHS advises against routine earplugs/ear defenders in non-industrial settings and says avoiding sensitive sounds does not reduce hyperacusis and may contribute to withdrawal from daily activities; this concerns ongoing hyperacusis management, not protection from genuinely hazardous noise.",
+      "sourceKeys": [
+        "selfhelp-hyperacusis-rotherham"
+      ]
+    },
+    {
+      "claim": "Moorfields suggests adjustable light intensity/direction, reducing direct sunlight/glare, blinds/shades, matte surfaces and potentially pale-yellow reading backgrounds; its page is specifically aimed primarily at children with visual impairment.",
+      "sourceKeys": [
+        "selfhelp-visual-moorfields"
+      ]
+    },
+    {
+      "claim": "A small study of 30 young people performing a 40-minute tablet reading task found no significant symptom or performance benefit from scheduled 20-second breaks at 5-, 10- or 20-minute intervals compared with 40 minutes; the authors did not support the 20-20-20 prescription as a proven therapeutic intervention.",
+      "sourceKeys": [
+        "selfhelp-2020-study"
+      ]
+    },
+    {
+      "claim": "NHS England has a sensory-friendly resource pack for learning disabilities/autism with sections on sensory sensitivities and ward principles; the snippet does not support a specific effect of any adjustment.",
+      "sourceKeys": [
+        "selfhelp-sensory-pack-snippet"
+      ]
+    },
+    {
+      "claim": "A separate search-result snippet reports that breaks every 10 minutes or self-paced breaks alleviated digital-eye-strain symptoms, in contrast with the small 2023 study; sample, methods and publication date were not available in the snippet.",
+      "sourceKeys": [
+        "selfhelp-break-study-snippet"
+      ]
+    }
+  ],
+  "candidates": [
+    {
+      "step": "When voices or background sound make listening harder, try a brief lower-noise spot, turn off optional TV/radio, or ask for one speaker at a time; for a conversation, face the speaker and ask for a short rephrase or written key point.",
+      "sourceKeys": [
+        "selfhelp-apd-nhs",
+        "selfhelp-sensory-pack-snippet"
+      ],
+      "safety": "Optional, reversible adjustments. Do not block alarms, traffic, announcements, or other safety-critical sounds; do not use sound-blocking devices when situational awareness is needed.",
+      "limitations": "NHS APD guidance addresses people with APD, including children; these tactics may help communication but are not evidence of treatment for sensory overload. NHS England snippet confirms resource relevance only, not efficacy."
+    },
+    {
+      "step": "If overloaded by sound, take a short, time-limited quiet break if safe, then return to ordinary activities as comfortable; keep hearing protection for genuinely loud/hazardous environments or when recommended for a specific situation, rather than wearing it continuously to avoid everyday sound.",
+      "sourceKeys": [
+        "selfhelp-hyperacusis-rotherham"
+      ],
+      "safety": "Never compromise hearing protection in hazardous noise, and preserve warning sounds. New/painful sound sensitivity, sudden hearing change, tinnitus, or significant impact warrants clinician/audiology advice; stop any self-directed exposure that causes pain or marked distress.",
+      "limitations": "The source addresses hyperacusis, not all sound sensitivity. It discourages chronic avoidance but does not establish that a brief quiet break is effective; no deliberate sound-exposure or desensitization plan should be inferred."
+    },
+    {
+      "step": "For light/glare discomfort, experiment with indirect or warmer/adjustable lighting, shade direct window light, reposition away from glare, and try a matte screen/page or a comfortable background; lower screen brightness only to a level that remains readable.",
+      "sourceKeys": [
+        "selfhelp-visual-moorfields"
+      ],
+      "safety": "Keep enough light to move and read safely; stop if symptoms worsen. Persistent/new photophobia or eye pain, redness, vision change or headache should prompt professional eye/medical advice rather than relying on environmental tweaks.",
+      "limitations": "Moorfields guidance is primarily for children with visual impairment; comfort is individual, and it does not prove benefit for general sensory distress."
+    },
+    {
+      "step": "During screen use, offer flexible brief distance/visual-rest pauses or a self-paced break if comfortable, rather than presenting 20-20-20 as a proven rule; adjust font size, glare and viewing distance if these improve comfort.",
+      "sourceKeys": [
+        "selfhelp-2020-study",
+        "selfhelp-break-study-snippet"
+      ],
+      "safety": "Breaks are optional and should not delay necessary care; seek optometry/medical advice for persistent symptoms or vision changes.",
+      "limitations": "Evidence is mixed: one small 2023 study did not support fixed 20-20-20 breaks, while one search snippet reports benefit from 10-minute/self-paced breaks but lacks methods and date. A pause may be a practical comfort option, not a guaranteed treatment."
+    }
+  ],
+  "gaps": [
+    "No fetched source directly tests a short, time-limited quiet break versus no break after an episode of sound distress; its inclusion is a low-risk optional self-regulation candidate, not established efficacy.",
+    "Limited evidence directly addresses sensory distress from multiple simultaneous voices in the general population; NHS APD communication guidance is population-specific.",
+    "The 20-20-20 rule evidence is uncertain and inconsistent; the 2023 study was small/brief, while the contrasting break-schedule result was available only as a search snippet without sample, methods, or verified publication date.",
+    "Moorfields lighting advice addresses paediatric low vision, not necessarily migraine, autism, concussion, or general light sensitivity; tailored professional guidance may differ.",
+    "Hyperacusis guidance should not be generalized to occupational/industrial noise, acute injury risk, or situations requiring prescribed protection; distinction between short breaks and sustained sound avoidance has not been tested in the cited page."
+  ]
+}
