@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { StillroomModelReflectionStrategyIdsItem } from './stillroomModelReflectionStrategyIdsItem';
 
 export interface StillroomModelReflection {
   /**
@@ -13,5 +14,5 @@ export interface StillroomModelReflection {
      */
   summary: string;
   /** @maxItems 3 */
-  strategyIds: string[];
+  strategyIds: StillroomModelReflectionStrategyIdsItem[];
 }

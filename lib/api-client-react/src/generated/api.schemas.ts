@@ -79,6 +79,17 @@ export interface StillroomReflection {
   ideas: StillroomIdea[];
 }
 
+export type StillroomModelReflectionStrategyIdsItem = typeof StillroomModelReflectionStrategyIdsItem[keyof typeof StillroomModelReflectionStrategyIdsItem];
+
+
+export const StillroomModelReflectionStrategyIdsItem = {
+  pause: 'pause',
+  one_task: 'one_task',
+  one_input: 'one_input',
+  ask_support: 'ask_support',
+  grounding: 'grounding',
+} as const;
+
 export interface StillroomModelReflection {
   /**
      * @minLength 1
@@ -86,7 +97,7 @@ export interface StillroomModelReflection {
      */
   summary: string;
   /** @maxItems 3 */
-  strategyIds: string[];
+  strategyIds: StillroomModelReflectionStrategyIdsItem[];
 }
 
 export interface StillroomReflectionResponse {

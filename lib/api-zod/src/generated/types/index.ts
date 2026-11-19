@@ -10,6 +10,7 @@ export * from './apiError';
 export * from './healthStatus';
 export * from './stillroomIdea';
 export * from './stillroomModelReflection';
+export * from './stillroomModelReflectionStrategyIdsItem';
 export * from './stillroomMonthlyUsageResponse';
 export * from './stillroomMonthlyUsageResponseSource';
 export * from './stillroomRecord';

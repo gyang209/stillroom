@@ -191,7 +191,7 @@ components:
           uniqueItems: true
           items:
             type: string
-          enum: [pause, one_task, one_input, ask_support, grounding]
+            enum: [pause, one_task, one_input, ask_support, grounding]
       required: [summary, strategyIds]
     StillroomReflectionResponse:
       type: object

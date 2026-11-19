@@ -46,8 +46,8 @@ export function rankStepThreeIdeas(
   if (hasSoundContext || hasOtherSensoryContext) add("input");
   if (hasTaskContext) add("one_task");
   if (hasSocialContext || hasDistressWords) add("support");
-  if (hasDistressWords) add("ground");
   if (hasManyInputs || hasTaskContext) add("pause");
+  if (hasDistressWords) add("ground");
 
   const topMatches = recommendedIds.slice(0, 3);
   return {

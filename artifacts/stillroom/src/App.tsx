@@ -173,12 +173,13 @@ const ideas: Idea[] = [
     id: "input",
     title: "Change one thing around you",
     summary: "Change one thing around you, if you want.",
-    detail: "You could move away from a loud sound or bright light, if it is safe. Keep sounds and information you need to stay safe. You can skip this idea.",
+    detail: "If it is safe, change one thing that feels uncomfortable: lower a device’s volume, look away from a screen, or ask for more personal space. Keep sounds and information you need to stay safe. You can skip this idea.",
     icon: Headphones,
     tag: "A small environment shift",
     sources: [
       { label: "Norfolk and Suffolk NHS: Sound and hearing", url: "https://www.nsft.nhs.uk/auditory-sensory-processing" },
       { label: "NHS England: Sensory-friendly resource pack", url: "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" },
+      { label: "Leicestershire NHS: Supporting sensory needs", url: "https://www.leicspart.nhs.uk/autism-space/health-and-lifestyle/strategies-for-supporting-sensory-processing-needs" },
     ],
   },
   {
@@ -804,12 +805,24 @@ function StillroomCheckin({
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
   const [ideaDone, setIdeaDone] = useState(false);
   const stepTwoRef = useRef<HTMLElement | null>(null);
-  const activeIdea = ideas.find((idea) => idea.id === chosenIdea);
   const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger, otherDetails });
-  const recommendedIdeaIds = new Set(stepThreeRanking.recommendedIds);
+  const recommendedIdeaIds = new Set<string>(stepThreeRanking.recommendedIds);
   const orderedIdeas = stepThreeRanking.orderedIds
     .map((id) => ideas.find((idea) => idea.id === id))
-    .filter((idea): idea is Idea => Boolean(idea));
+    .filter((idea): idea is Idea => Boolean(idea))
+    .map((idea) => {
+      const soundMentioned = selectedMoments.includes("noise") ||
+        /\b(sound|sounds|noise|noisy|loud|alarm|voices?|music|traffic|shouting|bang)\b/i.test(`${trigger} ${otherDetails}`);
+      if (idea.id === "input" && soundMentioned) {
+        return {
+          ...idea,
+          summary: "If it is safe, reduce one sound.",
+          detail: "You mentioned sound. If it is safe, lower an optional device’s volume or move a little farther from the sound. Keep alarms, traffic, and instructions you need to hear. Do not force yourself to stay near a painful sound. Skip this if moving or changing the sound is not safe.",
+        };
+      }
+      return idea;
+    });
+  const activeIdea = orderedIdeas.find((idea) => idea.id === chosenIdea);
 
   const toggleMoment = (id: string) => {
     setSelectedMoments((current) =>
@@ -1073,6 +1086,11 @@ function StillroomCheckin({
                     The first ideas are sorted from your Step 1 choices and Step 2 words. This is a simple guide, not a diagnosis.
                   </p>
                 )}
+                <details className="selfreg-idea-evidence">
+                  <summary>About these sources</summary>
+                  <p>These ideas draw on public NHS, CDC, and WHO guidance. Some sensory advice was written for autistic people or care settings. It does not mean you have a condition, and it may not fit you. These sources do not prove that an idea will work for you.</p>
+                  <p>We checked the linked guidance when building this list. This step does not search the web live or use AI. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
+                </details>
                 <div className="selfreg-idea-list" role="group" aria-label={recommendedIdeaIds.size ? "Optional ideas sorted from your answers" : "Optional general coping ideas"}>
                   {orderedIdeas.map((idea, index) => {
                     const Icon = idea.icon;

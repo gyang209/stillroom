@@ -71,11 +71,12 @@ const safeStrategies = {
   },
   one_input: {
     title: "Change one thing around you",
-    suggestion: "If it is safe, move away from a loud sound or bright light. Keep sounds and information you need to stay safe.",
-    fitNote: "NHS sensory guidance suggests reducing noise when possible. You can skip this.",
+    suggestion: "If it is safe, lower an optional device’s volume, look away from a screen, or ask for more personal space. Keep sounds and information you need to stay safe.",
+    fitNote: "NHS guidance describes sensory adjustments. Some advice is for autistic people or care settings; it may not fit you.",
     sources: [
       { label: "Norfolk and Suffolk NHS: Sound and hearing", url: "https://www.nsft.nhs.uk/auditory-sensory-processing" },
       { label: "NHS England: Sensory-friendly resource pack", url: "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" },
+      { label: "Leicestershire NHS: Supporting sensory needs", url: "https://www.leicspart.nhs.uk/autism-space/health-and-lifestyle/strategies-for-supporting-sensory-processing-needs" },
     ],
   },
   ask_support: {
