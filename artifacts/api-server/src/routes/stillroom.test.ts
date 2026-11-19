@@ -227,7 +227,7 @@ test("Step 1 themes and Step 2 feedback reach AI and are recorded; failed ideas 
     contexts: ["Sound and hearing"],
     selectedStrategies,
   });
-  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask for practical support"]);
+  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask someone for help"]);
   assert.deepEqual(JSON.parse(store.allRecords()[0]!.input), {
     narrative: "The room is still loud.",
     contexts: ["Sound and hearing"],

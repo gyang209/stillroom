@@ -30,3 +30,11 @@ Present overload-related categories as optional examples, not a ranked or comple
 **Why:** The source review found differing frameworks and no comparable general-population popularity ranking.
 
 **How to apply:** Use non-diagnostic language, note individual variation, and avoid “most popular” or “most common” claims unless directly supported by comparable evidence.
+
+## Readability and visual load
+
+Use basic language and make visitor pages easier to read for people affected by visual overstimulation.
+
+**Why:** The user asked for this accessibility focus.
+
+**How to apply:** Prefer short sentences, common words, readable text sizes, strong contrast, and limited decorative movement.

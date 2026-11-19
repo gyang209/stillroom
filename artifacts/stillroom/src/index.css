@@ -631,3 +631,140 @@
 @media (max-width: 360px) {
   .selfreg-help-link span { display: none; }
 }
+
+/* Easier reading: plain type, larger text, stronger contrast, fewer decorations. */
+.selfreg-page {
+  --sr-muted: #45584e;
+  --sr-soft: #4c6255;
+  background: var(--sr-paper);
+  line-height: 1.6;
+}
+.selfreg-page :is(p, small, label, summary, time, button, .selfreg-overline, .selfreg-step, .selfreg-header-note, .selfreg-help-link, .selfreg-nav-button, .selfreg-optional, .selfreg-moment-group-title, .selfreg-moment-copy strong, .selfreg-moment-copy small, .selfreg-category-caveat, .selfreg-category-sources, .selfreg-selection-count, .selfreg-rest-foot, .selfreg-idea-copy strong, .selfreg-idea-copy small, .selfreg-detail-top, .selfreg-skip-note, .selfreg-ideas-footnote, .selfreg-footer-copy p, .diary-field-label, .diary-entry-count, .diary-entry-topline time, .diary-entry-experiences span, .diary-entry-experiences p, .diary-entry-strategies span, .diary-entry-strategies small, .diary-updated, .diary-delete-confirm span, .diary-restore-review p, .diary-restore-review legend, .diary-restore-review label, .diary-restore-error, .diary-restore-warning, .diary-form-footer span, .diary-export-tools p, .diary-restore-heading p, .diary-restore-heading strong, .sr-ai-context, .sr-ai-selected-ideas legend, .sr-ai-selected-idea strong, .sr-ai-selected-idea label, .sr-ai-consent, .sr-ai-remaining, .sr-ai-error, .sr-ai-draft-label, .sr-ai-submission-review, .sr-ai-summary, .sr-ai-idea strong, .sr-ai-idea p, .sr-ai-review-note, .sr-records-empty, .sr-record-topline time, .sr-record-sample, .sr-record-session, .sr-record-section > strong, .sr-record-section > p, .sr-record-idea b, .sr-record-idea p, .sr-record-idea small, .sr-monthly-budget-heading strong, .sr-monthly-budget-heading span, .sr-monthly-budget-heading > b, .sr-monthly-budget > p, .sr-privacy-dialog-body h3, .sr-privacy-dialog-body p, .selfreg-pause-label, .selfreg-pause-care strong, .selfreg-pause-care span, .selfreg-pause-intro p, .selfreg-pause-step > p, .selfreg-pause-button, .selfreg-pause-stop, .diary-error p, .diary-error button, .diary-section-heading p, .diary-text-button, .diary-date-field input, .diary-note-input, .diary-text-input, .diary-strategy-row select, .diary-experience-chip, .diary-strategies-heading p, .diary-add-strategy, .diary-export-button, .diary-restore-file-label, .diary-restore-file-label input, .diary-restore-confirm, .diary-empty-state p, .diary-entry-note, .diary-entry-topline time, .diary-entry-actions button, .diary-delete-confirm button, .diary-load-blocked p) {
+  font-size: max(14px, 1em);
+  line-height: 1.55;
+  letter-spacing: normal;
+}
+.selfreg-page :is(.selfreg-overline, .selfreg-step, .selfreg-pause-label, .selfreg-moment-group-title, .sr-record-sample, .sr-record-session, .sr-record-section > strong) {
+  text-transform: none;
+  letter-spacing: normal;
+}
+.selfreg-page :is(.selfreg-header-note, .selfreg-help-link, .selfreg-nav-button, .selfreg-intro-note, .selfreg-moment-group-title, .selfreg-moment-copy small, .selfreg-category-caveat, .selfreg-category-sources, .selfreg-selection-count, .selfreg-rest-foot, .selfreg-idea-copy small, .selfreg-detail-top, .selfreg-skip-note, .selfreg-ideas-footnote, .selfreg-footer-copy p, .diary-privacy p, .diary-section-heading p, .diary-entry-count, .diary-entry-topline time, .diary-entry-experiences p, .diary-entry-strategies span, .diary-entry-strategies small, .diary-updated, .diary-export-tools p, .diary-restore-heading p, .diary-restore-review p, .diary-restore-review label, .diary-restore-error, .diary-restore-warning, .diary-form-footer span, .sr-ai-heading > p, .sr-ai-context, .sr-ai-remaining, .sr-ai-review-note, .sr-record-topline time, .sr-record-section > strong, .sr-record-idea small, .sr-monthly-budget > p) {
+  color: #354d40;
+}
+.selfreg-care-alert strong { font-size: 16px; line-height: 1.5; }
+.selfreg-care-alert p { color: #fffaf4; font-size: 14px; line-height: 1.55; }
+.selfreg-footer-copy strong { color: #344d40; font-size: 14px; }
+.sr-quick-guide-heading > span { color: #40584a; font-size: 13px; letter-spacing: normal; }
+.sr-quick-guide-heading h2 { font-size: 20px; letter-spacing: normal; }
+.sr-quick-guide-heading > p, .sr-quick-guide li p { color: #40584a; font-size: 14px; line-height: 1.55; }
+.sr-quick-guide li strong { font-size: 15px; }
+.selfreg-overline, .selfreg-step { font-size: 13px; letter-spacing: normal; }
+.selfreg-intro h1 {
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(34px, 6vw, 48px);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.selfreg-intro h1 em { color: var(--sr-ink); font-style: normal; }
+.selfreg-intro-copy { color: #40564b; font-size: 16px; line-height: 1.6; }
+.selfreg-intro-note { color: #465c50; font-size: 14px; line-height: 1.6; }
+.selfreg-panel-heading h2, .diary-section-heading h2, .diary-entries-heading h2 { font-size: 22px; line-height: 1.25; letter-spacing: normal; }
+.selfreg-panel-heading p { color: #45584e; font-size: 14px; }
+.selfreg-moment-copy strong { font-size: 16px; line-height: 1.4; }
+.selfreg-moment-copy small, .selfreg-category-caveat, .selfreg-category-sources { color: #40564b; font-size: 14px; line-height: 1.55; }
+.selfreg-moment-group-title { color: #40584a; font-size: 13px; }
+.selfreg-primary-button, .selfreg-try-button, .selfreg-pause-button, .selfreg-pause-stop, .diary-text-button, .diary-add-strategy, .diary-export-button, .diary-restore-confirm { min-height: 44px; font-size: 15px; }
+.selfreg-ideas-rest h2, .diary-empty-state h3, .selfreg-pause-intro h3, .selfreg-pause-step h3, .sr-ai-result h3, .diary-load-blocked strong {
+  font-family: "DM Sans", sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.selfreg-ideas-rest > p, .selfreg-idea-detail > p, .selfreg-ideas-footnote, .selfreg-footer-copy p { color: #40564b; font-size: 14px; line-height: 1.6; }
+.selfreg-idea-copy strong { font-size: 15px; }
+.selfreg-idea-copy small, .selfreg-detail-top, .selfreg-idea-sources, .selfreg-skip-note { color: #40564b; font-size: 13px; line-height: 1.55; }
+.selfreg-rest-foot, .selfreg-selection-count, .selfreg-optional { color: #40564b; font-size: 13px; }
+.selfreg-checkin-panel, .diary-editor-card, .diary-entries-section, .sr-ai-panel, .sr-record-card { box-shadow: none; }
+.selfreg-orbit, .selfreg-rest-symbol, .diary-date-stamp, .diary-empty-illustration { display: none; }
+.sr-ai-heading h2, .sr-privacy-dialog-heading h2 {
+  font-family: "DM Sans", sans-serif;
+  font-size: clamp(24px, 4vw, 30px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.sr-ai-heading > p, .sr-ai-data-notice p, .sr-records-privacy p, .sr-ai-context, .sr-ai-consent, .sr-ai-summary, .sr-ai-idea p, .sr-ai-review-note, .sr-records-empty, .sr-record-section > p, .sr-record-idea p, .sr-monthly-budget > p { color: #40564b; font-size: 14px; line-height: 1.6; }
+.sr-ai-data-notice strong, .sr-records-privacy strong, .sr-ai-selected-idea > strong, .sr-ai-idea strong, .sr-record-idea b { font-size: 15px; }
+.sr-ai-selected-ideas legend, .sr-ai-selected-idea > label, .sr-monthly-budget-heading strong, .sr-monthly-budget-heading span, .sr-monthly-budget-heading > b { color: #344d40; font-size: 14px; }
+.sr-ai-selected-idea > label span { color: #40564b; font-size: 13px; }
+.sr-ai-draft-label { font-size: 13px; letter-spacing: normal; }
+.sr-ai-submission-review { color: #40564b; font-size: 14px; line-height: 1.6; }
+.sr-ai-idea small, .sr-record-idea small, .sr-record-topline time, .diary-entry-topline time, .diary-entry-strategies small, .diary-updated { color: #40564b; font-size: 13px; line-height: 1.5; }
+.sr-record-sample, .sr-record-session { font-size: 12px; }
+.sr-privacy-dialog-body h3 { color: #294b3d; font-size: 17px; }
+.sr-privacy-dialog-body p { color: #40564b; font-size: 15px; line-height: 1.65; }
+.sr-privacy-dialog-heading h2 { color: #243d38; }
+.sr-privacy-dialog-close { width: 44px; height: 44px; }
+.sr-privacy-dialog { border-radius: 5px; box-shadow: 0 8px 28px rgba(26, 43, 35, .18); }
+.sr-privacy-dialog::backdrop { backdrop-filter: none; }
+.diary-privacy p, .diary-section-heading p, .diary-strategies-heading p, .diary-export-tools p, .diary-restore-heading p, .diary-restore-review > p, .diary-restore-review label, .diary-restore-error, .diary-restore-warning, .diary-empty-state p, .diary-entry-experiences p, .diary-entry-strategies span, .diary-delete-confirm span, .diary-load-blocked p, .diary-form-footer > span { color: #40564b; font-size: 14px; line-height: 1.6; }
+.diary-field-label { color: #344d40; font-size: 15px; }
+.diary-field-label span { color: #40564b; font-size: 13px; }
+.diary-entries-heading h2, .diary-empty-state h3, .diary-load-blocked strong { font-size: 24px; }
+.diary-entry-note { font-family: "DM Sans", sans-serif; font-size: 16px; line-height: 1.6; }
+.diary-experience-chip, .diary-export-button, .diary-restore-file-label, .diary-restore-confirm, .diary-entry-actions button, .diary-delete-confirm button { font-size: 14px; }
+.selfreg-page :is(input, select, textarea) { font-size: 16px; line-height: 1.5; }
+.selfreg-page :is(input, select, textarea) { border-color: #7e8d80; }
+.selfreg-page input[type="checkbox"] { width: 22px; height: 22px; flex: 0 0 auto; }
+.diary-note-input::placeholder, .diary-text-input::placeholder { color: #52665a; }
+.selfreg-page :is(.selfreg-ideas-open, .diary-entry-card, .diary-loading span) { animation: none; }
+.diary-loading span { background: #e1e6dc; }
+.sr-monthly-budget-track span { transition: none; }
+.selfreg-page :is(button, a) { transition: none; }
+.selfreg-overstimulation-info {
+  max-width: 455px;
+  margin-top: 10px;
+  padding-top: 7px;
+  border-top: 1px solid #ccd7cc;
+  color: #354d40;
+}
+.selfreg-overstimulation-info summary {
+  min-height: 44px;
+  padding: 8px 2px;
+  color: #354d40;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.selfreg-overstimulation-info summary:focus-visible {
+  outline: 2px solid #285d49;
+  outline-offset: 2px;
+}
+.selfreg-overstimulation-info > div {
+  margin: 2px 0 10px 3px;
+  padding-left: 12px;
+  border-left: 2px solid #a7b8a7;
+}
+.selfreg-overstimulation-info p {
+  margin: 7px 0;
+  color: #354d40;
+  font-size: 14px;
+  line-height: 1.6;
+}
+@media (max-width: 480px) {
+  .selfreg-header { height: auto; min-height: 65px; gap: 8px; padding: 8px 0; }
+  .selfreg-header-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; width: min(205px, 58vw); }
+  .selfreg-nav-button { min-height: 38px; padding: 0 5px; gap: 4px; font-size: 12px; white-space: nowrap; }
+  .selfreg-help-link { min-height: 38px; padding: 4px; gap: 4px; font-size: 12px; }
+  .selfreg-help-link span { display: inline; }
+  .selfreg-intro h1 { margin-top: 12px; font-size: 34px; }
+  .sr-privacy-dialog-body p { font-size: 15px; }
+}
+@media (max-width: 360px) {
+  .selfreg-header { flex-wrap: wrap; }
+  .selfreg-header-actions { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .selfreg-nav-button, .selfreg-help-link { justify-content: center; padding: 0 3px; font-size: 11px; }
+}

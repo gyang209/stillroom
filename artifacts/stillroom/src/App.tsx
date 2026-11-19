@@ -101,32 +101,32 @@ type ReflectionSnapshotIdea = SelectedReflectionIdea & { outcome: IdeaOutcome; r
 
 const ideaOutcomeLabels: Record<IdeaOutcome, string> = {
   not_tried: "Not tried yet",
-  helped: "Felt useful",
-  did_not_help: "Did not feel useful",
+  helped: "It helped",
+  did_not_help: "It did not help",
   unsure: "Not sure",
 };
 
 const momentGroups: MomentGroup[] = [
   {
     id: "sensory-inputs",
-    label: "Sensory input",
+    label: "Things you sense",
     moments: [
-      { id: "noise", label: "Sound and hearing", note: "Voices, music, traffic, or alerts", icon: Volume2 },
-      { id: "bright", label: "Light and visual activity", note: "Bright lights, screens, motion, or visual clutter", icon: Sun },
-      { id: "touch", label: "Touch and textures", note: "Clothing, surfaces, contact, or personal space", icon: Hand },
+      { id: "noise", label: "Sounds", note: "Voices, music, traffic, or alerts", icon: Volume2 },
+      { id: "bright", label: "Lights and screens", note: "Bright lights, screens, or things moving", icon: Sun },
+      { id: "touch", label: "Touch", note: "Clothes, surfaces, contact, or personal space", icon: Hand },
       { id: "smell-taste", label: "Smells and tastes", note: "Strong or unfamiliar scents, flavors, or food smells", icon: Coffee },
       { id: "movement-balance", label: "Movement and balance", note: "Moving, balancing, or changes in orientation", icon: Move3d },
-      { id: "body-position", label: "Body position and effort", note: "Posture, pressure, or how much effort a movement takes", icon: Wind },
-      { id: "internal-cues", label: "Internal body cues", note: "Noticing signals such as hunger, temperature, or heartbeat", icon: HeartPulse },
+      { id: "body-position", label: "Body position or effort", note: "Posture, pressure, or how hard movement feels", icon: Wind },
+      { id: "internal-cues", label: "Body signals", note: "Hunger, temperature, or heartbeat", icon: HeartPulse },
     ],
   },
   {
     id: "related-load",
-    label: "Other kinds of load",
+    label: "Other things",
     moments: [
-      { id: "social", label: "Social interaction", note: "Conversation, company, expectations, or social attention", icon: MessageCircle },
-      { id: "switching", label: "Tasks and changes", note: "Many tasks, shifting attention, time pressure, or changing plans", icon: ArrowDownRight },
-      { id: "overlap", label: "Several things at once", note: "Different sounds, people, tasks, or surroundings overlapping", icon: CircleHelp },
+      { id: "social", label: "People and conversations", note: "Talking, being around people, or what others expect", icon: MessageCircle },
+      { id: "switching", label: "Tasks and changes", note: "Many tasks, changing plans, or not enough time", icon: ArrowDownRight },
+      { id: "overlap", label: "Several things at once", note: "Sounds, people, or tasks happening at the same time", icon: CircleHelp },
     ],
   },
 ];
@@ -135,36 +135,36 @@ const moments = momentGroups.flatMap((group) => group.moments);
 const ideas: Idea[] = [
   {
     id: "input",
-    title: "Turn down one thing",
-    summary: "Choose a single source of input to soften, if you can.",
-    detail: "If it feels useful and practical, you could lower a device's volume, step away from one screen, or choose a quieter spot. Change only what you want; no adjustment is required.",
+    title: "Change one thing around you",
+    summary: "Change one thing around you, if you want.",
+    detail: "You could lower a device’s volume, look away from a screen, or move to a quieter place. Only do what feels safe. You can skip this idea.",
     icon: Headphones,
     tag: "A small environment shift",
     sources: [{ label: "NHS England sensory-friendly resource pack", url: "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" }],
   },
   {
     id: "pause",
-    title: "Take a brief pause",
-    summary: "Let the next minute be a little less full.",
-    detail: "If you want, pause between tasks, sit somewhere comfortable, or take a moment to unwind. There is no required breathing pattern or posture; continue whenever you choose.",
+    title: "Take a short break",
+    summary: "Take a short break, if you want.",
+    detail: "You could pause between tasks or sit somewhere comfortable. There is no special way to sit or breathe. Start again when you are ready.",
     icon: Pause,
     tag: "Low effort",
     sources: [{ label: "CDC guidance on managing stress", url: "https://www.cdc.gov/mental-health/living-with/index.html" }],
   },
   {
     id: "ground",
-    title: "Notice something neutral",
-    summary: "Rest your attention on an ordinary detail nearby.",
-    detail: "You might notice the shape of a table, a steady color, or the feeling of your feet supported by the floor. This is optional. If it does not feel comfortable, skip it and choose another idea.",
+    title: "Notice one simple thing",
+    summary: "Look at one ordinary thing nearby.",
+    detail: "You could notice a table, a color, or your feet on the floor. If this does not feel good, stop or choose another idea.",
     icon: Leaf,
     tag: "Optional, at your pace",
     sources: [{ label: "WHO: Doing What Matters in Times of Stress", url: "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1" }],
   },
   {
     id: "support",
-    title: "Reach out to someone you trust",
-    summary: "A little company or practical help may be welcome.",
-    detail: "If you want, send a simple message such as “Could you sit with me for a bit?” or “Can we make this quieter?” You do not need to explain more than feels right.",
+    title: "Ask someone you trust for help",
+    summary: "Ask someone you trust for help.",
+    detail: "You could ask someone to sit with you or make the room quieter. Share only what you want to share.",
     icon: MessageCircle,
     tag: "Connection",
     sources: [{ label: "CDC guidance on managing stress", url: "https://www.cdc.gov/mental-health/living-with/index.html" }],
@@ -178,8 +178,8 @@ function CareNotice() {
         <AlertTriangle size={17} strokeWidth={2} />
       </span>
       <div>
-        <strong>Stillroom does not diagnose or treat and is not a substitute for professional mental-health care.</strong>
-        <p>If you may be in immediate danger, contact local emergency services or a crisis support service where you are.</p>
+        <strong>This app cannot tell you if you have a health condition or provide treatment. It cannot replace care from a mental-health professional.</strong>
+        <p>If you may be in danger now, contact emergency services or a crisis service in your area.</p>
       </div>
     </aside>
   );
@@ -223,7 +223,7 @@ function MonthlySpendMeter({ usage, error }: { usage: MonthlyUsage | null; error
   if (!usage) {
     return (
       <section className="sr-monthly-budget" aria-label="Monthly OpenAI estimate" data-testid="panel-monthly-budget">
-        <strong>Monthly AI estimate</strong>
+          <strong>Monthly AI estimate</strong>
         <p>{error || "Loading this month’s estimated usage…"}</p>
       </section>
     );
@@ -234,8 +234,8 @@ function MonthlySpendMeter({ usage, error }: { usage: MonthlyUsage | null; error
     <section className="sr-monthly-budget" aria-label="Monthly OpenAI estimate" data-testid="panel-monthly-budget">
       <div className="sr-monthly-budget-heading">
         <div>
-          <strong>Monthly OpenAI estimate cap: {formatEstimateUsd(usage.capUsd)}</strong>
-          <span>{formatEstimateUsd(usage.remainingUsd)} estimated remaining this UTC month</span>
+          <strong>Monthly AI estimate: {formatEstimateUsd(usage.capUsd)}</strong>
+          <span>{formatEstimateUsd(usage.remainingUsd)} left this month</span>
         </div>
         <b>{formatEstimateUsd(usage.estimatedUsedUsd)} used</b>
       </div>
@@ -252,8 +252,8 @@ function MonthlySpendMeter({ usage, error }: { usage: MonthlyUsage | null; error
         <span style={{ width: `${percentUsed}%` }} />
       </div>
       <p>
-        Aggregate app-side estimate across tracked {usage.model} requests this UTC month ({usage.trackedRequests} tracked). It excludes older untracked calls and other OpenAI account use; it is not your OpenAI bill or a provider-enforced spending cap.{" "}
-        <a href="https://developers.openai.com/api/docs/models/gpt-5-nano" target="_blank" rel="noreferrer">Rate source</a>
+        Estimate from {usage.trackedRequests} tracked AI requests this month. It does not include other OpenAI use or stop charges.{" "}
+        <a href="https://developers.openai.com/api/docs/models/gpt-5-nano" target="_blank" rel="noreferrer">How this is estimated</a>
       </p>
     </section>
   );
@@ -285,7 +285,7 @@ function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
       <div className="sr-privacy-dialog-heading">
         <div>
           <span className="selfreg-overline"><span className="selfreg-overline-line" />Privacy &amp; data</span>
-          <h2 id="privacy-dialog-title">Your information, clearly explained</h2>
+          <h2 id="privacy-dialog-title">Your data</h2>
         </div>
         <button type="button" className="sr-privacy-dialog-close" onClick={onClose} aria-label="Close privacy and data information" data-testid="button-close-privacy">
           <X size={19} />
@@ -293,25 +293,25 @@ function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
       </div>
       <div className="sr-privacy-dialog-body">
         <section>
-          <h3>What Stillroom collects</h3>
-          <p><strong>Diary:</strong> Your notes, experiences, strategies, and outcomes are saved in this browser only. They are not sent to Stillroom’s server or OpenAI.</p>
-          <p><strong>Optional AI reflection:</strong> If you consent, the note you submit, selected check-in themes, selected Step 2 ideas, and your feedback about them are sent to OpenAI (GPT-5 Nano). Stillroom stores that request, the AI reply, and a timestamp in its database.</p>
+          <h3>What is saved?</h3>
+          <p><strong>Diary:</strong> Your diary stays in this browser. It is not sent to Stillroom or OpenAI.</p>
+          <p><strong>AI:</strong> If you agree, OpenAI gets your note, the themes and ideas you choose, and your feedback. Stillroom saves your request, the reply, and the date.</p>
         </section>
         <section>
           <h3>Who can see it</h3>
-          <p><strong>Diary:</strong> Anyone with access to this browser profile may be able to see its saved diary. Browser storage is not encrypted.</p>
-          <p><strong>AI records:</strong> Your real records appear on the AI Records page for this browser session; other ordinary visitors cannot see them there. OpenAI processes the submitted details, and people with access to Stillroom’s app database may be able to view the saved request and reply. Fictional examples are labeled.</p>
+          <p><strong>Diary:</strong> Anyone who can use this browser profile may be able to read your diary. It is not encrypted.</p>
+          <p><strong>AI records:</strong> Your records show on this browser’s AI Records page. Other visitors cannot see them there. OpenAI processes what you send. People with access to Stillroom’s database may see saved requests and replies. Made-up examples are marked.</p>
         </section>
         <section>
           <h3>Monthly AI estimate</h3>
-          <p>Stillroom’s aggregate app-side estimate uses a $5 monthly cap and reported GPT-5 Nano token usage. All visitors can see the aggregate amount remaining, but not other people’s prompts or records. It covers tracked requests this UTC month; older untracked requests and other OpenAI account usage are excluded. This is not a provider-enforced spending limit.</p>
+          <p>The meter shows an estimate up to $5 each month. Everyone can see the total left, but not other people’s requests or records. It may miss older requests and other OpenAI use. It does not stop charges.</p>
         </section>
         <section>
           <h3>How to delete data</h3>
-          <p><strong>Diary:</strong> Open My diary, select the trash icon beside a page, and confirm. To remove all local diary data at once, clear this site’s data in your browser settings. Download a backup first if you may want to keep it.</p>
-          <p className="sr-privacy-dialog-warning"><strong>AI records cannot currently be deleted in the app.</strong> Clearing browser cookies may make them disappear from this session’s records page, but it does not erase the saved copy from Stillroom’s database.</p>
+          <p><strong>Diary:</strong> Open My diary. Select the trash icon by an entry, then confirm. To erase all diary entries, clear this site’s data in your browser settings. Download a backup first if you want to keep them.</p>
+          <p className="sr-privacy-dialog-warning"><strong>You cannot delete AI records in the app.</strong> Clearing browser cookies may hide them from this page, but it does not erase them from Stillroom’s database.</p>
         </section>
-        <p className="sr-privacy-dialog-reminder">Share only what you choose. Avoid names or details you would not want processed by OpenAI or stored with your AI record.</p>
+        <p className="sr-privacy-dialog-reminder">Only share what you want OpenAI to see. Do not include names or private details.</p>
       </div>
     </dialog>
   );
@@ -319,16 +319,16 @@ function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
 
 const guidedPauseSteps = [
   {
-    title: "Nothing to solve for this moment",
-    copy: "You can let this be a pause without needing to figure anything out. There is no need to change what you’re doing or how you’re sitting.",
+    title: "You do not need to solve anything",
+    copy: "You can pause here. Keep sitting or standing as you are. You do not need to change anything.",
   },
   {
-    title: "Let this minute stay simple",
-    copy: "You can leave things as they are. There is no task to finish and no particular feeling you need to reach.",
+    title: "Take this moment as it is",
+    copy: "You do not need to finish a task or feel a certain way. You can leave things as they are.",
   },
   {
-    title: "Choose what happens next",
-    copy: "When you’re ready, continue with what you were doing, take another pause, or choose a different idea. Any choice is okay.",
+    title: "Choose what to do next",
+    copy: "When you are ready, go back to what you were doing, pause longer, or choose another idea.",
   },
 ];
 
@@ -354,14 +354,14 @@ function GuidedPause() {
   return (
     <section className="selfreg-guided-pause" aria-label="Optional guided pause" data-testid="guided-pause">
       <div className="selfreg-pause-care" role="note" data-testid="notice-guided-pause-care">
-        <strong>Stillroom does not diagnose or treat and is not a substitute for professional mental-health care.</strong>
-        <span>If you may be in immediate danger, contact local emergency services or a crisis support service where you are.</span>
+        <strong>This app cannot tell you if you have a health condition or provide treatment. It cannot replace care from a mental-health professional.</strong>
+        <span>If you may be in danger now, contact emergency services or a crisis service in your area.</span>
       </div>
       {!isStarted ? (
         <div className="selfreg-pause-intro">
-          <span className="selfreg-pause-label">OPTIONAL · NO EXERCISE REQUIRED</span>
-          <h3>A brief guided pause</h3>
-          <p>A few gentle prompts, at your pace. You can stop or skip any step at any time. No breathing or sensory exercise is required.</p>
+          <span className="selfreg-pause-label">OPTIONAL</span>
+          <h3>A short pause</h3>
+          <p>Read a few short prompts. Stop or skip any time. No exercise is needed.</p>
           <button className="selfreg-pause-button is-primary" type="button" onClick={() => setIsStarted(true)} data-testid="button-start-guided-pause">
             Start the pause <ArrowRight size={15} />
           </button>
@@ -401,12 +401,8 @@ function GuidedPause() {
 function CategorySources() {
   return (
     <details className="selfreg-category-sources" data-testid="details-category-sources">
-      <summary>How these prompts were chosen</summary>
-      <p>
-        The sensory examples draw on NHS guidance and peer-reviewed descriptions. No universal or ranked
-        list was found; these optional prompts are for reflection, not diagnosis. Social and task demands
-        are shown separately from sensory input.
-      </p>
+      <summary>Where these examples came from</summary>
+      <p>These examples come from health and research sources. There is no single list that fits everyone. These prompts are for reflection, not diagnosis.</p>
       <ul>
         <li><a href="https://www.nelft.nhs.uk/sensory-processing" target="_blank" rel="noreferrer">Sensory processing — NELFT NHS Foundation Trust</a></li>
         <li><a href="https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" target="_blank" rel="noreferrer">Sensory-friendly resource pack — NHS England</a></li>
@@ -516,22 +512,22 @@ function AiReflectionPanel({
   return (
     <section className="sr-ai-panel" aria-labelledby="ai-reflection-title" data-testid="section-ai-reflection">
       <div className="sr-ai-heading">
-        <span className="selfreg-step">OPTIONAL · AI REFLECTION</span>
-        <h2 id="ai-reflection-title">A reflection shaped around your check-in</h2>
-        <p>The model can consider your Step 1 themes, Step 2 ideas, and what you share about them, then offer optional general alternatives.</p>
+        <span className="selfreg-step">Optional · AI reply</span>
+        <h2 id="ai-reflection-title">Want an AI reply?</h2>
+        <p>AI can use your note and choices to write a short reply. You can ignore it.</p>
       </div>
       <div className="sr-ai-data-notice" role="note" data-testid="notice-ai-data">
-        <strong>Your AI note is separate from your diary.</strong>
-        <p>Your note, selected check-in themes, selected ideas and feedback are sent to OpenAI (GPT-5 Nano). Stillroom saves the request and AI reply in the app database. They are separate from your local diary. Don’t include names or identifying details.</p>
+        <strong>Your AI note is not part of your diary.</strong>
+        <p>Your note and choices go to OpenAI. Stillroom saves the note and reply in AI records. Do not add names or private details.</p>
       </div>
       <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
       <form className="sr-ai-form" onSubmit={createReflection}>
         <p className="sr-ai-context" data-testid="text-ai-selected-context">
-          Step 1 themes included: {selectedContexts.length ? selectedContexts.join(", ") : "none selected"}
+          Themes sent to AI: {selectedContexts.length ? selectedContexts.join(", ") : "none"}
         </p>
         {selectedIdeas.length > 0 ? (
           <fieldset className="sr-ai-selected-ideas" data-testid="fieldset-ai-selected-ideas">
-            <legend>Step 2 ideas included in this reflection</legend>
+            <legend>Ideas sent to AI</legend>
             {selectedIdeas.map((idea) => {
               const feedback = ideaFeedback[idea.id] ?? { outcome: "not_tried" as const, reflection: "" };
               const outcomeId = `ai-idea-outcome-${idea.id}`;
@@ -539,7 +535,7 @@ function AiReflectionPanel({
               return (
                 <article className="sr-ai-selected-idea" key={idea.id} data-testid={`card-ai-selected-idea-${idea.id}`}>
                   <strong>{idea.title}</strong>
-                  <label htmlFor={outcomeId}>How did this idea go?</label>
+                  <label htmlFor={outcomeId}>How did it go?</label>
                   <select
                     id={outcomeId}
                     className="sr-ai-outcome-select"
@@ -554,7 +550,7 @@ function AiReflectionPanel({
                       <option key={value} value={value}>{label}</option>
                     ))}
                   </select>
-                  <label htmlFor={reflectionId}>What would you like the AI to know? <span>optional</span></label>
+                  <label htmlFor={reflectionId}>What should the AI know? <span>optional</span></label>
                   <textarea
                     id={reflectionId}
                     className="diary-note-input sr-ai-idea-reflection"
@@ -564,7 +560,7 @@ function AiReflectionPanel({
                       ...current,
                       [idea.id]: { ...feedback, reflection: event.target.value },
                     }))}
-                    placeholder={`Add a short note about “${idea.title}”…`}
+                    placeholder="Add a short note…"
                     rows={2}
                     data-testid={`input-ai-idea-reflection-${idea.id}`}
                   />
@@ -574,10 +570,10 @@ function AiReflectionPanel({
           </fieldset>
         ) : (
           <p className="sr-ai-context" data-testid="text-ai-no-selected-ideas">
-            No Step 2 ideas are included. You can add them above or continue without them.
+            No ideas are selected. You can add one above or continue without one.
           </p>
         )}
-        <label className="diary-field-label" htmlFor="ai-narrative">What feels like a lot right now?</label>
+        <label className="diary-field-label" htmlFor="ai-narrative">What feels hard right now?</label>
         <textarea
           id="ai-narrative"
           className="diary-note-input sr-ai-narrative"
@@ -586,7 +582,7 @@ function AiReflectionPanel({
           maxLength={1600}
           minLength={1}
           required
-          placeholder="Share only what you want the AI to consider. You can leave out personal details."
+          placeholder="Only share what you want the AI to see. Do not add names or private details."
           data-testid="input-ai-narrative"
         />
         <label className="sr-ai-consent">
@@ -597,32 +593,32 @@ function AiReflectionPanel({
             required
             data-testid="checkbox-ai-consent"
           />
-          <span>I understand my note, selected themes, chosen ideas, and feedback will be sent to OpenAI, and Stillroom will save the request and AI reply in the app database, separate from my diary.</span>
+          <span>I agree to send my note and choices to OpenAI. Stillroom will save my note and the AI reply in AI records. This is separate from my diary.</span>
         </label>
         {error && <div className="sr-ai-error" role="alert" data-testid="status-ai-error">{error}</div>}
         <div className="sr-ai-actions">
           <button className="selfreg-primary-button" type="submit" disabled={loading || !consent} data-testid="button-create-ai-reflection">
-            <Sparkles size={15} />{loading ? "Preparing a reflection…" : "Create an optional reflection"}
+            <Sparkles size={15} />{loading ? "Getting your reply…" : "Get an AI reply"}
           </button>
           <button className="diary-text-button" type="button" onClick={onOpenRecords} data-testid="button-open-ai-records">
-            <Database size={14} /> View AI records
+            <Database size={14} /> See AI records
           </button>
-          {remainingRequests !== null && <span className="sr-ai-remaining" aria-live="polite">{remainingRequests} of 5 requests left this hour</span>}
+          {remainingRequests !== null && <span className="sr-ai-remaining" aria-live="polite">You can make {remainingRequests} more AI requests this hour.</span>}
         </div>
       </form>
       {reflection && (
         <section className="sr-ai-result" aria-live="polite" aria-labelledby="ai-result-title" data-testid="section-ai-result">
-          <span className="sr-ai-draft-label"><Sparkles size={14} /> AI-GENERATED DRAFT · REVIEW AND CHOOSE FOR YOURSELF</span>
-          <h3 id="ai-result-title">A possible reflection</h3>
+          <span className="sr-ai-draft-label"><Sparkles size={14} /> AI draft · Read and decide for yourself</span>
+          <h3 id="ai-result-title">AI reply</h3>
           {submittedRequest && (
             <div className="sr-ai-submission-review" data-testid="section-ai-submission-review">
               <p>
                 <strong>You selected:</strong>{" "}
                 {selectedIdeaTitles.length
                   ? formatList(selectedIdeaTitles)
-                  : "no Step 2 ideas"}
+                  : "no ideas"}
                 {submittedRequest.contexts.length > 0 && (
-                  <>. Your Step 1 themes were {formatList(submittedRequest.contexts)}</>
+                  <>. You chose {formatList(submittedRequest.contexts)}</>
                 )}
                 .
               </p>
@@ -638,10 +634,10 @@ function AiReflectionPanel({
                   ))}
                 </ul>
               ) : (
-                <p>No Step 2 idea feedback was included.</p>
+                <p>You did not add feedback about any ideas.</p>
               )}
               <p><strong>Your note:</strong> {submittedRequest.narrative}</p>
-              <p>Let’s consider some optional next steps.</p>
+              <p>Here are a few things you could try next.</p>
             </div>
           )}
           <p className="sr-ai-summary">{reflection.summary}</p>
@@ -656,9 +652,9 @@ function AiReflectionPanel({
               ))}
             </div>
           ) : (
-            <p className="sr-ai-context">The AI did not return a specific idea this time. You can skip this or use the general ideas above.</p>
+            <p className="sr-ai-context">The AI did not suggest an idea this time. You can skip this or read the ideas above.</p>
           )}
-          <p className="sr-ai-review-note">These are possibilities, not instructions or medical advice. Skip anything that doesn’t feel safe or useful; this is not a diagnosis or treatment.</p>
+          <p className="sr-ai-review-note">These are ideas, not instructions or medical advice. Skip anything that feels unsafe or unhelpful.</p>
         </section>
       )}
     </section>
@@ -703,7 +699,7 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
             <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
             <span>stillroom</span>
           </a>
-          <div className="selfreg-header-note"><span className="selfreg-dot" />A quiet moment, just for you</div>
+          <div className="selfreg-header-note"><span className="selfreg-dot" />Take your time</div>
           <nav className="selfreg-header-actions" aria-label="Main navigation">
             <button className="selfreg-nav-button is-current" type="button" aria-current="page" data-testid="nav-checkin">
               <span>Check-in</span>
@@ -725,39 +721,45 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
 
         <section className="sr-quick-guide" aria-labelledby="sr-quick-guide-title" data-testid="intro-how-to">
           <div className="sr-quick-guide-heading">
-            <span>FIRST TIME HERE?</span>
-            <h2 id="sr-quick-guide-title">How to use this prototype</h2>
-            <p>Everything is optional. Move at your own pace.</p>
+            <span>New here?</span>
+            <h2 id="sr-quick-guide-title">How to use this app</h2>
+            <p>You can skip any step or stop at any time.</p>
           </div>
           <ol>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">01</span>
-              <div><strong>Check in</strong><p>Choose any Step 1 themes, or continue without selecting.</p></div>
+              <div><strong>Check in</strong><p>Choose any things that feel hard, or choose none.</p></div>
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">02</span>
-              <div><strong>Explore ideas</strong><p>Open Step 2 suggestions; try, include, or skip any idea.</p></div>
+              <div><strong>Explore ideas</strong><p>Read an idea. Try it, add it to your AI reflection, or skip it.</p></div>
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">03</span>
-              <div><strong>Reflect if you want</strong><p>Write in My diary (saved in this browser), or request an optional AI draft. AI notes and selected details go to OpenAI; prompts and replies appear in AI records.</p></div>
+              <div><strong>Write or reflect</strong><p>My diary stays in this browser. AI gets your note and choices. Your note and AI reply are saved in AI records.</p></div>
             </li>
           </ol>
         </section>
 
         <section className="selfreg-intro" id="check-in" aria-labelledby="page-title">
-          <div className="selfreg-overline"><span className="selfreg-overline-line" />A gentle check-in</div>
+          <div className="selfreg-overline"><span className="selfreg-overline-line" />Check-in</div>
           <div className="selfreg-intro-row">
             <div>
-              <h1 id="page-title">What feels like<br />a lot <em>right now?</em></h1>
+              <h1 id="page-title">What feels hard<br />right now?</h1>
               <p className="selfreg-intro-copy">
-                There’s no right answer to find. Just notice what, if anything,
-                you’d like a little more space from.
+                Choose what feels hard right now. There are no right or wrong answers.
               </p>
               <p className="selfreg-intro-note">
-                Experiences like these are sometimes called overstimulation.
-                They can have many causes, and this check-in can’t identify one.
+                Many things can make a moment feel hard. This check-in cannot tell you why.
               </p>
+              <details className="selfreg-overstimulation-info" data-testid="details-overstimulation-info">
+                <summary>What is overstimulation?</summary>
+                <div>
+                  <p>It is when there is more to notice or manage than feels comfortable at that moment.</p>
+                  <p>Some people may find it harder to focus, feel tense or irritable, feel tired, or want less noise, light, or activity.</p>
+                  <p>It can happen with or without a mental-health condition. Feeling this way does not, by itself, mean someone has a condition. Everyone is different, and this app cannot tell what is causing it.</p>
+                </div>
+              </details>
             </div>
             <div className="selfreg-orbit" aria-hidden="true">
               <div className="selfreg-orbit-ring ring-one" />
@@ -772,11 +774,11 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
           <section className="selfreg-checkin-panel" aria-labelledby="moments-heading">
             <div className="selfreg-panel-heading">
               <div>
-                <span className="selfreg-step">01 <span>·</span> CHECK IN</span>
-                <h2 id="moments-heading">Anything you’ve noticed?</h2>
-                <p>Choose any that feel familiar. Or leave them all unselected.</p>
+                <span className="selfreg-step">01 <span>·</span> Check in</span>
+                <h2 id="moments-heading">What have you noticed?</h2>
+                <p>Choose any that fit. You can choose none.</p>
               </div>
-              <span className="selfreg-optional">All optional</span>
+                <span className="selfreg-optional">Optional</span>
             </div>
             <div className="selfreg-moment-list" role="group" aria-label="Examples of sensory input and related kinds of load">
               {momentGroups.map((group) => (
@@ -807,17 +809,17 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
               ))}
             </div>
             <p className="selfreg-category-caveat" data-testid="text-category-caveat">
-              These are optional examples, not a complete or ranked list. Experiences differ by person and context.
+              These are examples. You may notice other things too.
             </p>
             <CategorySources />
             <div className="selfreg-checkin-bottom">
               <span className="selfreg-selection-count" aria-live="polite" data-testid="status-selection-count">
                 {selectedMoments.length
                   ? `${selectedMoments.length} ${selectedMoments.length === 1 ? "thing" : "things"} noticed`
-                  : "You can also simply continue"}
+                  : "You can continue without choosing"}
               </span>
               <button className="selfreg-primary-button" type="button" onClick={exploreIdeas} data-testid="button-show-ideas">
-                {hasExplored ? "See ideas again" : "Show me a few ideas"}
+                {hasExplored ? "See ideas again" : "Show me ideas"}
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -837,18 +839,18 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
                   <div className="selfreg-rest-wave wave-a" />
                   <div className="selfreg-rest-wave wave-b" />
                 </div>
-                <span className="selfreg-step">02 <span>·</span> A NEXT STEP</span>
-                <h2 id="ideas-heading">Small is<br />enough.</h2>
-                <p>When you’re ready, we’ll offer a few gentle possibilities. You can choose one, change your mind, or skip them all.</p>
+                <span className="selfreg-step">02 <span>·</span> Next idea</span>
+                <h2 id="ideas-heading">Try one idea<br />or skip them.</h2>
+                <p>Choose an idea, change your mind, or skip all of them.</p>
                 <div className="selfreg-rest-foot"><span /> No scores. No pressure.</div>
               </div>
             ) : (
               <div className="selfreg-ideas-open">
                 <div className="selfreg-panel-heading ideas-heading">
                   <div>
-                    <span className="selfreg-step">02 <span>·</span> A NEXT STEP</span>
+                    <span className="selfreg-step">02 <span>·</span> Next idea</span>
                     <h2 id="ideas-heading">A few things you could try</h2>
-                    <p>These are optional, general ideas—not treatment. Open an idea to include it in your AI reflection; adjust, skip, or stop any one if it doesn’t feel right.</p>
+                    <p>These are ideas, not treatment. Open one to read more. You can try it, add it to your AI reflection, or skip it.</p>
                   </div>
                   <button className="selfreg-icon-button" type="button" onClick={startAgain} aria-label="Start a fresh check-in" data-testid="button-start-again">
                     <RotateCcw size={17} />
@@ -932,7 +934,7 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
                 )}
                 {!activeIdea && (
                   <p className="selfreg-ideas-footnote" data-testid="text-ideas-footnote">
-                    You can change your selections any time. Nothing is being measured.
+                    Change your choices any time. There are no scores.
                   </p>
                 )}
               </div>
@@ -952,9 +954,9 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
           <div className="selfreg-footer-copy">
             <strong>A note on care</strong>
             <p>
-              Stillroom is for general learning and reflection. It does not diagnose or treat and is not a substitute for professional mental-health care.
-              This check-in does not identify why something feels difficult, and its general ideas are optional—not treatment or personalized care.
-              If you may be in immediate danger, contact local emergency services or a crisis support service where you are.
+              This app is for learning and reflection. It cannot tell you if you have a health condition or provide treatment. It cannot replace care from a mental-health professional.
+              It cannot tell you why something feels hard. Its ideas are optional.
+              If you may be in danger now, contact emergency services or a crisis service in your area.
             </p>
           </div>
           <span className="selfreg-footer-signoff">Go gently.</span>
@@ -1162,7 +1164,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
   const confirmRestore = () => {
     if (!pendingRestore) return;
     if (readError && restoreMode === "merge") {
-      setRestoreError("Your current diary could not be read, so it cannot be merged. Choose replace to restore this backup.");
+      setRestoreError("Stillroom could not read your diary. You can replace it with this backup, but you cannot add the entries to it.");
       return;
     }
     const nextEntries = restoreMode === "replace"
@@ -1205,7 +1207,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
             <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
             <span>stillroom</span>
           </a>
-          <div className="selfreg-header-note"><span className="selfreg-dot" />A quiet moment, just for you</div>
+          <div className="selfreg-header-note"><span className="selfreg-dot" />Your diary</div>
           <nav className="selfreg-header-actions" aria-label="Main navigation">
             <button className="selfreg-nav-button" type="button" onClick={onOpenCheckin} data-testid="nav-checkin">
               <span>Check-in</span>
@@ -1224,11 +1226,11 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
         <CareNotice />
 
         <section className="selfreg-intro diary-intro" id="diary-top" aria-labelledby="diary-title">
-          <div className="selfreg-overline"><span className="selfreg-overline-line" />A private space to reflect</div>
+          <div className="selfreg-overline"><span className="selfreg-overline-line" />My diary</div>
           <div className="diary-intro-row">
             <div>
-              <h1 id="diary-title">Make room<br />for <em>what happened.</em></h1>
-              <p className="selfreg-intro-copy">Keep a small record of what felt like a lot, what you tried, and what you might want to remember.</p>
+              <h1 id="diary-title">My diary</h1>
+              <p className="selfreg-intro-copy">Write what happened. Add what you noticed or tried.</p>
             </div>
             <div className="diary-date-stamp" aria-hidden="true">
               <span>YOUR PAGES</span>
@@ -1240,7 +1242,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
 
         <section className="diary-privacy" aria-label="Diary storage and privacy information" data-testid="notice-diary-privacy">
           <ShieldCheck size={19} aria-hidden="true" />
-          <p><strong>Saved only in this browser.</strong> Your diary is not synced and may be visible to anyone with access to this browser profile. It may be lost if browser data is cleared. It is not encrypted.</p>
+          <p><strong>Saved in this browser only.</strong> This diary is not encrypted. Anyone who can use this browser profile may read it. Clearing browser data may erase it.</p>
         </section>
 
         {(readError || saveError) && (
@@ -1255,9 +1257,9 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
           <section className="diary-editor-card" id="diary-editor" aria-labelledby="diary-editor-title">
             <div className="diary-section-heading">
               <div>
-                <span className="selfreg-step">{editingId ? "EDIT ENTRY" : "A NEW PAGE"}</span>
-                <h2 id="diary-editor-title">{editingId ? "Change this entry" : "What would you like to remember?"}</h2>
-                <p>Share only what feels useful. Add a note, an experience, or a strategy—or any combination.</p>
+                <span className="selfreg-step">{editingId ? "Edit entry" : "New entry"}</span>
+                <h2 id="diary-editor-title">{editingId ? "Edit this entry" : "Write a diary entry"}</h2>
+                <p>Add a note, what you noticed, or what you tried. You can leave any part blank.</p>
               </div>
               {editingId && <button type="button" className="diary-text-button" onClick={clearForm} data-testid="button-cancel-edit">Cancel edit</button>}
             </div>
@@ -1291,15 +1293,15 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
                     );
                   })}
                 </div>
-                <label className="diary-field-label diary-detail-label" htmlFor="diary-other-experience">A little more detail <span>optional</span></label>
+                <label className="diary-field-label diary-detail-label" htmlFor="diary-other-experience">More detail <span>optional</span></label>
                 <input id="diary-other-experience" className="diary-text-input" value={otherExperience} onChange={(event) => setOtherExperience(event.target.value)} placeholder="Anything else you’d like to add" data-testid="input-diary-experience-detail" />
               </fieldset>
               <CategorySources />
 
               <div className="diary-strategies-heading">
                 <div>
-                  <span className="diary-field-label">Things you tried <span>optional</span></span>
-                  <p>Note what you tried, then update its outcome whenever you like.</p>
+                  <span className="diary-field-label">Ideas you tried <span>optional</span></span>
+                  <p>Write what you tried. You can change how it went later.</p>
                 </div>
                 <button type="button" className="diary-add-strategy" onClick={addStrategy} data-testid="button-add-strategy"><Plus size={15} /> Add one</button>
               </div>
@@ -1331,7 +1333,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
           <section className="diary-entries-section" aria-labelledby="entries-heading">
             <div className="diary-entries-heading">
               <div>
-                <span className="selfreg-step">YOUR JOURNAL</span>
+                <span className="selfreg-step">Your diary</span>
                 <h2 id="entries-heading">Past pages</h2>
               </div>
               {!loading && !readError && <span className="diary-entry-count" data-testid="text-diary-entry-count">{entries.length} {entries.length === 1 ? "entry" : "entries"}</span>}
@@ -1348,7 +1350,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
                   <Download size={14} aria-hidden="true" />
                   Download diary backup
                 </button>
-                <p>This backup is created in your browser. The downloaded file may be visible to anyone with access to this device.</p>
+                <p>The backup file is saved to this device. Anyone who can use this device may be able to open it.</p>
                 <span className="sr-only" role="status" aria-live="polite" data-testid="status-diary-export">{exportMessage}</span>
               </div>
             )}
@@ -1356,8 +1358,8 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
               <div className="diary-restore-tools" data-testid="panel-diary-restore">
                 <div className="diary-restore-heading">
                   <div>
-                    <strong>Restore from a backup</strong>
-                    <p>Choose a Stillroom backup from this device. The file is read and restored only in this browser.</p>
+                    <strong>Use a backup</strong>
+                    <p>Choose a Stillroom backup file. It will be added to this browser only.</p>
                   </div>
                   <Upload size={16} aria-hidden="true" />
                 </div>
@@ -1371,20 +1373,22 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
                     data-testid="input-diary-backup"
                   />
                 </label>
-                {readError && <p className="diary-restore-warning">Your current diary could not be read. You can replace it with a valid backup, but merging is unavailable.</p>}
+                {readError && <p className="diary-restore-warning">Stillroom cannot read your current diary. You can replace it with a good backup, but you cannot merge entries.</p>}
                 {restoreError && <p className="diary-restore-error" role="alert" data-testid="status-diary-restore-error">{restoreError}</p>}
                 {pendingRestore && (
                   <div className="diary-restore-review" data-testid="panel-diary-restore-review">
                     <p><strong>{pendingRestore.fileName}</strong> contains {pendingRestore.entries.length} {pendingRestore.entries.length === 1 ? "entry" : "entries"}.</p>
                     <p>
                       {readError
-                        ? "The current diary could not be read."
+                        ? "Stillroom cannot read your current diary."
                         : restoreMode === "replace"
-                          ? `This will replace all ${entries.length} current ${entries.length === 1 ? "entry" : "entries"}.`
-                          : `Your current diary has ${entries.length} ${entries.length === 1 ? "entry" : "entries"}. ${matchingBackupCount} matching ${matchingBackupCount === 1 ? "backup entry will be kept as-is" : "backup entries will be kept as-is"} if you merge.`}
+                          ? `This will remove your ${entries.length} current ${entries.length === 1 ? "entry" : "entries"} and use only the backup.`
+                          : matchingBackupCount > 0
+                            ? `Merging keeps current entries and adds new ones from the backup. ${matchingBackupCount} ${matchingBackupCount === 1 ? "matching entry stays" : "matching entries stay"} as they are.`
+                            : "Merging keeps current entries and adds new ones from the backup."}
                     </p>
                     <fieldset>
-                      <legend>How should these entries be restored?</legend>
+                      <legend>How should the backup be used?</legend>
                       <label>
                         <input
                           type="radio"
@@ -1395,7 +1399,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
                           onChange={() => setRestoreMode("merge")}
                           data-testid="radio-diary-restore-merge"
                         />
-                        Merge: keep existing entries; add backup entries that are not already present.
+                        Add new entries and keep the entries already here.
                       </label>
                       <label>
                         <input
@@ -1406,7 +1410,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
                           onChange={() => setRestoreMode("replace")}
                           data-testid="radio-diary-restore-replace"
                         />
-                        Replace: remove the current diary and use only these backup entries.
+                        Replace this diary with the backup.
                       </label>
                     </fieldset>
                     <button
@@ -1429,15 +1433,15 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
             ) : readError ? (
               <div className="diary-load-blocked" data-testid="status-diary-load-blocked">
                 <FileText size={24} />
-                <strong>Pages are kept safe</strong>
-                <p>Because the saved diary could not be read, existing data has not been overwritten. Resolve the issue or try again before making changes.</p>
+                      <strong>Your diary has not changed</strong>
+                <p>Stillroom could not read your saved diary, so it did not change it. Try again before you edit or restore entries.</p>
               </div>
             ) : entries.length === 0 ? (
               <div className="diary-empty-state" data-testid="state-diary-empty">
                 <div className="diary-empty-illustration" aria-hidden="true"><span /><span /><span /></div>
-                <span className="selfreg-step">NO PAGES YET</span>
-                <h3>A little space<br />to begin.</h3>
-                <p>Your diary is yours to shape. Start with a note, something you noticed, or a strategy you want to remember.</p>
+                <span className="selfreg-step">No entries yet</span>
+                <h3>Start with a note.</h3>
+                <p>Write a note, something you noticed, or an idea you want to remember.</p>
                 <span className="diary-empty-rule" />
               </div>
             ) : (
@@ -1453,7 +1457,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
                     </div>
                     {deleteId === entry.id && (
                       <div className="diary-delete-confirm" role="group" aria-label="Confirm entry deletion" data-testid={`confirm-delete-entry-${entry.id}`}>
-                        <span>Delete this page? This cannot be undone.</span>
+                        <span>Delete this entry? You cannot undo this.</span>
                         <button type="button" onClick={() => confirmDelete(entry.id)} data-testid={`button-confirm-delete-${entry.id}`}>Delete</button>
                         <button type="button" onClick={() => setDeleteId(null)} data-testid={`button-cancel-delete-${entry.id}`}>Keep it</button>
                       </div>
@@ -1485,7 +1489,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
           <div className="selfreg-footer-mark" aria-hidden="true"><span /></div>
           <div className="selfreg-footer-copy">
             <strong>A note on care</strong>
-            <p>Stillroom is for general learning and reflection. It does not diagnose or treat and is not a substitute for professional mental-health care. This diary is for personal reflection, not treatment or personalized care. If you may be in immediate danger, contact local emergency services or a crisis support service where you are.</p>
+            <p>This app is for learning and reflection. It cannot tell you if you have a health condition or provide treatment. It cannot replace care from a mental-health professional. If you may be in danger now, contact emergency services or a crisis service in your area.</p>
           </div>
           <span className="selfreg-footer-signoff">Go gently.</span>
         </footer>
@@ -1552,7 +1556,7 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
             <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
             <span>stillroom</span>
           </a>
-          <div className="selfreg-header-note"><span className="selfreg-dot" />AI records · {remainingRequests} of 5 left this hour</div>
+          <div className="selfreg-header-note"><span className="selfreg-dot" />{remainingRequests} AI requests left this hour</div>
           <nav className="selfreg-header-actions" aria-label="Main navigation">
             <button className="selfreg-nav-button" type="button" onClick={onOpenCheckin} data-testid="nav-checkin"><span>Check-in</span></button>
             <button className="selfreg-nav-button" type="button" onClick={onOpenDiary} data-testid="nav-diary"><BookOpen size={15} /><span>My diary</span></button>
@@ -1563,20 +1567,20 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
         </header>
         <CareNotice />
         <section className="selfreg-intro diary-intro" id="records-top">
-          <div className="selfreg-overline"><span className="selfreg-overline-line" />Your AI activity</div>
-          <h1 id="records-title">A record of<br /><em>what was shared.</em></h1>
-          <p className="selfreg-intro-copy">This page shows AI requests made in this browser session, along with clearly labeled fictional examples.</p>
+          <div className="selfreg-overline"><span className="selfreg-overline-line" />AI records</div>
+          <h1 id="records-title">Your AI records</h1>
+          <p className="selfreg-intro-copy">This page shows your AI requests from this browser and marked examples.</p>
         </section>
         <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
         <section className="sr-records-privacy" role="note" data-testid="notice-records-privacy">
           <ShieldCheck size={18} />
-          <p><strong>Session-scoped records.</strong> The database stores each AI prompt, reply, and timestamp. This page shows only this browser session’s real records plus fictional examples. Clearing this browser’s cookies may make earlier session records inaccessible here; it does not erase them from the database. These records are separate from your local diary.</p>
+          <p><strong>These records are from this browser.</strong> Stillroom saves each AI request, reply, and date. Clearing browser cookies may hide records from this page. It does not delete them from Stillroom’s database. Your diary is separate.</p>
         </section>
         {error && <div className="diary-error" role="alert" data-testid="status-records-error"><AlertTriangle size={17} /><p>{error}</p></div>}
         {loading ? (
           <div className="diary-loading" aria-label="Loading AI records"><span /><span /><span /></div>
         ) : records.length === 0 ? (
-          <div className="sr-records-empty">No records are available yet. When you use the optional AI reflection, your session’s prompt and reply will appear here.</div>
+          <div className="sr-records-empty">No AI records yet. Your request and the AI reply will show here after you use AI.</div>
         ) : (
           <section className="sr-records-list" aria-labelledby="records-title" data-testid="list-ai-records">
             {records.map((record) => {
@@ -1586,14 +1590,14 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
               return (
                 <article className="sr-record-card" key={record.id} data-testid={`card-ai-record-${record.id}`}>
                   <div className="sr-record-topline">
-                    <span className={record.isSample ? "sr-record-sample" : "sr-record-session"}>
-                      {record.isSample ? "FICTIONAL SAMPLE" : `YOUR SESSION · ${record.status.toUpperCase()}`}
+                      <span className={record.isSample ? "sr-record-sample" : "sr-record-session"}>
+                      {record.isSample ? "Made-up example" : `Your record · ${record.status}`}
                     </span>
                     <time dateTime={record.createdAt}>{new Date(record.createdAt).toLocaleString()}</time>
                   </div>
-                  <div className="sr-record-section"><strong>Input</strong><p>{readableInput(record.input)}</p></div>
+                  <div className="sr-record-section"><strong>You sent</strong><p>{readableInput(record.input)}</p></div>
                   <div className="sr-record-section">
-                    <strong>AI output</strong>
+                    <strong>AI reply</strong>
                     {reflection ? (
                       <>
                         <p>{reflection.summary}</p>
@@ -1612,7 +1616,7 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
         )}
         <footer className="selfreg-footer">
           <div className="selfreg-footer-mark" aria-hidden="true"><span /></div>
-          <div className="selfreg-footer-copy"><strong>A note on care</strong><p>AI reflections are general, optional drafts. Stillroom does not diagnose or treat and is not a substitute for professional mental-health care.</p></div>
+          <div className="selfreg-footer-copy"><strong>About AI replies</strong><p>AI replies are drafts. This app cannot diagnose or treat health conditions or replace mental-health care.</p></div>
           <span className="selfreg-footer-signoff">Go gently.</span>
         </footer>
       </div>

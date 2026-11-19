@@ -46,32 +46,32 @@ const RequestSchema = CreateStillroomReflectionBody.refine(
 
 const safeStrategies = {
   pause: {
-    title: "Take a brief pause",
-    suggestion: "If it feels safe and practical, pause briefly or move to a comfortable place. Skip this if you need to stay alert or keep your current position.",
-    fitNote: "A short pause is one optional way to make a moment less full.",
+    title: "Take a short break",
+    suggestion: "If it is safe, pause or move somewhere comfortable. Skip this if you need to stay alert or stay where you are.",
+    fitNote: "This is one simple option. You can skip it.",
   },
   one_task: {
-    title: "Choose one next step",
-    suggestion: "If it suits your responsibilities, write down or choose one small next step. You can leave other tasks for later if that is practical.",
-    fitNote: "This focuses on the task detail you mentioned without asking you to finish everything.",
+    title: "Choose one next task",
+    suggestion: "If you can, choose one small next step. Leave other tasks for later if that works for you.",
+    fitNote: "This focuses on one task, not everything at once.",
   },
   one_input: {
-    title: "Adjust one optional input",
-    suggestion: "If it feels safe and comfortable, change one optional source of input, such as lowering a device volume or moving away from a nonessential distraction. Keep safety signals and information you need available.",
-    fitNote: "This offers one small environment change you can choose or ignore.",
+    title: "Change one thing around you",
+    suggestion: "If it is safe, lower a device’s volume, look away from a screen, or move away from something distracting. Keep sounds or information you need.",
+    fitNote: "You can change one thing or leave things as they are.",
   },
   ask_support: {
-    title: "Ask for practical support",
-    suggestion: "If you want, ask someone you trust for one specific adjustment, such as a quieter place or a short pause. Share only what you choose.",
-    fitNote: "A specific request may make it easier to describe what would help in the moment.",
+    title: "Ask someone for help",
+    suggestion: "If you want, ask someone you trust for one small change, like a quieter place or a short break. Share only what you want.",
+    fitNote: "A simple request can help someone know what you need.",
   },
 } as const;
 
 const ideaTitles: Record<StillroomSelectedStrategy["ideaId"], string> = {
-  input: "Turn down one thing",
-  pause: "Take a brief pause",
-  ground: "Notice something neutral",
-  support: "Reach out to someone you trust",
+  input: "Change one thing around you",
+  pause: "Take a short break",
+  ground: "Notice one simple thing",
+  support: "Ask someone you trust for help",
 };
 
 const ideaToSafeStrategyId: Partial<Record<StillroomSelectedStrategy["ideaId"], keyof typeof safeStrategies>> = {
@@ -190,6 +190,7 @@ async function completeWithOpenAI(
           "Never imply a strategy will work. If the note suggests immediate danger, return no strategy IDs and use the summary to encourage contacting local emergency services or a crisis support service.",
           "Do not label an emotion or condition as a diagnosis. Respect that the user may reject every idea.",
           "Keep the tone plain and kind. Never imply this output is professional or personalized medical care.",
+          "Use common words and short sentences. Avoid jargon, metaphors, and long explanations.",
         ].join(" "),
       },
       {
