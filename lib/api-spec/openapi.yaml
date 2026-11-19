@@ -106,8 +106,16 @@ components:
       properties:
         narrative:
           type: string
-          minLength: 1
           maxLength: 1600
+        otherDetails:
+          type: string
+          maxLength: 800
+        feelings:
+          type: string
+          maxLength: 500
+        trigger:
+          type: string
+          maxLength: 500
         contexts:
           type: array
           maxItems: 10

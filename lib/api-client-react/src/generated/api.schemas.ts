@@ -41,11 +41,14 @@ export interface StillroomSelectedStrategy {
 }
 
 export interface StillroomReflectionRequest {
-  /**
-     * @minLength 1
-     * @maxLength 1600
-     */
+  /** @maxLength 1600 */
   narrative: string;
+  /** @maxLength 800 */
+  otherDetails?: string;
+  /** @maxLength 500 */
+  feelings?: string;
+  /** @maxLength 500 */
+  trigger?: string;
   /**
      * @maxItems 10
      * @items.maxLength 100

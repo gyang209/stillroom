@@ -115,7 +115,12 @@ afterEach(async () => {
 
 async function startTestServer(
   store: MemoryStillroomStore,
-  complete: (narrative: string, contexts: string[], selectedStrategies: StillroomSelectedStrategy[]) => Promise<MockCompletion>,
+  complete: (
+    narrative: string,
+    contexts: string[],
+    selectedStrategies: StillroomSelectedStrategy[],
+    checkinDetails: { otherDetails: string; feelings: string; trigger: string },
+  ) => Promise<MockCompletion>,
 ): Promise<string> {
   const app = express();
   app.use(express.json());
@@ -141,6 +146,7 @@ async function reflect(
   narrative = "A busy day",
   contexts: string[] = [],
   selectedStrategies: StillroomSelectedStrategy[] = [],
+  checkinDetails: Partial<{ otherDetails: string; feelings: string; trigger: string }> = {},
 ) {
   return fetch(`${baseUrl}/stillroom/reflect`, {
     method: "POST",
@@ -148,7 +154,15 @@ async function reflect(
       "content-type": "application/json",
       "x-test-visitor": visitor,
     },
-    body: JSON.stringify({ narrative, contexts, consent: true, selectedStrategies }),
+    body: JSON.stringify({
+      narrative,
+      otherDetails: checkinDetails.otherDetails ?? "",
+      feelings: checkinDetails.feelings ?? "",
+      trigger: checkinDetails.trigger ?? "",
+      contexts,
+      consent: true,
+      selectedStrategies,
+    }),
   });
 }
 
@@ -192,19 +206,20 @@ test("unknown strategy IDs are rejected before they reach the visitor", async ()
   assert.equal(store.allRecords()[0]?.status, "failed");
 });
 
-test("Step 1 themes and Step 2 feedback reach AI and are recorded; failed ideas are not repeated", async () => {
+test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are recorded", async () => {
   const store = new MemoryStillroomStore();
   let received: {
     narrative: string;
     contexts: string[];
     selectedStrategies: StillroomSelectedStrategy[];
+    checkinDetails: { otherDetails: string; feelings: string; trigger: string };
   } | undefined;
   const selectedStrategies: StillroomSelectedStrategy[] = [
     { ideaId: "input", outcome: "did_not_help", reflection: "The room still felt too busy." },
     { ideaId: "pause", outcome: "did_not_help", reflection: "I could not pause right then." },
   ];
-  const baseUrl = await startTestServer(store, async (narrative, contexts, strategies) => {
-    received = { narrative, contexts, selectedStrategies: strategies };
+  const baseUrl = await startTestServer(store, async (narrative, contexts, strategies, checkinDetails) => {
+    received = { narrative, contexts, selectedStrategies: strategies, checkinDetails };
     return JSON.stringify({
       summary: "You tried two ideas and neither felt useful in that moment.",
       strategyIds: ["one_input", "pause", "ask_support"],
@@ -217,6 +232,11 @@ test("Step 1 themes and Step 2 feedback reach AI and are recorded; failed ideas 
     "The room is still loud.",
     ["Sound and hearing"],
     selectedStrategies,
+    {
+      otherDetails: "My skin feels prickly.",
+      feelings: "Tense and tired.",
+      trigger: "A crowded, noisy room.",
+    },
   );
   const body = await response.json() as {
     reflection: { summary: string; ideas: Array<{ title: string }> };
@@ -226,16 +246,57 @@ test("Step 1 themes and Step 2 feedback reach AI and are recorded; failed ideas 
     narrative: "The room is still loud.",
     contexts: ["Sound and hearing"],
     selectedStrategies,
+    checkinDetails: {
+      otherDetails: "My skin feels prickly.",
+      feelings: "Tense and tired.",
+      trigger: "A crowded, noisy room.",
+    },
   });
   assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask someone for help"]);
   assert.deepEqual(JSON.parse(store.allRecords()[0]!.input), {
     narrative: "The room is still loud.",
+    otherDetails: "My skin feels prickly.",
+    feelings: "Tense and tired.",
+    trigger: "A crowded, noisy room.",
     contexts: ["Sound and hearing"],
     selectedStrategies,
   });
 });
 
-test("duplicate Step 2 ideas are rejected before calling AI", async () => {
+test("other check-in details can be sent without repeating them in the AI note", async () => {
+  const store = new MemoryStillroomStore();
+  let received: { narrative: string; checkinDetails: { otherDetails: string; feelings: string; trigger: string } } | undefined;
+  const baseUrl = await startTestServer(store, async (narrative, _contexts, _strategies, checkinDetails) => {
+    received = { narrative, checkinDetails };
+    return JSON.stringify({ summary: "You shared a detail about this moment.", strategyIds: [] });
+  });
+
+  const response = await reflect(baseUrl, "visitor-a", "", [], [], {
+    otherDetails: "Bright lights make it hard to focus.",
+    feelings: "Overwhelmed.",
+    trigger: "A screen with fast movement.",
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(received, {
+    narrative: "",
+    checkinDetails: {
+      otherDetails: "Bright lights make it hard to focus.",
+      feelings: "Overwhelmed.",
+      trigger: "A screen with fast movement.",
+    },
+  });
+  assert.deepEqual(JSON.parse(store.allRecords()[0]!.input), {
+    narrative: "",
+    otherDetails: "Bright lights make it hard to focus.",
+    feelings: "Overwhelmed.",
+    trigger: "A screen with fast movement.",
+    contexts: [],
+    selectedStrategies: [],
+  });
+});
+
+test("duplicate Step 3 ideas are rejected before calling AI", async () => {
   const store = new MemoryStillroomStore();
   let providerCalls = 0;
   const baseUrl = await startTestServer(store, async () => {

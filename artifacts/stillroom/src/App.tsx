@@ -295,7 +295,7 @@ function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
         <section>
           <h3>What is saved?</h3>
           <p><strong>Diary:</strong> Your diary stays in this browser. It is not sent to Stillroom or OpenAI.</p>
-          <p><strong>AI:</strong> If you agree, OpenAI gets your note, the themes and ideas you choose, and your feedback. Stillroom saves your request, the reply, and the date.</p>
+          <p><strong>AI:</strong> If you agree, OpenAI gets your note, feelings, what may have started them, any text under “Other things”, the themes and ideas you choose, and your feedback. Stillroom saves your request, the reply, and the date.</p>
         </section>
         <section>
           <h3>Who can see it</h3>
@@ -417,10 +417,16 @@ function CategorySources() {
 function AiReflectionPanel({
   selectedContexts,
   selectedIdeas,
+  otherDetails,
+  feelings,
+  trigger,
   onOpenRecords,
 }: {
   selectedContexts: string[];
   selectedIdeas: SelectedReflectionIdea[];
+  otherDetails: string;
+  feelings: string;
+  trigger: string;
   onOpenRecords: () => void;
 }) {
   const [narrative, setNarrative] = useState("");
@@ -432,11 +438,15 @@ function AiReflectionPanel({
   const [ideaFeedback, setIdeaFeedback] = useState<Record<string, { outcome: IdeaOutcome; reflection: string }>>({});
   const [submittedRequest, setSubmittedRequest] = useState<{
     narrative: string;
+    otherDetails: string;
+    feelings: string;
+    trigger: string;
     contexts: string[];
     selectedStrategies: ReflectionSnapshotIdea[];
   } | null>(null);
   const { usage: monthlyUsage, error: monthlyUsageError, refresh: refreshMonthlyUsage } = useMonthlyUsage();
   const selectedIdeaTitles = submittedRequest?.selectedStrategies.map((idea) => idea.title) ?? [];
+  const hasCheckinDetails = Boolean(otherDetails.trim() || feelings.trim() || trigger.trim());
   const formatList = (items: string[]) => {
     if (items.length < 2) return items[0] ?? "none";
     return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
@@ -468,6 +478,9 @@ function AiReflectionPanel({
     setLoading(true);
     const requestSnapshot = {
       narrative: narrative.trim(),
+      otherDetails: otherDetails.trim(),
+      feelings: feelings.trim(),
+      trigger: trigger.trim(),
       contexts: [...selectedContexts],
       selectedStrategies: selectedIdeas.map((idea) => ({
         ...idea,
@@ -482,6 +495,9 @@ function AiReflectionPanel({
         cache: "no-store",
         body: JSON.stringify({
           narrative: requestSnapshot.narrative,
+          otherDetails: requestSnapshot.otherDetails,
+          feelings: requestSnapshot.feelings,
+          trigger: requestSnapshot.trigger,
           contexts: requestSnapshot.contexts,
           consent,
           selectedStrategies: requestSnapshot.selectedStrategies.map(({ id, outcome, reflection: ideaReflection }) => ({
@@ -514,17 +530,24 @@ function AiReflectionPanel({
       <div className="sr-ai-heading">
         <span className="selfreg-step">Optional · AI reply</span>
         <h2 id="ai-reflection-title">Want an AI reply?</h2>
-        <p>AI can use your note and choices to write a short reply. You can ignore it.</p>
+        <p>AI can use your note, feelings, possible trigger, choices, and idea feedback to write a short reply. You can ignore it.</p>
       </div>
       <div className="sr-ai-data-notice" role="note" data-testid="notice-ai-data">
-        <strong>Your AI note is not part of your diary.</strong>
-        <p>Your note and choices go to OpenAI. Stillroom saves the note and reply in AI records. Do not add names or private details.</p>
+        <strong>Your AI request is separate from your diary.</strong>
+        <p>Your feelings, what may have started them, and text under “Other things” stay on this page unless you ask for an AI reply and agree below. Then they, your note, and choices go to OpenAI. Stillroom saves them and the reply in AI records. Do not add names or private details.</p>
       </div>
       <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
       <form className="sr-ai-form" onSubmit={createReflection}>
         <p className="sr-ai-context" data-testid="text-ai-selected-context">
           Themes sent to AI: {selectedContexts.length ? selectedContexts.join(", ") : "none"}
         </p>
+        {otherDetails.trim() && (
+          <p className="sr-ai-context" data-testid="text-ai-other-details">
+            Other things: {otherDetails}
+          </p>
+        )}
+        {feelings.trim() && <p className="sr-ai-context" data-testid="text-ai-feelings">Feelings: {feelings}</p>}
+        {trigger.trim() && <p className="sr-ai-context" data-testid="text-ai-trigger">What may have started it: {trigger}</p>}
         {selectedIdeas.length > 0 ? (
           <fieldset className="sr-ai-selected-ideas" data-testid="fieldset-ai-selected-ideas">
             <legend>Ideas sent to AI</legend>
@@ -573,7 +596,9 @@ function AiReflectionPanel({
             No ideas are selected. You can add one above or continue without one.
           </p>
         )}
-        <label className="diary-field-label" htmlFor="ai-narrative">What feels hard right now?</label>
+        <label className="diary-field-label" htmlFor="ai-narrative">
+          What feels hard right now? <span>{hasCheckinDetails ? "optional" : "required"}</span>
+        </label>
         <textarea
           id="ai-narrative"
           className="diary-note-input sr-ai-narrative"
@@ -581,7 +606,7 @@ function AiReflectionPanel({
           onChange={(event) => setNarrative(event.target.value)}
           maxLength={1600}
           minLength={1}
-          required
+          required={!hasCheckinDetails}
           placeholder="Only share what you want the AI to see. Do not add names or private details."
           data-testid="input-ai-narrative"
         />
@@ -593,7 +618,7 @@ function AiReflectionPanel({
             required
             data-testid="checkbox-ai-consent"
           />
-          <span>I agree to send my note and choices to OpenAI. Stillroom will save my note and the AI reply in AI records. This is separate from my diary.</span>
+          <span>I agree to send my note, feelings, possible trigger, and choices to OpenAI. Stillroom will save them and the AI reply in AI records. This is separate from my diary.</span>
         </label>
         {error && <div className="sr-ai-error" role="alert" data-testid="status-ai-error">{error}</div>}
         <div className="sr-ai-actions">
@@ -636,7 +661,10 @@ function AiReflectionPanel({
               ) : (
                 <p>You did not add feedback about any ideas.</p>
               )}
-              <p><strong>Your note:</strong> {submittedRequest.narrative}</p>
+              {submittedRequest.narrative && <p><strong>Your note:</strong> {submittedRequest.narrative}</p>}
+              {submittedRequest.otherDetails && <p><strong>Other things:</strong> {submittedRequest.otherDetails}</p>}
+              {submittedRequest.feelings && <p><strong>Feelings:</strong> {submittedRequest.feelings}</p>}
+              {submittedRequest.trigger && <p><strong>What may have started it:</strong> {submittedRequest.trigger}</p>}
               <p>Here are a few things you could try next.</p>
             </div>
           )}
@@ -663,10 +691,14 @@ function AiReflectionPanel({
 
 function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpenDiary: () => void; onOpenRecords: () => void; onOpenPrivacy: () => void }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
+  const [otherDetails, setOtherDetails] = useState("");
+  const [feelings, setFeelings] = useState("");
+  const [trigger, setTrigger] = useState("");
   const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
   const [ideaDone, setIdeaDone] = useState(false);
+  const stepTwoRef = useRef<HTMLElement | null>(null);
   const activeIdea = ideas.find((idea) => idea.id === chosenIdea);
 
   const toggleMoment = (id: string) => {
@@ -683,9 +715,18 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
     setIdeaDone(false);
   };
 
+  const goToStepTwo = () => {
+    setHasExplored(false);
+    stepTwoRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+    stepTwoRef.current?.focus({ preventScroll: true });
+  };
+
   const startAgain = () => {
     setSelectedMoments([]);
     setSelectedIdeaIds([]);
+    setOtherDetails("");
+    setFeelings("");
+    setTrigger("");
     setHasExplored(false);
     setChosenIdea(null);
     setIdeaDone(false);
@@ -732,11 +773,15 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">02</span>
-              <div><strong>Explore ideas</strong><p>Read an idea. Try it, add it to your AI reflection, or skip it.</p></div>
+              <div><strong>Describe the moment</strong><p>If you can, share what you feel and what may have started it. Or select Next to skip.</p></div>
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">03</span>
-              <div><strong>Write or reflect</strong><p>My diary stays in this browser. AI gets your note and choices. Your note and AI reply are saved in AI records.</p></div>
+              <div><strong>Explore ideas</strong><p>Read an idea. Try it, add it to your AI reflection, or skip it.</p></div>
+            </li>
+            <li>
+              <span className="sr-quick-guide-number" aria-hidden="true">04</span>
+              <div><strong>Write or reflect</strong><p>My diary stays in this browser. After you agree, AI gets your note, feelings, what may have started them, choices, and any text under Other things. Your request and reply are saved in AI records.</p></div>
             </li>
           </ol>
         </section>
@@ -780,7 +825,7 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
               </div>
                 <span className="selfreg-optional">Optional</span>
             </div>
-            <div className="selfreg-moment-list" role="group" aria-label="Examples of sensory input and related kinds of load">
+            <div className="selfreg-moment-list" role="group" aria-label="Check-in choices and other details">
               {momentGroups.map((group) => (
                 <div className="selfreg-moment-group" key={group.id} data-testid={`group-moment-${group.id}`}>
                   <h3 className="selfreg-moment-group-title">{group.label}</h3>
@@ -805,6 +850,25 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
                       </button>
                     );
                   })}
+                  {group.id === "related-load" && (
+                    <div className="selfreg-other-details">
+                      <label className="diary-field-label" htmlFor="checkin-other-details">
+                        If none of these fit, describe what you notice
+                      </label>
+                      <textarea
+                        id="checkin-other-details"
+                        className="diary-note-input selfreg-other-details-input"
+                        value={otherDetails}
+                        onChange={(event) => setOtherDetails(event.target.value)}
+                        maxLength={800}
+                        placeholder="Write what you notice, in your own words."
+                        rows={3}
+                        aria-describedby="checkin-other-details-help"
+                        data-testid="input-checkin-other-details"
+                      />
+                      <p id="checkin-other-details-help">Only sent to OpenAI if you ask for an AI reply and agree below.</p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -818,8 +882,8 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
                   ? `${selectedMoments.length} ${selectedMoments.length === 1 ? "thing" : "things"} noticed`
                   : "You can continue without choosing"}
               </span>
-              <button className="selfreg-primary-button" type="button" onClick={exploreIdeas} data-testid="button-show-ideas">
-                {hasExplored ? "See ideas again" : "Show me ideas"}
+              <button className="selfreg-primary-button" type="button" onClick={goToStepTwo} data-testid="button-next-step-two">
+                Go to Step 2
                 <ArrowRight size={16} />
               </button>
             </div>
@@ -827,34 +891,66 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
 
           <section
             className={`selfreg-ideas-panel${hasExplored ? " is-open" : ""}`}
-            aria-labelledby="ideas-heading"
+            ref={stepTwoRef}
+            tabIndex={-1}
+            aria-labelledby={hasExplored ? "ideas-heading" : "feelings-heading"}
             aria-live="polite"
-            data-testid="section-coping-ideas"
+            data-testid={hasExplored ? "section-coping-ideas" : "section-feelings-trigger"}
           >
             {!hasExplored ? (
-              <div className="selfreg-ideas-rest">
-                <div className="selfreg-rest-symbol" aria-hidden="true">
-                  <div className="selfreg-rest-sun" />
-                  <div className="selfreg-rest-horizon" />
-                  <div className="selfreg-rest-wave wave-a" />
-                  <div className="selfreg-rest-wave wave-b" />
+              <div className="selfreg-step-two" data-testid="step-two-feelings">
+                <span className="selfreg-step">02 <span>·</span> Feelings and triggers</span>
+                <h2 id="feelings-heading">Can you describe what you’re feeling?</h2>
+                <p className="selfreg-step-two-intro">If you can, share what you feel and what may have started it. Both are optional.</p>
+                <div className="selfreg-step-two-fields">
+                  <div>
+                    <label className="diary-field-label" htmlFor="checkin-feelings">What are you feeling? <span>optional</span></label>
+                    <textarea
+                      id="checkin-feelings"
+                      className="diary-note-input selfreg-step-two-input"
+                      value={feelings}
+                      onChange={(event) => setFeelings(event.target.value)}
+                      maxLength={500}
+                      placeholder="For example, tense, tired, or unsure."
+                      rows={3}
+                      data-testid="input-checkin-feelings"
+                    />
+                  </div>
+                  <div>
+                    <label className="diary-field-label" htmlFor="checkin-trigger">What may have started it? <span>optional</span></label>
+                    <textarea
+                      id="checkin-trigger"
+                      className="diary-note-input selfreg-step-two-input"
+                      value={trigger}
+                      onChange={(event) => setTrigger(event.target.value)}
+                      maxLength={500}
+                      placeholder="What was happening before?"
+                      rows={3}
+                      data-testid="input-checkin-trigger"
+                    />
+                  </div>
                 </div>
-                <span className="selfreg-step">02 <span>·</span> Next idea</span>
-                <h2 id="ideas-heading">Try one idea<br />or skip them.</h2>
-                <p>Choose an idea, change your mind, or skip all of them.</p>
-                <div className="selfreg-rest-foot"><span /> No scores. No pressure.</div>
+                <div className="selfreg-step-two-next">
+                  <span>Not sure? Select Next:</span>
+                  <button className="selfreg-primary-button" type="button" onClick={exploreIdeas} data-testid="button-next-step-three">
+                    Next <ArrowRight size={16} />
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="selfreg-ideas-open">
                 <div className="selfreg-panel-heading ideas-heading">
                   <div>
-                    <span className="selfreg-step">02 <span>·</span> Next idea</span>
+                    <span className="selfreg-step">03 <span>·</span> Explore ideas</span>
                     <h2 id="ideas-heading">A few things you could try</h2>
                     <p>These are ideas, not treatment. Open one to read more. You can try it, add it to your AI reflection, or skip it.</p>
                   </div>
-                  <button className="selfreg-icon-button" type="button" onClick={startAgain} aria-label="Start a fresh check-in" data-testid="button-start-again">
-                    <RotateCcw size={17} />
-                  </button>
+                  <div className="selfreg-ideas-heading-actions">
+                    <button className="selfreg-step-back" type="button" onClick={() => setHasExplored(false)} data-testid="button-back-to-step-two">Back to Step 2</button>
+                    <button className="selfreg-icon-button" type="button" onClick={startAgain} aria-label="Start a fresh check-in" data-testid="button-start-again">
+                      <RotateCcw size={17} />
+                    </button>
+                  </div>
                 </div>
                 <div className="selfreg-idea-list" role="group" aria-label="Optional general coping ideas">
                   {ideas.map((idea, index) => {
@@ -946,6 +1042,9 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
           selectedIdeas={ideas
             .filter((idea) => selectedIdeaIds.includes(idea.id))
             .map(({ id, title }) => ({ id, title }))}
+          otherDetails={otherDetails}
+          feelings={feelings}
+          trigger={trigger}
           onOpenRecords={onOpenRecords}
         />
 
@@ -1528,6 +1627,9 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
     try {
       const parsed = JSON.parse(raw) as {
         narrative?: string;
+        otherDetails?: string;
+        feelings?: string;
+        trigger?: string;
         contexts?: string[];
         selectedStrategies?: Array<{ ideaId?: string; outcome?: string; reflection?: string }>;
       };
@@ -1540,8 +1642,11 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
       });
       return [
         parsed.narrative,
+        parsed.otherDetails ? `Other things: ${parsed.otherDetails}` : "",
+        parsed.feelings ? `Feelings: ${parsed.feelings}` : "",
+        parsed.trigger ? `What may have started it: ${parsed.trigger}` : "",
         parsed.contexts?.length ? `Check-in themes: ${parsed.contexts.join(", ")}` : "",
-        selectedStrategyLines.length ? `Step 2 ideas:\n${selectedStrategyLines.join("\n")}` : "",
+        selectedStrategyLines.length ? `Step 3 ideas:\n${selectedStrategyLines.join("\n")}` : "",
       ].filter(Boolean).join("\n\n");
     } catch {
       return raw;

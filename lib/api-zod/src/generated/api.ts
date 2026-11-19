@@ -22,6 +22,12 @@ export const HealthCheckResponse = zod.object({
  */
 export const createStillroomReflectionBodyNarrativeMax = 1600;
 
+export const createStillroomReflectionBodyOtherDetailsMax = 800;
+
+export const createStillroomReflectionBodyFeelingsMax = 500;
+
+export const createStillroomReflectionBodyTriggerMax = 500;
+
 export const createStillroomReflectionBodyContextsItemMax = 100;
 
 export const createStillroomReflectionBodyContextsMax = 10;
@@ -33,7 +39,10 @@ export const createStillroomReflectionBodySelectedStrategiesMax = 4;
 
 
 export const CreateStillroomReflectionBody = zod.object({
-  "narrative": zod.string().min(1).max(createStillroomReflectionBodyNarrativeMax),
+  "narrative": zod.string().max(createStillroomReflectionBodyNarrativeMax),
+  "otherDetails": zod.string().max(createStillroomReflectionBodyOtherDetailsMax).optional(),
+  "feelings": zod.string().max(createStillroomReflectionBodyFeelingsMax).optional(),
+  "trigger": zod.string().max(createStillroomReflectionBodyTriggerMax).optional(),
   "contexts": zod.array(zod.string().max(createStillroomReflectionBodyContextsItemMax)).max(createStillroomReflectionBodyContextsMax),
   "consent": zod.boolean(),
   "selectedStrategies": zod.array(zod.object({
