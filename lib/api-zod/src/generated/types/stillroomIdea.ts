@@ -5,9 +5,12 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { StillroomSource } from './stillroomSource';
 
 export interface StillroomIdea {
   title: string;
   suggestion: string;
   fitNote: string;
+  /** @maxItems 3 */
+  sources?: StillroomSource[];
 }

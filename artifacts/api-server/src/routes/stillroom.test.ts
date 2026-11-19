@@ -239,7 +239,7 @@ test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are record
     },
   );
   const body = await response.json() as {
-    reflection: { summary: string; ideas: Array<{ title: string }> };
+    reflection: { summary: string; ideas: Array<{ title: string; sources?: Array<{ label: string; url: string }> }> };
   };
   assert.equal(response.status, 200);
   assert.deepEqual(received, {
@@ -253,6 +253,7 @@ test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are record
     },
   });
   assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask someone for help"]);
+  assert.equal(body.reflection.ideas[0]?.sources?.[0]?.url, "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic");
   assert.deepEqual(JSON.parse(store.allRecords()[0]!.input), {
     narrative: "The room is still loud.",
     otherDetails: "My skin feels prickly.",
@@ -261,6 +262,33 @@ test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are record
     contexts: ["Sound and hearing"],
     selectedStrategies,
   });
+});
+
+test("AI can select grounding and source links come from the reviewed catalog", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "You described a loud sound and feeling scared.",
+    strategyIds: ["one_input", "grounding"],
+  }));
+
+  const response = await reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {
+    feelings: "I feel scared and am tearing up.",
+    trigger: "I heard a loud sound.",
+  });
+  const body = await response.json() as {
+    reflection: {
+      ideas: Array<{ title: string; sources?: Array<{ label: string; url: string }> }>;
+    };
+  };
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), [
+    "Change one thing around you",
+    "Notice one simple thing",
+  ]);
+  assert.ok(body.reflection.ideas.every((idea) => (idea.sources?.length ?? 0) > 0));
+  assert.ok(body.reflection.ideas[0]?.sources?.some((source) => source.url.includes("nsft.nhs.uk")));
+  assert.ok(body.reflection.ideas[1]?.sources?.some((source) => source.url.includes("who.int")));
 });
 
 test("other check-in details can be sent without repeating them in the AI note", async () => {

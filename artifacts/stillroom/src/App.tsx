@@ -48,6 +48,7 @@ import {
   type DiaryStrategy,
   type StrategyOutcome,
 } from "./lib/diary-storage";
+import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
 
 type Moment = {
   id: string;
@@ -74,7 +75,12 @@ type Idea = {
 
 type AiReflection = {
   summary: string;
-  ideas: { title: string; suggestion: string; fitNote: string }[];
+  ideas: {
+    title: string;
+    suggestion: string;
+    fitNote: string;
+    sources?: { label: string; url: string }[];
+  }[];
 };
 
 type AiRecord = {
@@ -167,10 +173,13 @@ const ideas: Idea[] = [
     id: "input",
     title: "Change one thing around you",
     summary: "Change one thing around you, if you want.",
-    detail: "You could lower a device’s volume, look away from a screen, or move to a quieter place. Only do what feels safe. You can skip this idea.",
+    detail: "You could move away from a loud sound or bright light, if it is safe. Keep sounds and information you need to stay safe. You can skip this idea.",
     icon: Headphones,
     tag: "A small environment shift",
-    sources: [{ label: "NHS England sensory-friendly resource pack", url: "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" }],
+    sources: [
+      { label: "Norfolk and Suffolk NHS: Sound and hearing", url: "https://www.nsft.nhs.uk/auditory-sensory-processing" },
+      { label: "NHS England: Sensory-friendly resource pack", url: "https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" },
+    ],
   },
   {
     id: "pause",
@@ -197,7 +206,21 @@ const ideas: Idea[] = [
     detail: "You could ask someone to sit with you or make the room quieter. Share only what you want to share.",
     icon: MessageCircle,
     tag: "Connection",
-    sources: [{ label: "CDC guidance on managing stress", url: "https://www.cdc.gov/mental-health/living-with/index.html" }],
+    sources: [
+      { label: "NHS: Anxiety, fear and panic", url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic" },
+      { label: "CDC: Managing stress", url: "https://www.cdc.gov/mental-health/living-with" },
+    ],
+  },
+  {
+    id: "one_task",
+    title: "Choose one small next step",
+    summary: "Pick one small task, if that fits.",
+    detail: "If many tasks or changes feel hard, you could choose one small next step and leave the rest for later. Skip this if it does not fit.",
+    icon: Check,
+    tag: "One thing at a time",
+    sources: [
+      { label: "NHS: Anxiety, fear and panic", url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic" },
+    ],
   },
 ];
 
@@ -738,6 +761,14 @@ function AiReflectionPanel({
                   <strong>{idea.title}</strong>
                   <p>{idea.suggestion}</p>
                   <small>{idea.fitNote}</small>
+              {idea.sources?.length ? (
+                <div className="sr-ai-idea-sources" aria-label={`Sources for ${idea.title}`}>
+                  <span>Sources:</span>
+                  {idea.sources.map((source) => (
+                    <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                  ))}
+                </div>
+              ) : null}
                 </article>
               ))}
             </div>
@@ -774,6 +805,11 @@ function StillroomCheckin({
   const [ideaDone, setIdeaDone] = useState(false);
   const stepTwoRef = useRef<HTMLElement | null>(null);
   const activeIdea = ideas.find((idea) => idea.id === chosenIdea);
+  const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger, otherDetails });
+  const recommendedIdeaIds = new Set(stepThreeRanking.recommendedIds);
+  const orderedIdeas = stepThreeRanking.orderedIds
+    .map((id) => ideas.find((idea) => idea.id === id))
+    .filter((idea): idea is Idea => Boolean(idea));
 
   const toggleMoment = (id: string) => {
     setSelectedMoments((current) =>
@@ -1017,8 +1053,13 @@ function StillroomCheckin({
                 <div className="selfreg-panel-heading ideas-heading">
                   <div>
                     <span className="selfreg-step">03 <span>·</span> Explore ideas</span>
-                    <h2 id="ideas-heading">A few things you could try</h2>
-                    <p>These are ideas, not treatment. Open one to read more. You can try it, add it to your AI reflection, or skip it.</p>
+                    <h2 id="ideas-heading">{recommendedIdeaIds.size ? "Ideas that may fit" : "A few things you could try"}</h2>
+                    <p>
+                      These are optional ideas, not treatment. Open one to read a public health source.
+                      {recommendedIdeaIds.size
+                        ? " Your answers only sort this list on this page. They are not sent to AI unless you ask and agree."
+                        : " You can try one, add it to your AI reflection, or skip it."}
+                    </p>
                   </div>
                   <div className="selfreg-ideas-heading-actions">
                     <button className="selfreg-step-back" type="button" onClick={() => setHasExplored(false)} data-testid="button-back-to-step-two">Back to Step 2</button>
@@ -1027,10 +1068,16 @@ function StillroomCheckin({
                     </button>
                   </div>
                 </div>
-                <div className="selfreg-idea-list" role="group" aria-label="Optional general coping ideas">
-                  {ideas.map((idea, index) => {
+                {recommendedIdeaIds.size > 0 && (
+                  <p className="selfreg-idea-match-note" data-testid="text-idea-match-note">
+                    The first ideas are sorted from your Step 1 choices and Step 2 words. This is a simple guide, not a diagnosis.
+                  </p>
+                )}
+                <div className="selfreg-idea-list" role="group" aria-label={recommendedIdeaIds.size ? "Optional ideas sorted from your answers" : "Optional general coping ideas"}>
+                  {orderedIdeas.map((idea, index) => {
                     const Icon = idea.icon;
                     const selected = chosenIdea === idea.id;
+                    const mayFit = recommendedIdeaIds.has(idea.id);
                     return (
                       <button
                         key={idea.id}
@@ -1048,6 +1095,7 @@ function StillroomCheckin({
                         <span className="selfreg-idea-copy">
                           <strong>{idea.title}</strong>
                           <small>{idea.summary}</small>
+                          {mayFit && <span className="selfreg-idea-match" data-testid={`badge-idea-match-${idea.id}`}>May fit your answers</span>}
                         </span>
                         <ChevronRight className="selfreg-idea-chevron" size={17} />
                       </button>
@@ -1810,6 +1858,14 @@ function RecordsView({
                         {reflection.ideas.map((idea, index) => (
                           <div className="sr-record-idea" key={`${idea.title}-${index}`}>
                             <b>{idea.title}</b><p>{idea.suggestion}</p><small>{idea.fitNote}</small>
+                            {idea.sources?.length ? (
+                              <div className="sr-record-idea-sources" aria-label={`Sources for ${idea.title}`}>
+                                <span>Sources:</span>
+                                {idea.sources.map((source) => (
+                                  <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                                ))}
+                              </div>
+                            ) : null}
                           </div>
                         ))}
                       </>

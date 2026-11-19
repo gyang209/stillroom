@@ -34,7 +34,7 @@ export const createStillroomReflectionBodyContextsMax = 10;
 
 export const createStillroomReflectionBodySelectedStrategiesItemReflectionMax = 500;
 
-export const createStillroomReflectionBodySelectedStrategiesMax = 4;
+export const createStillroomReflectionBodySelectedStrategiesMax = 5;
 
 
 
@@ -46,11 +46,13 @@ export const CreateStillroomReflectionBody = zod.object({
   "contexts": zod.array(zod.string().max(createStillroomReflectionBodyContextsItemMax)).max(createStillroomReflectionBodyContextsMax),
   "consent": zod.boolean(),
   "selectedStrategies": zod.array(zod.object({
-  "ideaId": zod.enum(['input', 'pause', 'ground', 'support']),
+  "ideaId": zod.enum(['input', 'pause', 'ground', 'support', 'one_task']),
   "outcome": zod.enum(['not_tried', 'helped', 'did_not_help', 'unsure']),
   "reflection": zod.string().max(createStillroomReflectionBodySelectedStrategiesItemReflectionMax)
 })).max(createStillroomReflectionBodySelectedStrategiesMax)
 })
+
+export const createStillroomReflectionResponseReflectionIdeasItemSourcesMax = 3;
 
 export const createStillroomReflectionResponseReflectionIdeasMax = 3;
 
@@ -62,7 +64,11 @@ export const CreateStillroomReflectionResponse = zod.object({
   "ideas": zod.array(zod.object({
   "title": zod.string(),
   "suggestion": zod.string(),
-  "fitNote": zod.string()
+  "fitNote": zod.string(),
+  "sources": zod.array(zod.object({
+  "label": zod.string(),
+  "url": zod.string().url()
+})).max(createStillroomReflectionResponseReflectionIdeasItemSourcesMax).optional()
 })).max(createStillroomReflectionResponseReflectionIdeasMax)
 }),
   "remainingRequests": zod.number().int()
@@ -72,6 +78,8 @@ export const CreateStillroomReflectionResponse = zod.object({
 /**
  * @summary List this browser session's AI records and sample records
  */
+export const listStillroomRecordsResponseRecordsItemOutputOneIdeasItemSourcesMax = 3;
+
 export const listStillroomRecordsResponseRecordsItemOutputOneIdeasMax = 3;
 
 
@@ -85,7 +93,11 @@ export const ListStillroomRecordsResponse = zod.object({
   "ideas": zod.array(zod.object({
   "title": zod.string(),
   "suggestion": zod.string(),
-  "fitNote": zod.string()
+  "fitNote": zod.string(),
+  "sources": zod.array(zod.object({
+  "label": zod.string(),
+  "url": zod.string().url()
+})).max(listStillroomRecordsResponseRecordsItemOutputOneIdeasItemSourcesMax).optional()
 })).max(listStillroomRecordsResponseRecordsItemOutputOneIdeasMax)
 }),zod.object({
   "message": zod.string()

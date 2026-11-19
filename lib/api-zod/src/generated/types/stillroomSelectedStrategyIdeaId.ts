@@ -14,4 +14,5 @@ export const StillroomSelectedStrategyIdeaId = {
   pause: 'pause',
   ground: 'ground',
   support: 'support',
+  one_task: 'one_task',
 } as const;
