@@ -723,6 +723,28 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
 
         <CareNotice />
 
+        <section className="sr-quick-guide" aria-labelledby="sr-quick-guide-title" data-testid="intro-how-to">
+          <div className="sr-quick-guide-heading">
+            <span>FIRST TIME HERE?</span>
+            <h2 id="sr-quick-guide-title">How to use this prototype</h2>
+            <p>Everything is optional. Move at your own pace.</p>
+          </div>
+          <ol>
+            <li>
+              <span className="sr-quick-guide-number" aria-hidden="true">01</span>
+              <div><strong>Check in</strong><p>Choose any Step 1 themes, or continue without selecting.</p></div>
+            </li>
+            <li>
+              <span className="sr-quick-guide-number" aria-hidden="true">02</span>
+              <div><strong>Explore ideas</strong><p>Open Step 2 suggestions; try, include, or skip any idea.</p></div>
+            </li>
+            <li>
+              <span className="sr-quick-guide-number" aria-hidden="true">03</span>
+              <div><strong>Reflect if you want</strong><p>Write in My diary (saved in this browser), or request an optional AI draft. AI notes and selected details go to OpenAI; prompts and replies appear in AI records.</p></div>
+            </li>
+          </ol>
+        </section>
+
         <section className="selfreg-intro" id="check-in" aria-labelledby="page-title">
           <div className="selfreg-overline"><span className="selfreg-overline-line" />A gentle check-in</div>
           <div className="selfreg-intro-row">

@@ -176,6 +176,18 @@
 .selfreg-care-alert p { margin: 3px 0 0; color: #fff0e8; font-size: 12px; line-height: 1.5; }
 .selfreg-care-alert p strong { display: inline; font-size: inherit; }
 
+.sr-quick-guide { margin-top: 14px; padding: 17px 19px 15px; border: 1px solid rgba(49, 95, 80, .16); border-radius: 6px; background: rgba(232, 238, 229, .78); }
+.sr-quick-guide-heading > span { color: #718579; font-size: 9px; font-weight: 700; letter-spacing: .14em; }
+.sr-quick-guide-heading h2 { margin: 4px 0 2px; color: var(--sr-ink); font-size: 17px; letter-spacing: -.35px; font-weight: 600; }
+.sr-quick-guide-heading > p { margin: 0; color: var(--sr-muted); font-size: 11px; line-height: 1.5; }
+.sr-quick-guide ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; list-style: none; margin: 13px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(49, 95, 80, .15); }
+.sr-quick-guide li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 0 14px; border-right: 1px solid rgba(49, 95, 80, .13); }
+.sr-quick-guide li:first-child { padding-left: 0; }
+.sr-quick-guide li:last-child { padding-right: 0; border-right: 0; }
+.sr-quick-guide-number { flex: 0 0 auto; color: var(--sr-coral); font-family: "Instrument Serif", Georgia, serif; font-size: 19px; line-height: 1; }
+.sr-quick-guide li strong { display: block; margin: 0 0 3px; color: var(--sr-ink); font-size: 11px; font-weight: 700; }
+.sr-quick-guide li p { margin: 0; color: #5e7467; font-size: 10px; line-height: 1.5; }
+
 .selfreg-intro { padding: 34px 0 30px; }
 .selfreg-overline, .selfreg-step { display: flex; align-items: center; gap: 9px; color: var(--sr-green); font-size: 10px; line-height: 1.4; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .selfreg-overline-line { width: 25px; height: 1px; background: var(--sr-coral); }
@@ -278,6 +290,10 @@
   .selfreg-care-alert { grid-template-columns: 25px 1fr; gap: 9px; padding: 12px; }
   .selfreg-care-alert strong { font-size: 12px; }
   .selfreg-care-alert p { font-size: 11px; }
+  .sr-quick-guide { padding: 15px; }
+  .sr-quick-guide ol { grid-template-columns: 1fr; gap: 10px; }
+  .sr-quick-guide li, .sr-quick-guide li:first-child, .sr-quick-guide li:last-child { padding: 0; border: 0; }
+  .sr-quick-guide li p { font-size: 11px; }
   .selfreg-intro { padding: 30px 0 25px; }
   .selfreg-intro h1 { font-size: clamp(46px, 10vw, 62px); }
   .selfreg-orbit { transform: scale(.78); transform-origin: right center; margin-right: 5px; margin-left: -15px; }
@@ -296,6 +312,9 @@
   .selfreg-care-alert-icon { width: 22px; height: 22px; }
   .selfreg-care-alert strong { font-size: 11px; line-height: 1.5; }
   .selfreg-care-alert p { font-size: 10px; }
+  .sr-quick-guide { padding: 14px 13px; }
+  .sr-quick-guide-heading h2 { font-size: 16px; }
+  .sr-quick-guide li p { font-size: 10px; }
   .selfreg-intro { padding-top: 25px; }
   .selfreg-intro-row { align-items: flex-start; }
   .selfreg-intro h1 { font-size: 49px; margin-top: 16px; }
