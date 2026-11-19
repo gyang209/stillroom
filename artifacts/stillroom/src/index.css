@@ -800,3 +800,75 @@
   .selfreg-header-actions { width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .selfreg-nav-button, .selfreg-help-link { justify-content: center; padding: 0 3px; font-size: 11px; }
 }
+
+.sr-display-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 12px;
+  margin: 12px 0 0;
+  padding: 7px 11px 9px;
+  border: 1px solid #cbd4c8;
+  border-radius: 5px;
+  background: #fbfaf5;
+}
+.sr-display-settings legend {
+  padding: 0 5px;
+  color: #354d40;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sr-display-toggle {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  color: #344d40;
+  cursor: pointer;
+  font-size: 14px;
+}
+.sr-display-toggle input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #315f50;
+}
+.sr-display-toggle:focus-within {
+  outline: 2px solid #285d49;
+  outline-offset: 3px;
+}
+
+/* Larger text changes reading copy and controls without reducing heading hierarchy. */
+.selfreg-page.is-large-text :is(
+  p, li, label, button, input, select, textarea, summary, time, small,
+  .selfreg-moment-copy strong, .selfreg-moment-copy small, .diary-field-label,
+  .diary-entry-note, .sr-record-section > strong, .sr-ai-data-notice strong,
+  .sr-records-privacy strong, .diary-privacy strong
+) {
+  font-size: max(16px, 1.12em);
+}
+.selfreg-page.is-large-text .selfreg-intro h1 {
+  font-size: clamp(38px, 6.5vw, 54px);
+}
+.sr-privacy-dialog.is-large-text .sr-privacy-dialog-body :is(p, h3) {
+  font-size: max(17px, 1.12em);
+}
+
+/* Simplify decorative elements only; care and privacy notices remain untouched. */
+.selfreg-page.is-simple-visuals {
+  background: var(--sr-paper);
+  background-image: none;
+}
+.selfreg-page.is-simple-visuals :is(
+  .selfreg-brand-mark, .selfreg-dot, .selfreg-overline-line, .selfreg-orbit,
+  .selfreg-rest-symbol, .selfreg-footer-mark, .diary-date-stamp,
+  .diary-empty-illustration, .diary-empty-rule
+) {
+  display: none !important;
+}
+.selfreg-page.is-simple-visuals *,
+.selfreg-page.is-simple-visuals *::before,
+.selfreg-page.is-simple-visuals *::after {
+  animation: none !important;
+  transition: none !important;
+}

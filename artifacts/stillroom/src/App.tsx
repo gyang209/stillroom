@@ -86,6 +86,11 @@ type AiRecord = {
   createdAt: string;
 };
 
+type DisplayPreferences = {
+  largerText: boolean;
+  fewerVisuals: boolean;
+};
+
 type MonthlyUsage = {
   source: "app_estimate";
   model: string;
@@ -105,6 +110,31 @@ const ideaOutcomeLabels: Record<IdeaOutcome, string> = {
   did_not_help: "It did not help",
   unsure: "Not sure",
 };
+
+const DISPLAY_PREFERENCES_KEY = "stillroom-display-preferences";
+const defaultDisplayPreferences: DisplayPreferences = { largerText: false, fewerVisuals: false };
+
+function readDisplayPreferences(): DisplayPreferences {
+  try {
+    const saved = localStorage.getItem(DISPLAY_PREFERENCES_KEY);
+    if (!saved) return defaultDisplayPreferences;
+    const parsed = JSON.parse(saved) as Partial<DisplayPreferences>;
+    return {
+      largerText: parsed.largerText === true,
+      fewerVisuals: parsed.fewerVisuals === true,
+    };
+  } catch {
+    return defaultDisplayPreferences;
+  }
+}
+
+function displayPageClass(preferences: DisplayPreferences) {
+  return [
+    "selfreg-page",
+    preferences.largerText && "is-large-text",
+    preferences.fewerVisuals && "is-simple-visuals",
+  ].filter(Boolean).join(" ");
+}
 
 const momentGroups: MomentGroup[] = [
   {
@@ -185,6 +215,38 @@ function CareNotice() {
   );
 }
 
+function DisplayPreferencesControl({
+  preferences,
+  onChange,
+}: {
+  preferences: DisplayPreferences;
+  onChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
+}) {
+  return (
+    <fieldset className="sr-display-settings" data-testid="panel-display-settings">
+      <legend>Display settings</legend>
+      <label className="sr-display-toggle" data-testid="label-larger-text">
+        <input
+          type="checkbox"
+          checked={preferences.largerText}
+          onChange={(event) => onChange("largerText", event.target.checked)}
+          data-testid="toggle-larger-text"
+        />
+        <span>Larger text</span>
+      </label>
+      <label className="sr-display-toggle" data-testid="label-fewer-visuals">
+        <input
+          type="checkbox"
+          checked={preferences.fewerVisuals}
+          onChange={(event) => onChange("fewerVisuals", event.target.checked)}
+          data-testid="toggle-fewer-visuals"
+        />
+        <span>Fewer visuals</span>
+      </label>
+    </fieldset>
+  );
+}
+
 function useMonthlyUsage() {
   const [usage, setUsage] = useState<MonthlyUsage | null>(null);
   const [error, setError] = useState("");
@@ -259,7 +321,7 @@ function MonthlySpendMeter({ usage, error }: { usage: MonthlyUsage | null; error
   );
 }
 
-function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
+function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; largerText: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -274,7 +336,7 @@ function PrivacyDataDialog({ onClose }: { onClose: () => void }) {
   return (
     <dialog
       ref={dialogRef}
-      className="sr-privacy-dialog"
+      className={`sr-privacy-dialog${largerText ? " is-large-text" : ""}`}
       aria-labelledby="privacy-dialog-title"
       onCancel={(event) => {
         event.preventDefault();
@@ -689,7 +751,19 @@ function AiReflectionPanel({
   );
 }
 
-function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpenDiary: () => void; onOpenRecords: () => void; onOpenPrivacy: () => void }) {
+function StillroomCheckin({
+  onOpenDiary,
+  onOpenRecords,
+  onOpenPrivacy,
+  preferences,
+  onPreferenceChange,
+}: {
+  onOpenDiary: () => void;
+  onOpenRecords: () => void;
+  onOpenPrivacy: () => void;
+  preferences: DisplayPreferences;
+  onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
+}) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [otherDetails, setOtherDetails] = useState("");
   const [feelings, setFeelings] = useState("");
@@ -733,7 +807,7 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
   };
 
   return (
-    <main className="selfreg-page" data-testid="page-stillroom-checkin">
+    <main className={displayPageClass(preferences)} data-testid="page-stillroom-checkin">
       <div className="selfreg-shell">
         <header className="selfreg-header">
           <a className="selfreg-brand" href="#check-in" aria-label="Stillroom home" data-testid="link-stillroom-home">
@@ -757,6 +831,7 @@ function StillroomCheckin({ onOpenDiary, onOpenRecords, onOpenPrivacy }: { onOpe
             </button>
           </nav>
         </header>
+        <DisplayPreferencesControl preferences={preferences} onChange={onPreferenceChange} />
 
         <CareNotice />
 
@@ -1078,7 +1153,19 @@ function displayDate(date: string) {
     : parsed.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
-function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenCheckin: () => void; onOpenRecords: () => void; onOpenPrivacy: () => void }) {
+function DiaryView({
+  onOpenCheckin,
+  onOpenRecords,
+  onOpenPrivacy,
+  preferences,
+  onPreferenceChange,
+}: {
+  onOpenCheckin: () => void;
+  onOpenRecords: () => void;
+  onOpenPrivacy: () => void;
+  preferences: DisplayPreferences;
+  onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
+}) {
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [readError, setReadError] = useState("");
@@ -1299,7 +1386,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
     : 0;
 
   return (
-    <main className="selfreg-page" data-testid="page-stillroom-diary">
+    <main className={displayPageClass(preferences)} data-testid="page-stillroom-diary">
       <div className="selfreg-shell">
         <header className="selfreg-header">
           <a className="selfreg-brand" href="#diary-top" aria-label="Stillroom diary" data-testid="link-stillroom-home">
@@ -1322,6 +1409,7 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
             </button>
           </nav>
         </header>
+        <DisplayPreferencesControl preferences={preferences} onChange={onPreferenceChange} />
         <CareNotice />
 
         <section className="selfreg-intro diary-intro" id="diary-top" aria-labelledby="diary-title">
@@ -1597,7 +1685,19 @@ function DiaryView({ onOpenCheckin, onOpenRecords, onOpenPrivacy }: { onOpenChec
   );
 }
 
-function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenCheckin: () => void; onOpenDiary: () => void; onOpenPrivacy: () => void }) {
+function RecordsView({
+  onOpenCheckin,
+  onOpenDiary,
+  onOpenPrivacy,
+  preferences,
+  onPreferenceChange,
+}: {
+  onOpenCheckin: () => void;
+  onOpenDiary: () => void;
+  onOpenPrivacy: () => void;
+  preferences: DisplayPreferences;
+  onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
+}) {
   const [records, setRecords] = useState<AiRecord[]>([]);
   const [remainingRequests, setRemainingRequests] = useState(5);
   const [loading, setLoading] = useState(true);
@@ -1654,7 +1754,7 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
   };
 
   return (
-    <main className="selfreg-page" data-testid="page-ai-records">
+    <main className={displayPageClass(preferences)} data-testid="page-ai-records">
       <div className="selfreg-shell">
         <header className="selfreg-header">
           <a className="selfreg-brand" href="#records-top" aria-label="Stillroom AI records">
@@ -1670,6 +1770,7 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
             </button>
           </nav>
         </header>
+        <DisplayPreferencesControl preferences={preferences} onChange={onPreferenceChange} />
         <CareNotice />
         <section className="selfreg-intro diary-intro" id="records-top">
           <div className="selfreg-overline"><span className="selfreg-overline-line" />AI records</div>
@@ -1732,6 +1833,17 @@ function RecordsView({ onOpenCheckin, onOpenDiary, onOpenPrivacy }: { onOpenChec
 function App() {
   const [view, setView] = useState<"checkin" | "diary" | "records">("checkin");
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [preferences, setPreferences] = useState<DisplayPreferences>(readDisplayPreferences);
+  useEffect(() => {
+    try {
+      localStorage.setItem(DISPLAY_PREFERENCES_KEY, JSON.stringify(preferences));
+    } catch {
+      // Keep the current selection for this visit when browser storage is unavailable.
+    }
+  }, [preferences]);
+  const changePreference = (preference: keyof DisplayPreferences, enabled: boolean) => {
+    setPreferences((current) => ({ ...current, [preference]: enabled }));
+  };
   const openCheckin = () => setView("checkin");
   const openDiary = () => setView("diary");
   const openRecords = () => setView("records");
@@ -1739,11 +1851,11 @@ function App() {
   return (
     <>
       {view === "records"
-        ? <RecordsView onOpenCheckin={openCheckin} onOpenDiary={openDiary} onOpenPrivacy={openPrivacy} />
+        ? <RecordsView onOpenCheckin={openCheckin} onOpenDiary={openDiary} onOpenPrivacy={openPrivacy} preferences={preferences} onPreferenceChange={changePreference} />
         : view === "checkin"
-          ? <StillroomCheckin onOpenDiary={openDiary} onOpenRecords={openRecords} onOpenPrivacy={openPrivacy} />
-          : <DiaryView onOpenCheckin={openCheckin} onOpenRecords={openRecords} onOpenPrivacy={openPrivacy} />}
-      {privacyOpen && <PrivacyDataDialog onClose={() => setPrivacyOpen(false)} />}
+          ? <StillroomCheckin onOpenDiary={openDiary} onOpenRecords={openRecords} onOpenPrivacy={openPrivacy} preferences={preferences} onPreferenceChange={changePreference} />
+          : <DiaryView onOpenCheckin={openCheckin} onOpenRecords={openRecords} onOpenPrivacy={openPrivacy} preferences={preferences} onPreferenceChange={changePreference} />}
+      {privacyOpen && <PrivacyDataDialog onClose={() => setPrivacyOpen(false)} largerText={preferences.largerText} />}
     </>
   );
 }
