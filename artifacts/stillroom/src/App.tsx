@@ -49,7 +49,7 @@ import {
   type StrategyOutcome,
 } from "./lib/diary-storage";
 import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
-import { copingIdeas, toReflectionIdea, type CopingIdea, type CopingIdeaId } from "@workspace/stillroom-content";
+import { copingIdeas, copingSafety, toReflectionIdea, type CopingIdea, type CopingIdeaId } from "@workspace/stillroom-content";
 import type { StillroomReflection } from "@workspace/api-client-react";
 import { CopingMethodDetails } from "./components/CopingMethodDetails";
 
@@ -703,7 +703,7 @@ function AiReflectionPanel({
           ) : (
             <p className="sr-ai-context">The AI did not suggest an idea this time. You can skip this or read the ideas above.</p>
           )}
-          <p className="sr-ai-review-note">These are ideas, not instructions or medical advice. Skip anything that feels unsafe or unhelpful.</p>
+          <p className="sr-ai-review-note">{copingSafety.reviewNote}</p>
         </section>
       )}
     </section>
@@ -1007,7 +1007,7 @@ function StillroomCheckin({
                 )}
                 <details className="selfreg-idea-evidence">
                   <summary>About these sources</summary>
-                  <p>These ideas draw on public NHS and WHO guidance and peer-reviewed studies. Some advice was written for autistic people, clinical groups, or work and study settings. It does not mean you have a condition, and it may not fit you. Each idea explains its evidence limits.</p>
+                  <p>{copingSafety.sourceNote}</p>
                   <p>We checked the linked guidance when building this list. This step does not search the web live or use AI. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
                   <p>Sources reviewed 19 November 2026. These app steps are adaptations, not tested treatments. No option is guaranteed to help or be safe for everyone.</p>
                 </details>

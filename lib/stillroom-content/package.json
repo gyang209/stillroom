@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": { "test": "node --experimental-strip-types --test test/catalog.test.ts" },
   "exports": {
     ".": "./src/index.ts"
   }

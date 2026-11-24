@@ -231,6 +231,33 @@ export function findModelStrategy(id: string) {
   return copingIdeas.find((idea) => idea.modelId === id);
 }
 
+export const stepThreeIdeaOrder: CopingIdeaId[] = [
+  "pause", "ground", "support", "sound", "conversation", "light",
+  "touch", "smell", "breath", "one_task", "journal",
+];
+
+export const copingSafety = {
+  reviewNote: "These are ideas, not instructions or medical advice. Skip anything that feels unsafe or unhelpful.",
+  sourceNote: "These ideas draw on public NHS and WHO guidance and peer-reviewed studies. Some advice was written for autistic people, clinical groups, or work and study settings. It does not mean you have a condition, and it may not fit you. Each idea explains its evidence limits.",
+};
+
+export function excludeUnhelpfulStrategies(
+  ids: readonly ModelStrategyId[],
+  selections: readonly { ideaId: CopingIdeaId; outcome: string }[],
+): ModelStrategyId[] {
+  const excluded = new Set(selections.filter((s) => s.outcome === "did_not_help")
+    .map((s) => findCopingIdea(s.ideaId)?.modelId));
+  const specificInputs = ["sound", "light", "touch", "smell"] as const;
+  if (excluded.has("one_input")) {
+    // A failed broad adjustment also excludes its narrower forms.
+    for (const id of specificInputs) excluded.add(id);
+  } else if (specificInputs.some((id) => excluded.has(id))) {
+    // A failed specific adjustment excludes its broad alias, but not its siblings.
+    excluded.add("one_input");
+  }
+  return ids.filter((id) => !excluded.has(id));
+}
+
 export function toReflectionIdea(idea: CopingIdea) {
   return {
     title: idea.title,

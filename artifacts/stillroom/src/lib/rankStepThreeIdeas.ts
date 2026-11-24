@@ -1,9 +1,5 @@
-import { copingIdeas, type CopingIdeaId } from "@workspace/stillroom-content";
-
-export const stepThreeIdeaOrder: CopingIdeaId[] = [
-  "pause", "ground", "support", "sound", "conversation", "light",
-  "touch", "smell", "breath", "one_task", "journal",
-];
+import { copingIdeas, stepThreeIdeaOrder, type CopingIdeaId } from "@workspace/stillroom-content";
+export { stepThreeIdeaOrder };
 export type StepThreeIdeaId = CopingIdeaId;
 
 type CheckinDetails = { feelings?: string; trigger?: string; otherDetails?: string };

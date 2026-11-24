@@ -11,6 +11,7 @@ import {
 import OpenAI from "openai";
 import {
   copingIdeas,
+  excludeUnhelpfulStrategies,
   findCopingIdea,
   toReflectionIdea,
   type ModelStrategyId,
@@ -82,26 +83,11 @@ function parseModelReflection(
   ) {
     throw new Error("The AI service returned an invalid reflection.");
   }
-  const unhelpfulIdeas = new Set(
-    selectedStrategies
-      .filter((strategy) => strategy.outcome === "did_not_help")
-      .map((strategy) => findCopingIdea(strategy.ideaId)?.modelId)
-      .filter((id): id is ModelStrategyId => Boolean(id)),
-  );
-  // Do not disguise a failed specific adjustment as the older generic option.
-  if (["sound", "light", "touch", "smell"].some((id) => unhelpfulIdeas.has(id as ModelStrategyId))) {
-    unhelpfulIdeas.add("one_input");
-  }
-  if (unhelpfulIdeas.has("one_input")) {
-    // Only a failure of the legacy broad idea rules out all its specific forms.
-    if (selectedStrategies.some((strategy) => strategy.ideaId === "input" && strategy.outcome === "did_not_help")) {
-      for (const id of ["sound", "light", "touch", "smell"] as const) unhelpfulIdeas.add(id);
-    }
-  }
   return {
     summary: candidate.summary.trim(),
-    strategyIds: (candidate.strategyIds as StillroomModelReflection["strategyIds"])
-      .filter((id) => !unhelpfulIdeas.has(id)),
+    strategyIds: excludeUnhelpfulStrategies(
+      candidate.strategyIds as StillroomModelReflection["strategyIds"], selectedStrategies,
+    ),
   };
 }
 

@@ -20,6 +20,7 @@ import type {
   StillroomStore,
 } from "./stillroom-store";
 
+
 type StoredRecord = StillroomLogRecord & { sessionHash: string };
 type MockCompletion =
   | string
@@ -319,6 +320,46 @@ test("all catalog selections fit the API and new replies use exactly the same re
   assert.deepEqual(payload.reflection.ideas, responseIds.map((id) => toReflectionIdea(copingIdeas.find((idea) => idea.modelId === id)!)));
   assert.equal(JSON.parse(store.allRecords()[0]!.input).selectedStrategies.length, 12);
   assert.deepEqual((store.allRecords()[0]!.output as { ideas: unknown[] }).ideas, payload.reflection.ideas);
+});
+
+test("every catalog idea is source-backed in responses and excluded after an unhelpful outcome", async () => {
+  const store = new MemoryStillroomStore();
+  let strategyIds: string[] = [];
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "You shared how this moment felt.",
+    strategyIds,
+  }));
+  for (const idea of copingIdeas) {
+    const ideaId = idea.id;
+    strategyIds = [idea.modelId];
+    const response = await reflect(baseUrl, `source-${ideaId}`);
+    assert.equal(response.status, 200);
+    const body = CreateStillroomReflectionResponse.parse(await response.json());
+    assert.deepEqual(body.reflection.ideas, [toReflectionIdea(idea)]);
+
+    const excluded = await reflect(baseUrl, `excluded-${ideaId}`, "A busy day", [], [
+      { ideaId, outcome: "did_not_help", reflection: "" },
+    ]);
+    assert.equal(excluded.status, 200);
+    const excludedBody = await excluded.json() as { reflection: { ideas: unknown[] } };
+    assert.deepEqual(excludedBody.reflection.ideas, []);
+  }
+});
+
+test("old AI records without source metadata are returned unchanged", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A past reflection.", strategyIds: ["pause"],
+  }));
+  await reflect(baseUrl);
+  const legacy = { summary: "An older reflection.", ideas: [
+    { title: "Older idea", suggestion: "An older suggestion.", fitNote: "Optional." },
+  ] };
+  store.allRecords()[0]!.output = legacy;
+  const response = await fetch(`${baseUrl}/stillroom/records`);
+  assert.equal(response.status, 200);
+  const body = await response.json() as { records: Array<{ output: unknown }> };
+  assert.deepEqual(body.records[0]!.output, legacy);
 });
 
 test("unhelpful specific options cannot be repeated through the legacy generic alternative", async () => {
