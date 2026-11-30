@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowDownRight,
   ArrowRight,
   BookOpen,
@@ -1043,6 +1044,12 @@ function StillroomCheckin({
                     );
                   })}
                 </div>
+                    {group.id === "recommended" && (
+                      <p className="selfreg-reflection-prompt" data-testid="text-recommended-reflection-prompt">
+                        <span>How did these go for you? Type your responses in the reflection below</span>
+                        <ArrowDown size={24} strokeWidth={2} aria-hidden="true" />
+                      </p>
+                    )}
                   </section>
                 ))}
                 {activeIdea && (

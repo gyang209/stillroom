@@ -267,6 +267,8 @@
 .selfreg-idea-section + .selfreg-idea-section { padding-top: 20px; border-top: 1px solid #cbd5c9; }
 .selfreg-idea-section-title { margin: 0; color: #294d3d; font-size: 18px; line-height: 1.5; }
 .selfreg-idea-section-note { margin: 8px 0 0; color: #40564b; font-size: 14px; line-height: 1.6; }
+.selfreg-reflection-prompt { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px 0 0; color: #294d3d; font-size: 16px; line-height: 1.6; text-align: center; }
+.selfreg-reflection-prompt svg { flex-shrink: 0; }
 .selfreg-idea { width: 100%; display: flex; align-items: center; gap: 9px; padding: 11px 0; border: 0; border-bottom: 1px solid #d1dbd0; background: transparent; text-align: left; color: var(--sr-ink); cursor: pointer; }
 .selfreg-idea:hover .selfreg-idea-icon, .selfreg-idea.is-chosen .selfreg-idea-icon { background: var(--sr-green); color: #fff; }
 .selfreg-idea-number { font-size: 9px; font-weight: 600; color: #718579; width: 18px; flex: 0 0 auto; }
