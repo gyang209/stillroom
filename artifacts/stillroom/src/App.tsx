@@ -317,7 +317,7 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
         <section>
           <h3>What is saved?</h3>
           <p><strong>Diary:</strong> Your diary stays in this browser. It is not sent to Stillroom or OpenAI.</p>
-          <p><strong>AI:</strong> If you agree, OpenAI gets your note, feelings, what may have started them, any text under “Other things”, the themes and ideas you choose, and your feedback. Stillroom saves your request, the reply, and the date.</p>
+          <p><strong>AI:</strong> If you agree, OpenAI gets your note, feelings, what may have started them, the themes and ideas you choose, and your feedback. Stillroom saves your request, the reply, and the date.</p>
         </section>
         <section>
           <h3>Who can see it</h3>
@@ -556,7 +556,7 @@ function AiReflectionPanel({
       </div>
       <div className="sr-ai-data-notice" role="note" data-testid="notice-ai-data">
         <strong>Your AI request is separate from your diary.</strong>
-        <p>Your feelings, what may have started them, and text under “Other things” stay on this page unless you ask for an AI reply and agree below. Then they, your note, and choices go to OpenAI. Stillroom saves them and the reply in AI records. Do not add names or private details.</p>
+        <p>Your feelings and what may have started them stay on this page unless you ask for an AI reply and agree below. Then they, your note, and choices go to OpenAI. Stillroom saves them and the reply in AI records. Do not add names or private details.</p>
       </div>
       <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
       <form className="sr-ai-form" onSubmit={createReflection}>
@@ -724,7 +724,6 @@ function StillroomCheckin({
   onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
 }) {
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
-  const [otherDetails, setOtherDetails] = useState("");
   const [feelings, setFeelings] = useState("");
   const [trigger, setTrigger] = useState("");
   const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
@@ -733,7 +732,7 @@ function StillroomCheckin({
   const [ideaDone, setIdeaDone] = useState(false);
   const [showAllIdeas, setShowAllIdeas] = useState(false);
   const stepTwoRef = useRef<HTMLElement | null>(null);
-  const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger, otherDetails });
+  const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger });
   const recommendedIdeaIds = new Set<string>(stepThreeRanking.recommendedIds);
   const orderedIdeas = stepThreeRanking.orderedIds
     .map((id) => ideas.find((idea) => idea.id === id))
@@ -766,7 +765,6 @@ function StillroomCheckin({
     setShowAllIdeas(false);
     setSelectedMoments([]);
     setSelectedIdeaIds([]);
-    setOtherDetails("");
     setFeelings("");
     setTrigger("");
     setHasExplored(false);
@@ -824,7 +822,7 @@ function StillroomCheckin({
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">04</span>
-              <div><strong>Write or reflect</strong><p>My diary stays in this browser. After you agree, AI gets your note, feelings, what may have started them, choices, and any text under Other things. Your request and reply are saved in AI records.</p></div>
+              <div><strong>Write or reflect</strong><p>My diary stays in this browser. After you agree, AI gets your note, feelings, what may have started them, choices, and idea feedback. Your request and reply are saved in AI records.</p></div>
             </li>
           </ol>
         </section>
@@ -868,7 +866,7 @@ function StillroomCheckin({
               </div>
                 <span className="selfreg-optional">Optional</span>
             </div>
-            <div className="selfreg-moment-list" role="group" aria-label="Check-in choices and other details">
+            <div className="selfreg-moment-list" role="group" aria-label="Check-in choices">
               {momentGroups.map((group) => (
                 <div className="selfreg-moment-group" key={group.id} data-testid={`group-moment-${group.id}`}>
                   <h3 className="selfreg-moment-group-title">{group.label}</h3>
@@ -893,25 +891,6 @@ function StillroomCheckin({
                       </button>
                     );
                   })}
-                  {group.id === "related-load" && (
-                    <div className="selfreg-other-details">
-                      <label className="diary-field-label" htmlFor="checkin-other-details">
-                        If none of these fit, describe what you notice
-                      </label>
-                      <textarea
-                        id="checkin-other-details"
-                        className="diary-note-input selfreg-other-details-input"
-                        value={otherDetails}
-                        onChange={(event) => setOtherDetails(event.target.value)}
-                        maxLength={800}
-                        placeholder="Write what you notice, in your own words."
-                        rows={3}
-                        aria-describedby="checkin-other-details-help"
-                        data-testid="input-checkin-other-details"
-                      />
-                      <p id="checkin-other-details-help">Only sent to OpenAI if you ask for an AI reply and agree below.</p>
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
@@ -1104,7 +1083,7 @@ function StillroomCheckin({
           selectedIdeas={ideas
             .filter((idea) => selectedIdeaIds.includes(idea.id))
             .map(({ id, title }) => ({ id, title }))}
-          otherDetails={otherDetails}
+          otherDetails=""
           feelings={feelings}
           trigger={trigger}
           onOpenRecords={onOpenRecords}
