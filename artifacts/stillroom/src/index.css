@@ -263,6 +263,10 @@
 .selfreg-icon-button { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #b6c7b8; color: #4d6a5a; background: rgba(251, 250, 245, .6); border-radius: 50%; cursor: pointer; }
 .selfreg-icon-button:hover { background: #fbfaf5; }
 .selfreg-idea-list { margin-top: 16px; border-top: 1px solid #d1dbd0; }
+.selfreg-idea-section { margin-top: 22px; }
+.selfreg-idea-section + .selfreg-idea-section { padding-top: 20px; border-top: 1px solid #cbd5c9; }
+.selfreg-idea-section-title { margin: 0; color: #294d3d; font-size: 18px; line-height: 1.5; }
+.selfreg-idea-section-note { margin: 8px 0 0; color: #40564b; font-size: 14px; line-height: 1.6; }
 .selfreg-idea { width: 100%; display: flex; align-items: center; gap: 9px; padding: 11px 0; border: 0; border-bottom: 1px solid #d1dbd0; background: transparent; text-align: left; color: var(--sr-ink); cursor: pointer; }
 .selfreg-idea:hover .selfreg-idea-icon, .selfreg-idea.is-chosen .selfreg-idea-icon { background: var(--sr-green); color: #fff; }
 .selfreg-idea-number { font-size: 9px; font-weight: 600; color: #718579; width: 18px; flex: 0 0 auto; }

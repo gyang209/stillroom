@@ -737,7 +737,10 @@ function StillroomCheckin({
   const orderedIdeas = stepThreeRanking.orderedIds
     .map((id) => ideas.find((idea) => idea.id === id))
     .filter((idea): idea is Idea => Boolean(idea));
-  const visibleIdeas = showAllIdeas ? orderedIdeas : orderedIdeas.slice(0, 3);
+  const ideaGroups = [
+    { id: "recommended", label: "Recommended:", items: orderedIdeas.slice(0, 3), offset: 0 },
+    { id: "alternatives", label: "potential alternatives", items: orderedIdeas.slice(3), offset: 3 },
+  ];
   const activeIdea = orderedIdeas.find((idea) => idea.id === chosenIdea);
 
   const toggleMoment = (id: string) => {
@@ -990,8 +993,29 @@ function StillroomCheckin({
                   <p>We checked the linked guidance when building this list. This step does not search the web live or use AI. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
                   <p>Sources reviewed 19 November 2026. These app steps are adaptations, not tested treatments. No option is guaranteed to help or be safe for everyone.</p>
                 </details>
-                <div id="step-three-idea-list" className="selfreg-idea-list" role="group" aria-label={recommendedIdeaIds.size ? "Optional ideas sorted from your answers" : "Optional general coping ideas"}>
-                  {visibleIdeas.map((idea, index) => {
+                {ideaGroups.map((group) => (
+                  <section className="selfreg-idea-section" key={group.id} aria-labelledby={`step-three-${group.id}-heading`}>
+                    <h3 id={`step-three-${group.id}-heading`} className="selfreg-idea-section-title">{group.label}</h3>
+                    {group.id === "recommended" && !recommendedIdeaIds.size && (
+                      <p className="selfreg-idea-section-note">These are general starting ideas, not matches to your answers.</p>
+                    )}
+                    {group.id === "alternatives" && (
+                      <button
+                        type="button"
+                        className="selfreg-more-ideas"
+                        aria-expanded={showAllIdeas}
+                        aria-controls="step-three-alternatives-list"
+                        onClick={() => {
+                          if (showAllIdeas && !orderedIdeas.slice(0, 3).some((idea) => idea.id === chosenIdea)) setChosenIdea(null);
+                          setShowAllIdeas((current) => !current);
+                        }}
+                        data-testid="button-more-coping-ideas"
+                      >
+                        {showAllIdeas ? "Hide alternative ideas" : `See ${group.items.length} more ideas`}
+                      </button>
+                    )}
+                    <div id={`step-three-${group.id}-list`} className="selfreg-idea-list" hidden={group.id === "alternatives" && !showAllIdeas}>
+                  {group.items.map((idea, index) => {
                     const Icon = idea.icon;
                     const selected = chosenIdea === idea.id;
                     const mayFit = recommendedIdeaIds.has(idea.id);
@@ -1007,7 +1031,7 @@ function StillroomCheckin({
                         aria-expanded={selected}
                         data-testid={`button-idea-${idea.id}`}
                       >
-                        <span className="selfreg-idea-number">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="selfreg-idea-number">{String(group.offset + index + 1).padStart(2, "0")}</span>
                         <span className="selfreg-idea-icon"><Icon size={18} strokeWidth={1.7} /></span>
                         <span className="selfreg-idea-copy">
                           <strong>{idea.title}</strong>
@@ -1019,19 +1043,8 @@ function StillroomCheckin({
                     );
                   })}
                 </div>
-                <button
-                  type="button"
-                  className="selfreg-more-ideas"
-                  aria-expanded={showAllIdeas}
-                  aria-controls="step-three-idea-list"
-                  onClick={() => {
-                    if (showAllIdeas && !orderedIdeas.slice(0, 3).some((idea) => idea.id === chosenIdea)) setChosenIdea(null);
-                    setShowAllIdeas((current) => !current);
-                  }}
-                  data-testid="button-more-coping-ideas"
-                >
-                  {showAllIdeas ? "Show fewer ideas" : `See ${orderedIdeas.length - 3} more ideas`}
-                </button>
+                  </section>
+                ))}
                 {activeIdea && (
                   <div className="selfreg-idea-detail" data-testid={`detail-idea-${activeIdea.id}`}>
                     <div className="selfreg-detail-top">
