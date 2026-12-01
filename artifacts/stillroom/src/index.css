@@ -270,6 +270,14 @@
 .selfreg-reflection-prompt { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px 0 0; color: #294d3d; font-size: 16px; line-height: 1.6; text-align: center; }
 .selfreg-reflection-prompt svg { flex-shrink: 0; }
 .selfreg-idea { width: 100%; display: flex; align-items: center; gap: 9px; padding: 11px 0; border: 0; border-bottom: 1px solid #d1dbd0; background: transparent; text-align: left; color: var(--sr-ink); cursor: pointer; }
+.selfreg-idea-card { border-bottom: 1px solid #d1dbd0; }
+.selfreg-idea-card .selfreg-idea { border-bottom: 0; }
+.selfreg-idea-dropdown { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin: 0 0 10px 37px; padding: 7px 10px; border: 1px solid #87998b; border-radius: 4px; color: #344d40; background: #fbfaf5; font: inherit; font-weight: 600; cursor: pointer; }
+.selfreg-idea-dropdown svg { flex: 0 0 auto; transition: transform .18s ease; }
+.selfreg-idea-dropdown[aria-expanded="true"] svg { transform: rotate(180deg); }
+.selfreg-idea-dropdown:focus-visible { outline: 3px solid #335f4a; outline-offset: 2px; }
+.selfreg-idea-card .selfreg-idea-detail { margin: 0 0 12px 37px; }
+.selfreg-idea-detail[hidden] { display: none; }
 .selfreg-idea:hover .selfreg-idea-icon, .selfreg-idea.is-chosen .selfreg-idea-icon { background: var(--sr-green); color: #fff; }
 .selfreg-idea-number { font-size: 9px; font-weight: 600; color: #718579; width: 18px; flex: 0 0 auto; }
 .selfreg-idea-icon { display: grid; place-items: center; width: 31px; height: 31px; flex: 0 0 auto; background: #d8e3d7; border-radius: 50%; color: #547262; transition: background .18s ease, color .18s ease; }
@@ -310,6 +318,32 @@
 .selfreg-try-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #9eb5a2; color: var(--sr-green); background: transparent; border-radius: 3px; font-size: 10px; font-weight: 600; cursor: pointer; }
 .selfreg-try-button:hover, .selfreg-try-button.is-done { background: #e4ede1; }
 .selfreg-ideas-footnote { color: #617669; font-size: 9px; line-height: 1.5; margin: 13px 0 0; }
+.selfreg-ai-suggestions { display: grid; gap: 12px; margin: 22px 0; padding: 17px; border: 1px solid #cbd9c9; border-left: 4px solid #52785f; border-radius: 5px; color: #344d40; background: #f3f6ef; }
+.selfreg-ai-suggestions h3 { margin: 5px 0; color: #294b3d; font-size: 19px; line-height: 1.4; }
+.selfreg-ai-suggestions > div:first-child > p { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
+.selfreg-step-three-consent { max-width: none; margin: 0; padding: 2px 0; font-size: 14px; }
+.selfreg-ai-suggestion-hint { margin: 0; color: #40564b; font-size: 14px; }
+.selfreg-ai-suggestion-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.selfreg-ai-suggestion-actions .selfreg-primary-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.selfreg-ai-suggestion-actions > span { color: #40564b; font-size: 14px; }
+.selfreg-ai-suggestion-response { padding: 12px 14px; border: 1px solid #cbd9c9; border-radius: 4px; background: #fffef9; }
+.selfreg-ai-suggestion-response > strong { color: #294b3d; font-size: 15px; }
+.selfreg-ai-suggestion-response > p { margin: 6px 0 0; color: #344d40; font-size: 16px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.selfreg-ai-suggestion-response .selfreg-step-back { margin-top: 12px; }
+.selfreg-step-three-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 25px; padding-top: 17px; border-top: 1px solid #cbd5c9; }
+.selfreg-step-three-footer > span { color: #40564b; font-size: 14px; }
+.selfreg-step-four { padding: 24px; outline: none; }
+.selfreg-step-four-heading { align-items: flex-start; }
+.selfreg-step-four-heading h2 { margin: 8px 0 5px; color: #243d38; font-size: 24px; font-weight: 700; line-height: 1.25; }
+.selfreg-step-four-heading p { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
+.selfreg-step-four-form { display: grid; gap: 10px; margin-top: 22px; }
+.selfreg-step-four-input { min-height: 160px; margin: 0; }
+.selfreg-step-four-privacy, .selfreg-step-four-error, .selfreg-step-four-success { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
+.selfreg-step-four-error { color: #71372e; }
+.selfreg-step-four-success { color: #285b43; font-weight: 700; }
+.selfreg-step-four-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid #cbd5c9; }
+.selfreg-step-four-actions > span { color: #40564b; font-size: 14px; }
+.selfreg-separate-ai-reflection[hidden] { display: none; }
 .selfreg-footer { display: flex; align-items: flex-start; gap: 13px; padding: 20px 4px 0; margin-top: 16px; border-top: 1px solid rgba(49, 95, 80, .15); }
 .selfreg-footer-mark { width: 23px; height: 23px; border-radius: 50%; border: 1px solid #9aaa99; display: grid; place-items: center; flex: 0 0 auto; }
 .selfreg-footer-mark span { display: block; width: 5px; height: 5px; border-radius: 50%; background: var(--sr-coral); }
@@ -337,6 +371,7 @@
   .selfreg-checkin-panel { padding: 23px 21px 19px; }
   .selfreg-ideas-rest { min-height: 310px; padding: 24px; }
   .selfreg-step-two { padding: 24px; }
+  .selfreg-step-four { padding: 24px; }
   .selfreg-ideas-heading-actions { flex-wrap: wrap; justify-content: flex-end; }
   .selfreg-rest-symbol { margin-bottom: 11px; }
   .selfreg-ideas-open { padding: 23px 21px 17px; }
@@ -367,6 +402,11 @@
   .selfreg-checkin-bottom { align-items: flex-start; flex-direction: column; }
   .selfreg-primary-button { width: 100%; min-height: 44px; }
   .selfreg-selection-count { padding-left: 2px; }
+  .selfreg-step-three-footer, .selfreg-step-four-actions { align-items: stretch; flex-direction: column; }
+  .selfreg-step-three-footer .selfreg-primary-button, .selfreg-step-four-actions .selfreg-primary-button { width: 100%; }
+  .selfreg-step-four-heading { flex-direction: column; }
+  .selfreg-idea-dropdown, .selfreg-idea-card .selfreg-idea-detail { margin-left: 0; }
+  .selfreg-ai-suggestions { padding: 14px; }
   .selfreg-footer { gap: 10px; padding-top: 16px; }
   .selfreg-footer-signoff { display: none; }
 }

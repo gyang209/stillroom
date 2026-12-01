@@ -13,6 +13,14 @@ export interface ApiError {
   error: string;
 }
 
+export type StillroomReflectionRequestPurpose = typeof StillroomReflectionRequestPurpose[keyof typeof StillroomReflectionRequestPurpose];
+
+
+export const StillroomReflectionRequestPurpose = {
+  step_three_suggestions: 'step_three_suggestions',
+  reflection: 'reflection',
+} as const;
+
 export type StillroomSelectedStrategyIdeaId = typeof StillroomSelectedStrategyIdeaId[keyof typeof StillroomSelectedStrategyIdeaId];
 
 
@@ -62,6 +70,7 @@ export interface StillroomReflectionRequest {
      * @items.maxLength 100
      */
   contexts: string[];
+  purpose?: StillroomReflectionRequestPurpose;
   consent: boolean;
   /** @maxItems 12 */
   selectedStrategies: StillroomSelectedStrategy[];

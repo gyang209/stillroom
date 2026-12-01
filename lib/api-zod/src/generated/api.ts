@@ -44,6 +44,7 @@ export const CreateStillroomReflectionBody = zod.object({
   "feelings": zod.string().max(createStillroomReflectionBodyFeelingsMax).optional(),
   "trigger": zod.string().max(createStillroomReflectionBodyTriggerMax).optional(),
   "contexts": zod.array(zod.string().max(createStillroomReflectionBodyContextsItemMax)).max(createStillroomReflectionBodyContextsMax),
+  "purpose": zod.enum(['step_three_suggestions', 'reflection']).optional(),
   "consent": zod.boolean(),
   "selectedStrategies": zod.array(zod.object({
   "ideaId": zod.enum(['input', 'pause', 'ground', 'support', 'one_task', 'sound', 'conversation', 'light', 'touch', 'smell', 'breath', 'journal']),

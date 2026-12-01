@@ -122,6 +122,9 @@ components:
           items:
             type: string
             maxLength: 100
+        purpose:
+          type: string
+          enum: [step_three_suggestions, reflection]
         consent:
           type: boolean
         selectedStrategies:

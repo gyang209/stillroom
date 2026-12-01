@@ -126,6 +126,7 @@ async function startTestServer(
     contexts: string[],
     selectedStrategies: StillroomSelectedStrategy[],
     checkinDetails: { otherDetails: string; feelings: string; trigger: string },
+    purpose: "step_three_suggestions" | "reflection",
   ) => Promise<MockCompletion>,
 ): Promise<string> {
   const app = express();
@@ -153,6 +154,7 @@ async function reflect(
   contexts: string[] = [],
   selectedStrategies: StillroomSelectedStrategy[] = [],
   checkinDetails: Partial<{ otherDetails: string; feelings: string; trigger: string }> = {},
+  purpose: "step_three_suggestions" | "reflection" = "reflection",
 ) {
   return fetch(`${baseUrl}/stillroom/reflect`, {
     method: "POST",
@@ -166,6 +168,7 @@ async function reflect(
       feelings: checkinDetails.feelings ?? "",
       trigger: checkinDetails.trigger ?? "",
       contexts,
+      purpose,
       consent: true,
       selectedStrategies,
     }),
@@ -267,7 +270,28 @@ test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are record
     trigger: "A crowded, noisy room.",
     contexts: ["Sound and hearing"],
     selectedStrategies,
+    purpose: "reflection",
   });
+});
+
+test("Step 3 AI requests can use Step 1 themes and return a clarification response", async () => {
+  const store = new MemoryStillroomStore();
+  let receivedPurpose: string | undefined;
+  const baseUrl = await startTestServer(store, async (_narrative, _contexts, _strategies, _details, purpose) => {
+    receivedPurpose = purpose;
+    return JSON.stringify({
+      summary: "I'm sorry, I couldn't understand your answer. Could you try describing it in different words?",
+      strategyIds: [],
+    });
+  });
+
+  const response = await reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {}, "step_three_suggestions");
+  const body = await response.json() as { reflection: { summary: string; ideas: unknown[] } };
+  assert.equal(response.status, 200);
+  assert.equal(receivedPurpose, "step_three_suggestions");
+  assert.match(body.reflection.summary, /couldn't understand your answer/i);
+  assert.deepEqual(body.reflection.ideas, []);
+  assert.equal(JSON.parse(store.allRecords()[0]!.input).purpose, "step_three_suggestions");
 });
 
 test("AI can select grounding and source links come from the reviewed catalog", async () => {
@@ -422,6 +446,7 @@ test("other check-in details can be sent without repeating them in the AI note",
     trigger: "A screen with fast movement.",
     contexts: [],
     selectedStrategies: [],
+    purpose: "reflection",
   });
 });
 
