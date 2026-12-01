@@ -1368,7 +1368,7 @@ function StillroomCheckin({
             )}
           </section>
         </div>
-        <div className="selfreg-separate-ai-reflection" hidden={!hasExplored || !showStepFour}>
+        <div className="selfreg-separate-ai-reflection" hidden={!hasExplored}>
           <AiReflectionPanel
             selectedContexts={selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id)}
             selectedIdeas={ideas
