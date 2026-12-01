@@ -776,6 +776,139 @@ function AiReflectionPanel({
   );
 }
 
+function StepThreeAiSuggestions({
+  selectedContexts,
+  feelings,
+  trigger,
+  reflection,
+  onReflectionChange,
+}: {
+  selectedContexts: string[];
+  feelings: string;
+  trigger: string;
+  reflection: AiReflection | null;
+  onReflectionChange: (reflection: AiReflection | null) => void;
+}) {
+  const [consent, setConsent] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
+  const requestAbortRef = useRef<AbortController | null>(null);
+  const inputKey = JSON.stringify([selectedContexts, feelings, trigger]);
+  const latestInputKey = useRef(inputKey);
+  latestInputKey.current = inputKey;
+  const canSend = selectedContexts.length > 0 || Boolean(feelings.trim() || trigger.trim());
+  const { usage, error: monthlyUsageError, refresh: refreshMonthlyUsage } = useMonthlyUsage();
+
+  useEffect(() => {
+    setConsent(false);
+    setError("");
+    requestAbortRef.current?.abort();
+    requestAbortRef.current = null;
+    setLoading(false);
+    return () => requestAbortRef.current?.abort();
+  }, [inputKey]);
+
+  const requestSuggestions = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!consent || !canSend || loading) return;
+
+    const submittedInputKey = inputKey;
+    const controller = new AbortController();
+    requestAbortRef.current = controller;
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/stillroom/reflect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        signal: controller.signal,
+        body: JSON.stringify({
+          narrative: "",
+          otherDetails: "",
+          feelings: feelings.trim(),
+          trigger: trigger.trim(),
+          contexts: selectedContexts,
+          purpose: "step_three_suggestions",
+          consent: true,
+          selectedStrategies: [],
+        }),
+      });
+      const payload = await response.json().catch(() => ({})) as {
+        error?: string;
+        reflection?: AiReflection;
+        remainingRequests?: number;
+      };
+      if (!response.ok) throw new Error(payload.error || "AI suggestions could not be loaded. Please try again.");
+      if (!payload.reflection) throw new Error("The AI suggestions were incomplete. Please try again.");
+      if (latestInputKey.current !== submittedInputKey) return;
+
+      onReflectionChange(payload.reflection);
+      setRemainingRequests(payload.remainingRequests ?? null);
+    } catch (requestError) {
+      if (controller.signal.aborted) return;
+      setError(requestError instanceof Error ? requestError.message : "AI suggestions could not be loaded. Please try again.");
+    } finally {
+      if (requestAbortRef.current === controller) {
+        requestAbortRef.current = null;
+        setLoading(false);
+      }
+      void refreshMonthlyUsage();
+    }
+  };
+
+  return (
+    <section className="sr-step-three-ai-panel" aria-labelledby="step-three-ai-title" data-testid="section-step-three-ai">
+      <div className="sr-step-three-ai-heading">
+        <span className="selfreg-step">Optional · AI matching</span>
+        <h3 id="step-three-ai-title">Use AI to tailor Step 3 ideas</h3>
+        <p>AI can look at your Step 1 choices and Step 2 answers, then choose from the same fixed list below. It does not write the separate AI reflection.</p>
+      </div>
+      <MonthlySpendMeter usage={usage} error={monthlyUsageError} />
+      <form onSubmit={requestSuggestions}>
+        <label className="sr-ai-consent">
+          <input
+            type="checkbox"
+            checked={consent}
+            onChange={(event) => setConsent(event.target.checked)}
+            data-testid="checkbox-step-three-ai-consent"
+          />
+          <span>I agree to send my Step 1 choices and Step 2 answers to OpenAI. Stillroom saves this request and reply in AI records. This does not send my Step 4 diary note.</span>
+        </label>
+        {!canSend && <p className="sr-step-three-ai-hint">Choose a Step 1 theme or add a Step 2 answer before asking AI.</p>}
+        {error && <p className="sr-ai-error" role="alert" data-testid="status-step-three-ai-error">{error}</p>}
+        <div className="sr-step-three-ai-actions">
+          <button
+            className="selfreg-primary-button"
+            type="submit"
+            disabled={!consent || !canSend || loading}
+            data-testid="button-step-three-ai"
+          >
+            {loading ? "Matching ideas…" : "Get tailored Step 3 ideas"}
+          </button>
+          {remainingRequests !== null && (
+            <span className="sr-ai-remaining" aria-live="polite">{remainingRequests} AI requests left this hour.</span>
+          )}
+        </div>
+      </form>
+      {reflection && (
+        <div className="sr-step-three-ai-result" aria-live="polite" data-testid="result-step-three-ai">
+          <strong>AI suggestions for Step 3</strong>
+          <p>{reflection.summary}</p>
+          {reflection.ideas.length > 0 ? (
+            <p>These ideas are highlighted in the Recommended section. Read each idea and choose what feels right for you.</p>
+          ) : (
+            <p>No specific idea was selected. You can review the other options below or change your answers.</p>
+          )}
+          <small>AI may be wrong. These optional ideas are not diagnosis or treatment.</small>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function StillroomCheckin({
   onOpenDiary,
   onOpenRecords,
@@ -792,6 +925,7 @@ function StillroomCheckin({
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [feelings, setFeelings] = useState("");
   const [trigger, setTrigger] = useState("");
+  const [stepThreeAiReflection, setStepThreeAiReflection] = useState<AiReflection | null>(null);
   const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
   const [showStepFour, setShowStepFour] = useState(false);
@@ -804,8 +938,16 @@ function StillroomCheckin({
   const stepTwoRef = useRef<HTMLElement | null>(null);
   const stepFourRef = useRef<HTMLDivElement | null>(null);
   const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger });
-  const recommendedIdeaIds = new Set<string>(stepThreeRanking.recommendedIds);
-  const orderedIdeas = stepThreeRanking.orderedIds
+  const stepThreeAiIdeaIds = (stepThreeAiReflection?.ideas ?? [])
+    .map((suggestion) => ideas.find((idea) => idea.title === suggestion.title)?.id)
+    .filter((id): id is CopingIdeaId => Boolean(id));
+  const recommendedIdeaIds = new Set<string>(
+    stepThreeAiReflection ? stepThreeAiIdeaIds : stepThreeRanking.recommendedIds,
+  );
+  const orderedIdeaIds = stepThreeAiReflection && stepThreeAiIdeaIds.length > 0
+    ? [...stepThreeAiIdeaIds, ...stepThreeRanking.orderedIds.filter((id) => !stepThreeAiIdeaIds.includes(id))]
+    : stepThreeRanking.orderedIds;
+  const orderedIdeas = orderedIdeaIds
     .map((id) => ideas.find((idea) => idea.id === id))
     .filter((idea): idea is Idea => Boolean(idea));
   const ideaGroups = [
@@ -823,6 +965,7 @@ function StillroomCheckin({
     setSelectedMoments((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
+    setStepThreeAiReflection(null);
     setChosenIdea(null);
     setIdeaDone(false);
   };
@@ -855,6 +998,7 @@ function StillroomCheckin({
   const startAgain = () => {
     setShowAllIdeas(false);
     setSelectedMoments([]);
+    setStepThreeAiReflection(null);
     setSelectedIdeaIds([]);
     setFeelings("");
     setTrigger("");
@@ -1062,7 +1206,10 @@ function StillroomCheckin({
                       id="checkin-feelings"
                       className="diary-note-input selfreg-step-two-input"
                       value={feelings}
-                      onChange={(event) => setFeelings(event.target.value)}
+                      onChange={(event) => {
+                        setFeelings(event.target.value);
+                        setStepThreeAiReflection(null);
+                      }}
                       maxLength={500}
                       placeholder="For example, tense, tired, or unsure."
                       rows={3}
@@ -1075,7 +1222,10 @@ function StillroomCheckin({
                       id="checkin-trigger"
                       className="diary-note-input selfreg-step-two-input"
                       value={trigger}
-                      onChange={(event) => setTrigger(event.target.value)}
+                      onChange={(event) => {
+                        setTrigger(event.target.value);
+                        setStepThreeAiReflection(null);
+                      }}
                       maxLength={500}
                       placeholder="What was happening before?"
                       rows={3}
@@ -1145,7 +1295,9 @@ function StillroomCheckin({
                     <span className="selfreg-step">03 <span>·</span> Explore ideas</span>
                     <h2 id="ideas-heading">{recommendedIdeaIds.size ? "Ideas that may fit" : "A few things you could try"}</h2>
                     <p>
-                      These are optional ideas, not treatment. They are matched from your Step 1 and Step 2 answers on this page. Open one to read its source.
+                      {stepThreeAiReflection
+                        ? "AI used your Step 1 and Step 2 answers to choose from these optional, source-reviewed ideas. Open one to read its source."
+                        : "These are optional ideas, not treatment. They are matched from your Step 1 and Step 2 answers on this page. Open one to read its source."}
                     </p>
                   </div>
                   <div className="selfreg-ideas-heading-actions">
@@ -1155,15 +1307,25 @@ function StillroomCheckin({
                     </button>
                   </div>
                 </div>
+                <StepThreeAiSuggestions
+                  key={JSON.stringify([selectedMoments, feelings, trigger])}
+                  selectedContexts={selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id)}
+                  feelings={feelings}
+                  trigger={trigger}
+                  reflection={stepThreeAiReflection}
+                  onReflectionChange={setStepThreeAiReflection}
+                />
                 {recommendedIdeaIds.size > 0 && (
                   <p className="selfreg-idea-match-note" data-testid="text-idea-match-note">
-                    These first ideas are sorted from your Step 1 choices and Step 2 words on this page. This is a simple guide, not a diagnosis.
+                    {stepThreeAiReflection
+                      ? "AI-selected ideas are shown first. The rest are ordered using your answers on this page. This is a simple guide, not a diagnosis."
+                      : "These first ideas are sorted from your Step 1 choices and Step 2 words on this page. This is a simple guide, not a diagnosis."}
                   </p>
                 )}
                 <details className="selfreg-idea-evidence">
                   <summary>About these sources</summary>
                   <p>{copingSafety.sourceNote}</p>
-                  <p>We checked the linked guidance when building this list. These Step 3 ideas are matched on this page, not by AI. A separate AI reply is optional and does not search the web live. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
+                  <p>We checked the linked guidance when building this list. Without AI, Step 3 ideas are matched on this page. If you choose AI, it uses only your Step 1 choices and Step 2 answers to choose from the same fixed list. The separate AI reflection below is optional and does not choose these ideas or search the web live. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
                   <p>Sources reviewed 19 November 2026. These app steps are adaptations, not tested treatments. No option is guaranteed to help or be safe for everyone.</p>
                 </details>
                 {ideaGroups.map((group) => (
@@ -1201,7 +1363,11 @@ function StillroomCheckin({
                               <span className="selfreg-idea-copy">
                                 <strong>{idea.title}</strong>
                                 <small>{idea.summary}</small>
-                                {mayFit && <span className="selfreg-idea-match" data-testid={`badge-idea-match-${idea.id}`}>May fit your answers</span>}
+                                {mayFit && (
+                                  <span className="selfreg-idea-match" data-testid={`badge-idea-match-${idea.id}`}>
+                                    {stepThreeAiReflection ? "AI selected" : "May fit your answers"}
+                                  </span>
+                                )}
                               </span>
                             </div>
                             <button
@@ -1907,6 +2073,7 @@ function RecordsView({
         feelings?: string;
         trigger?: string;
         contexts?: string[];
+        purpose?: "step_three_suggestions" | "reflection";
         selectedStrategies?: Array<{ ideaId?: string; outcome?: string; reflection?: string }>;
       };
       const selectedStrategyLines = (parsed.selectedStrategies ?? []).map((strategy) => {
@@ -1917,6 +2084,9 @@ function RecordsView({
         return `${title}${outcome ? ` — ${outcome}` : ""}${strategy.reflection ? `: ${strategy.reflection}` : ""}`;
       });
       return [
+        parsed.purpose === "step_three_suggestions"
+          ? "Purpose: Step 3 idea matching"
+          : parsed.purpose === "reflection" ? "Purpose: separate AI reflection" : "",
         parsed.narrative,
         parsed.otherDetails ? `Other things: ${parsed.otherDetails}` : "",
         parsed.feelings ? `Feelings: ${parsed.feelings}` : "",

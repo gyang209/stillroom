@@ -267,6 +267,17 @@
 .selfreg-rest-foot span { width: 6px; height: 6px; border-radius: 50%; background: var(--sr-coral); }
 .selfreg-ideas-open { padding: 24px 24px 17px; animation: sr-reveal .32s ease both; }
 .selfreg-ideas-open .ideas-heading h2 { font-size: 18px; }
+.sr-step-three-ai-panel { margin-top: 18px; padding: 16px; border: 1px solid #b8c9bb; border-left: 4px solid #315f50; border-radius: 5px; background: #f2f6ef; }
+.sr-step-three-ai-heading h3 { margin: 5px 0 4px; color: #243d38; font-size: 17px; font-weight: 700; }
+.sr-step-three-ai-heading p, .sr-step-three-ai-hint { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
+.sr-step-three-ai-panel .sr-monthly-budget { margin-top: 13px; }
+.sr-step-three-ai-panel form { margin-top: 10px; }
+.sr-step-three-ai-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
+.sr-step-three-ai-actions .selfreg-primary-button:disabled { opacity: .55; cursor: not-allowed; }
+.sr-step-three-ai-result { margin-top: 13px; padding: 12px; border: 1px solid #cad8c8; border-radius: 4px; background: #fffef9; }
+.sr-step-three-ai-result > strong { display: block; color: #294d3d; font-size: 16px; }
+.sr-step-three-ai-result p { margin: 6px 0 0; color: #344d40; font-size: 15px; line-height: 1.6; }
+.sr-step-three-ai-result small { display: block; margin-top: 8px; color: #40564b; font-size: 13px; line-height: 1.5; }
 .selfreg-icon-button { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #b6c7b8; color: #4d6a5a; background: rgba(251, 250, 245, .6); border-radius: 50%; cursor: pointer; }
 .selfreg-icon-button:hover { background: #fbfaf5; }
 .selfreg-idea-list { margin-top: 16px; border-top: 1px solid #d1dbd0; }
