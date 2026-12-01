@@ -776,6 +776,28 @@ function AiReflectionPanel({
   );
 }
 
+const STEP_THREE_AUTO_CONSENT_KEY = "stillroom-step-three-auto-consent";
+
+function readStepThreeAutoConsent(): boolean {
+  try {
+    return typeof window !== "undefined" &&
+      window.localStorage.getItem(STEP_THREE_AUTO_CONSENT_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function saveStepThreeAutoConsent(enabled: boolean): boolean {
+  try {
+    if (typeof window === "undefined") return false;
+    if (enabled) window.localStorage.setItem(STEP_THREE_AUTO_CONSENT_KEY, "true");
+    else window.localStorage.removeItem(STEP_THREE_AUTO_CONSENT_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function StepThreeAiSuggestions({
   selectedContexts,
   feelings,
@@ -789,7 +811,8 @@ function StepThreeAiSuggestions({
   reflection: AiReflection | null;
   onReflectionChange: (reflection: AiReflection | null) => void;
 }) {
-  const [consent, setConsent] = useState(false);
+  const [autoConsent, setAutoConsent] = useState(readStepThreeAutoConsent);
+  const [consent, setConsent] = useState(readStepThreeAutoConsent);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
@@ -801,13 +824,24 @@ function StepThreeAiSuggestions({
   const { usage, error: monthlyUsageError, refresh: refreshMonthlyUsage } = useMonthlyUsage();
 
   useEffect(() => {
-    setConsent(false);
+    setConsent(readStepThreeAutoConsent());
     setError("");
     requestAbortRef.current?.abort();
     requestAbortRef.current = null;
     setLoading(false);
     return () => requestAbortRef.current?.abort();
   }, [inputKey]);
+
+  const toggleAutoConsent = () => {
+    const nextAutoConsent = !autoConsent;
+    if (!saveStepThreeAutoConsent(nextAutoConsent)) {
+      setError("This browser could not save your choice. You can still give consent for this request.");
+      return;
+    }
+    setError("");
+    setAutoConsent(nextAutoConsent);
+    setConsent(nextAutoConsent);
+  };
 
   const requestSuggestions = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -875,8 +909,22 @@ function StepThreeAiSuggestions({
             onChange={(event) => setConsent(event.target.checked)}
             data-testid="checkbox-step-three-ai-consent"
           />
-          <span>I agree to send my Step 1 choices and Step 2 answers to OpenAI. Stillroom saves this request and reply in AI records. This does not send my Step 4 diary note.</span>
+          <span>I agree to send my Step 1 choices and Step 2 answers to OpenAI for this request. Stillroom saves this request and reply in AI records. This does not send my Step 4 diary note.</span>
         </label>
+        <p className="sr-step-three-auto-consent-copy" data-testid="text-step-three-auto-consent">
+          {autoConsent
+            ? "Automatic consent is on for this browser. AI still runs only when you click Get tailored Step 3 ideas. This does not apply to the separate AI reflection."
+            : "Choose once to keep this consent box checked for future Step 3 requests on this browser. AI still runs only when you click Get tailored Step 3 ideas. This does not apply to the separate AI reflection."}
+        </p>
+        <button
+          className="sr-step-three-auto-consent"
+          type="button"
+          aria-pressed={autoConsent}
+          onClick={toggleAutoConsent}
+          data-testid="button-step-three-auto-consent"
+        >
+          {autoConsent ? "Turn off automatic consent" : "Allow automatic consent"}
+        </button>
         {!canSend && <p className="sr-step-three-ai-hint">Choose a Step 1 theme or add a Step 2 answer before asking AI.</p>}
         {error && <p className="sr-ai-error" role="alert" data-testid="status-step-three-ai-error">{error}</p>}
         <div className="sr-step-three-ai-actions">
@@ -2036,7 +2084,7 @@ function RecordsView({
   onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
 }) {
   const [records, setRecords] = useState<AiRecord[]>([]);
-  const [remainingRequests, setRemainingRequests] = useState(5);
+  const [remainingRequests, setRemainingRequests] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [recordToDelete, setRecordToDelete] = useState<number | null>(null);

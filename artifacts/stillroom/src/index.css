@@ -272,6 +272,10 @@
 .sr-step-three-ai-heading p, .sr-step-three-ai-hint { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
 .sr-step-three-ai-panel .sr-monthly-budget { margin-top: 13px; }
 .sr-step-three-ai-panel form { margin-top: 10px; }
+.sr-step-three-auto-consent-copy { margin: 9px 0 5px; color: #40564b; font-size: 14px; line-height: 1.55; }
+.sr-step-three-auto-consent { min-height: 44px; margin: 0 0 10px; padding: 8px 12px; border: 1px solid #789582; border-radius: 4px; color: #294d3d; background: #fffef9; font: inherit; font-weight: 700; cursor: pointer; }
+.sr-step-three-auto-consent:hover { background: #e7efe5; }
+.sr-step-three-auto-consent:focus-visible { outline: 3px solid #315f50; outline-offset: 2px; }
 .sr-step-three-ai-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
 .sr-step-three-ai-actions .selfreg-primary-button:disabled { opacity: .55; cursor: not-allowed; }
 .sr-step-three-ai-result { margin-top: 13px; padding: 12px; border: 1px solid #cad8c8; border-radius: 4px; background: #fffef9; }

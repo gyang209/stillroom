@@ -63,4 +63,4 @@ Step 3 AI matching is a separate, consented task from the optional AI reflection
 
 **Why:** The user explicitly asked AI to tailor Step 3 from Step 1 and Step 2 while keeping it separate from AI reflection.
 
-**How to apply:** Send only selected Step 1 themes and Step 2 feelings/trigger for Step 3 matching after consent. Do not include Step 4 diary notes or Step 3 feedback in that call. Keep the model restricted to the reviewed catalog and clearly label its suggestions as optional.
+**How to apply:** Send only selected Step 1 themes and Step 2 feelings/trigger for Step 3 matching after consent. A remembered opt-in may persist for Step 3 on that browser, but still require the user to click the request button; provide an obvious opt-out. Do not apply this preference to the separate AI reflection, include Step 4 diary notes, or send Step 3 feedback. Keep the model restricted to the reviewed catalog and clearly label its suggestions as optional.

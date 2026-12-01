@@ -1,6 +1,8 @@
 import { and, count, desc, eq, gte, or, sql } from "drizzle-orm";
 import { db, stillroomAiLogsTable } from "@workspace/db";
 
+export const STILLROOM_HOURLY_LIMIT = 10;
+
 export type StillroomLogRecord = {
   id: number;
   input: string;
@@ -54,7 +56,7 @@ export function createDrizzleStillroomStore(): StillroomStore {
             gte(stillroomAiLogsTable.createdAt, new Date(now.getTime() - HOUR_MS)),
           ));
         const used = Number(usage?.total ?? 0);
-        if (used >= 5) return { allowed: false, used };
+        if (used >= STILLROOM_HOURLY_LIMIT) return { allowed: false, used };
 
         const [record] = await tx
           .insert(stillroomAiLogsTable)

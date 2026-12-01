@@ -19,6 +19,7 @@ import type {
   StillroomReservation,
   StillroomStore,
 } from "./stillroom-store";
+import { STILLROOM_HOURLY_LIMIT } from "./stillroom-store";
 
 
 type StoredRecord = StillroomLogRecord & { sessionHash: string; clerkUserId: string | null };
@@ -44,7 +45,7 @@ class MemoryStillroomStore implements StillroomStore {
       const recentCount = this.records.filter(
         (record) => record.sessionHash === hash && now.getTime() - record.createdAt.getTime() < 60 * 60 * 1000,
       ).length;
-      if (recentCount >= 5) return { allowed: false, used: recentCount };
+      if (recentCount >= STILLROOM_HOURLY_LIMIT) return { allowed: false, used: recentCount };
 
       const id = this.nextId++;
       this.records.push({
@@ -525,7 +526,7 @@ test("duplicate Step 3 ideas are rejected before calling AI", async () => {
   assert.equal(store.allRecords().length, 0);
 });
 
-test("six concurrent requests allow at most five in one visitor session per hour", async () => {
+test("concurrent requests enforce the shared per-visitor hourly limit", async () => {
   const store = new MemoryStillroomStore();
   let providerCalls = 0;
   const baseUrl = await startTestServer(store, async () => {
@@ -534,13 +535,22 @@ test("six concurrent requests allow at most five in one visitor session per hour
   });
 
   const responses = await Promise.all(
-    Array.from({ length: 6 }, (_, index) => reflect(baseUrl, "visitor-a", `Note ${index}`)),
+    Array.from({ length: STILLROOM_HOURLY_LIMIT + 1 }, (_, index) =>
+      reflect(baseUrl, "visitor-a", `Note ${index}`)),
   );
   const statusCodes = responses.map((response) => response.status);
-  assert.equal(statusCodes.filter((status) => status === 200).length, 5);
+  assert.equal(statusCodes.filter((status) => status === 200).length, STILLROOM_HOURLY_LIMIT);
   assert.equal(statusCodes.filter((status) => status === 429).length, 1);
-  assert.equal(providerCalls, 5);
-  assert.equal(store.allRecords().length, 5);
+  assert.equal(providerCalls, STILLROOM_HOURLY_LIMIT);
+  assert.equal(store.allRecords().length, STILLROOM_HOURLY_LIMIT);
+
+  const usageResponse = await fetch(`${baseUrl}/stillroom/records`, {
+    headers: { "x-test-visitor": "visitor-a" },
+  });
+  const usage = await usageResponse.json() as { remainingRequests: number; hourlyLimit: number };
+  assert.equal(usageResponse.status, 200);
+  assert.equal(usage.hourlyLimit, STILLROOM_HOURLY_LIMIT);
+  assert.equal(usage.remainingRequests, 0);
 });
 
 test("one visitor cannot read another visitor's records", async () => {

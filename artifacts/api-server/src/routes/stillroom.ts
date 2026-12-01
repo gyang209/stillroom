@@ -19,11 +19,11 @@ import {
 } from "@workspace/stillroom-content";
 import {
   createDrizzleStillroomStore,
+  STILLROOM_HOURLY_LIMIT,
   type StillroomUsageEstimate,
   type StillroomStore,
 } from "./stillroom-store";
 
-const HOURLY_LIMIT = 5;
 const MONTHLY_ESTIMATE_CAP_USD = 5;
 const MAX_NARRATIVE_LENGTH = 1600;
 const STEP_TWO_CLARIFICATION_MESSAGE =
@@ -297,7 +297,7 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
       res.setHeader("Cache-Control", "no-store");
       res.json(CreateStillroomReflectionResponse.parse({
         reflection,
-        remainingRequests: Math.max(0, HOURLY_LIMIT - usedRequests),
+        remainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT - usedRequests),
       }));
     } catch (error) {
       if (logId !== undefined) {
@@ -341,8 +341,8 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
         ...record,
         output: record.output ?? { message: "Reflection is still processing." },
       })),
-      remainingRequests: Math.max(0, HOURLY_LIMIT - used),
-      hourlyLimit: HOURLY_LIMIT,
+      remainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT - used),
+      hourlyLimit: STILLROOM_HOURLY_LIMIT,
     }));
   });
 
