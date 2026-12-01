@@ -155,9 +155,6 @@
 .selfreg-help-link:hover { color: var(--sr-green); }
 
 .selfreg-care-alert {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   display: grid;
   grid-template-columns: 30px 1fr;
   gap: 11px;
