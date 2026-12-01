@@ -15,6 +15,12 @@ Diary entries stay in this browser's local storage. Do not add sync, accounts, o
 
 **How to apply:** Keep future diary features local-first; any syncing or device backup requires explicit user agreement and an accurate privacy notice.
 
+AI records may follow a signed-in account, but diary entries remain browser-only.
+
+**Why:** The user asked for account access to saved AI records while leaving the diary separate.
+
+**How to apply:** Preserve account ownership checks for AI records, explain that previous browser records are linked after sign-in, and never imply that sign-in syncs the diary.
+
 ## AI usage budget framing
 
 Show a $5 monthly app-side usage estimate, not an OpenAI account balance or provider-enforced spend cap. It excludes other OpenAI account usage and older requests without token data.

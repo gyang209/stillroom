@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
+import { getAuth } from "@clerk/express";
 import {
   CreateStillroomReflectionBody,
   CreateStillroomReflectionResponse,
@@ -144,6 +145,7 @@ type StillroomRouterOptions = {
     purpose: StillroomRequestPurpose,
   ) => Promise<CompleteResult>;
   sessionSecret?: string;
+  getUserId?: (req: Request) => string | null;
 };
 
 let openAIClient: OpenAI | undefined;
@@ -258,15 +260,18 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
     }));
     const purpose = parsed.data.purpose ?? "reflection";
     const hash = sessionHash(req.stillroomVisitorId, options.sessionSecret);
+    const userId = options.getUserId ? options.getUserId(req) : getAuth(req).userId ?? null;
     let logId: number | undefined;
     let usedRequests = 0;
     let usageEstimate: StillroomUsageEstimate | undefined;
 
     try {
+      if (userId) await store.claimAnonymousRecords(hash, userId);
       const reservation = await store.reserve(
         hash,
         JSON.stringify({ narrative, ...checkinDetails, contexts, selectedStrategies, purpose }),
         new Date(),
+        userId,
       );
       if (!reservation.allowed) {
         res.status(429).json({ error: "You have reached the limit for this hour, try again later" });
@@ -327,7 +332,9 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
 
   router.get("/stillroom/records", async (req, res): Promise<void> => {
     const hash = sessionHash(req.stillroomVisitorId, options.sessionSecret);
-    const { records, used } = await store.list(hash, new Date());
+    const userId = options.getUserId ? options.getUserId(req) : getAuth(req).userId ?? null;
+    if (userId) await store.claimAnonymousRecords(hash, userId);
+    const { records, used } = await store.list(hash, new Date(), userId);
     res.setHeader("Cache-Control", "no-store");
     res.json(ListStillroomRecordsResponse.parse({
       records: records.map((record) => ({

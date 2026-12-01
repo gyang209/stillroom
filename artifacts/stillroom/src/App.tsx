@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
+import { publishableKeyFromHost } from "@clerk/react/internal";
+import { shadcn } from "@clerk/themes";
+import { Route, Switch, Router as WouterRouter, Redirect, useLocation } from "wouter";
 import {
   AlertTriangle,
   ArrowDown,
@@ -97,6 +101,23 @@ type IdeaOutcome = "not_tried" | "helped" | "did_not_help" | "unsure";
 type SelectedReflectionIdea = { id: string; title: string };
 type ReflectionSnapshotIdea = SelectedReflectionIdea & { outcome: IdeaOutcome; reflection: string };
 
+const clerkPubKey = publishableKeyFromHost(
+  window.location.hostname,
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+);
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function stripBase(path: string): string {
+  return basePath && path.startsWith(basePath)
+    ? path.slice(basePath.length) || "/"
+    : path;
+}
+
+if (!clerkPubKey) {
+  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY for Stillroom account sign-in.");
+}
+
 const ideaOutcomeLabels: Record<IdeaOutcome, string> = {
   not_tried: "Not tried yet",
   helped: "It helped",
@@ -127,6 +148,35 @@ function displayPageClass(preferences: DisplayPreferences) {
     preferences.largerText && "is-large-text",
     preferences.fewerVisuals && "is-simple-visuals",
   ].filter(Boolean).join(" ");
+}
+
+function AccountControl() {
+  const { isLoaded, isSignedIn, user } = useUser();
+  const { signOut } = useClerk();
+
+  if (!isLoaded) return <span className="sr-account-control" aria-label="Loading account">Account…</span>;
+
+  if (isSignedIn) {
+    return (
+      <div className="sr-account-control" data-testid="account-signed-in">
+        <span className="sr-account-label">Signed in</span>
+        <button
+          className="selfreg-nav-button"
+          type="button"
+          onClick={() => { void signOut({ redirectUrl: basePath || "/" }); }}
+          data-testid="button-sign-out"
+        >
+          Sign out
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <a className="selfreg-nav-button" href={`${basePath}/sign-in`} data-testid="link-sign-in">
+      Sign in
+    </a>
+  );
 }
 
 const momentGroups: MomentGroup[] = [
@@ -296,6 +346,7 @@ function MonthlySpendMeter({ usage, error }: { usage: MonthlyUsage | null; error
 
 function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; largerText: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { isSignedIn } = useUser();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -335,7 +386,9 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
         <section>
           <h3>Who can see it</h3>
           <p><strong>Diary:</strong> Anyone who can use this browser profile may be able to read your diary. It is not encrypted.</p>
-          <p><strong>AI records:</strong> Your records show on this browser’s AI Records page. Other visitors cannot see them there. OpenAI processes what you send. People with access to Stillroom’s database may see saved requests and replies. Made-up examples are marked.</p>
+          <p><strong>AI records:</strong> {isSignedIn
+            ? "Your records are linked to your signed-in account and can appear on other devices when you sign in there. People with access to Stillroom’s database may see saved requests and replies."
+            : "Your records are linked to this browser until you sign in. When you open AI records or send an AI request while signed in, this browser’s unclaimed records are linked to your account. Other visitors cannot see your account’s records. People with access to Stillroom’s database may see saved requests and replies."} OpenAI processes what you send. Made-up examples are marked.</p>
         </section>
         <section>
           <h3>Monthly AI estimate</h3>
@@ -344,7 +397,7 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
         <section>
           <h3>How to delete data</h3>
           <p><strong>Diary:</strong> Open My diary. Select the trash icon by an entry, then confirm. To erase all diary entries, clear this site’s data in your browser settings. Download a backup first if you want to keep them.</p>
-          <p className="sr-privacy-dialog-warning"><strong>You cannot delete AI records in the app.</strong> Clearing browser cookies may hide them from this page, but it does not erase them from Stillroom’s database.</p>
+          <p className="sr-privacy-dialog-warning"><strong>You cannot delete AI records in the app.</strong> Clearing browser cookies does not erase records from Stillroom’s database. Your diary is still only in this browser and does not move with your account.</p>
         </section>
         <p className="sr-privacy-dialog-reminder">Only share what you want OpenAI to see. Do not include names or private details.</p>
       </div>
@@ -872,6 +925,7 @@ function StillroomCheckin({
               <ShieldCheck size={16} strokeWidth={1.7} />
               <span>Privacy</span>
             </button>
+            <AccountControl />
           </nav>
         </header>
         <DisplayPreferencesControl preferences={preferences} onChange={onPreferenceChange} />
@@ -1523,6 +1577,7 @@ function DiaryView({
             <button className="selfreg-nav-button" type="button" onClick={onOpenPrivacy} aria-haspopup="dialog" aria-label="Privacy and data information" title="Privacy & data" data-testid="nav-privacy">
               <ShieldCheck size={14} /><span>Privacy</span>
             </button>
+            <AccountControl />
           </nav>
         </header>
         <DisplayPreferencesControl preferences={preferences} onChange={onPreferenceChange} />
@@ -1818,10 +1873,15 @@ function RecordsView({
   const [remainingRequests, setRemainingRequests] = useState(5);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { user, isLoaded: authLoaded } = useUser();
+  const accountId = user?.id;
   const { usage: monthlyUsage, error: monthlyUsageError } = useMonthlyUsage();
 
   useEffect(() => {
+    if (!authLoaded) return;
     let active = true;
+    setLoading(true);
+    setError("");
     fetch("/api/stillroom/records", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("AI records could not be loaded. Please try again.");
@@ -1837,7 +1897,7 @@ function RecordsView({
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [accountId, authLoaded]);
 
   const readableInput = (raw: string) => {
     try {
@@ -1884,6 +1944,7 @@ function RecordsView({
             <button className="selfreg-nav-button" type="button" onClick={onOpenPrivacy} aria-haspopup="dialog" aria-label="Privacy and data information" title="Privacy & data" data-testid="nav-privacy">
               <ShieldCheck size={14} /><span>Privacy</span>
             </button>
+            <AccountControl />
           </nav>
         </header>
         <DisplayPreferencesControl preferences={preferences} onChange={onPreferenceChange} />
@@ -1891,12 +1952,16 @@ function RecordsView({
         <section className="selfreg-intro diary-intro" id="records-top">
           <div className="selfreg-overline"><span className="selfreg-overline-line" />AI records</div>
           <h1 id="records-title">Your AI records</h1>
-          <p className="selfreg-intro-copy">This page shows your AI requests from this browser and marked examples.</p>
+          <p className="selfreg-intro-copy">{accountId
+            ? "These records belong to your account. Sign in on another device to access them there."
+            : "These records are from this browser. Sign in to connect this browser’s records to your account."}</p>
         </section>
         <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
         <section className="sr-records-privacy" role="note" data-testid="notice-records-privacy">
           <ShieldCheck size={18} />
-          <p><strong>These records are from this browser.</strong> Stillroom saves each AI request, reply, and date. Clearing browser cookies may hide records from this page. It does not delete them from Stillroom’s database. Your diary is separate.</p>
+          <p><strong>{accountId ? "These records are linked to your account." : "These records are linked to this browser."}</strong> Stillroom saves each AI request, reply, and date. {accountId
+            ? "Only this signed-in account can load its records in the app."
+            : "When you sign in, this browser’s unclaimed records are linked to your account."} Clearing browser cookies does not delete saved records. Your diary stays only in this browser.</p>
         </section>
         {error && <div className="diary-error" role="alert" data-testid="status-records-error"><AlertTriangle size={17} /><p>{error}</p></div>}
         {loading ? (
@@ -1947,7 +2012,7 @@ function RecordsView({
   );
 }
 
-function App() {
+function StillroomExperience() {
   const [view, setView] = useState<"checkin" | "diary" | "records">("checkin");
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [preferences, setPreferences] = useState<DisplayPreferences>(readDisplayPreferences);
@@ -1974,6 +2039,140 @@ function App() {
           : <DiaryView onOpenCheckin={openCheckin} onOpenRecords={openRecords} onOpenPrivacy={openPrivacy} preferences={preferences} onPreferenceChange={changePreference} />}
       {privacyOpen && <PrivacyDataDialog onClose={() => setPrivacyOpen(false)} largerText={preferences.largerText} />}
     </>
+  );
+}
+
+const clerkAppearance = {
+  theme: shadcn,
+  cssLayerName: "clerk",
+  options: {
+    logoPlacement: "inside" as const,
+    logoLinkUrl: basePath || "/",
+    logoImageUrl: `${window.location.origin}${basePath}/logo.svg`,
+  },
+  variables: {
+    colorPrimary: "#315f50",
+    colorForeground: "#243d38",
+    colorMutedForeground: "#526b60",
+    colorDanger: "#9a342b",
+    colorBackground: "#fbfaf5",
+    colorInput: "#ffffff",
+    colorInputForeground: "#243d38",
+    colorNeutral: "#243d38",
+    fontFamily: '"DM Sans", sans-serif',
+    borderRadius: "0.45rem",
+  },
+  elements: {
+    rootBox: "w-full flex justify-center",
+    cardBox: "bg-[#fbfaf5] rounded-xl w-[440px] max-w-full overflow-hidden",
+    card: "!shadow-none !border-0 !bg-transparent !rounded-none",
+    footer: "!shadow-none !border-0 !bg-transparent !rounded-none",
+    headerTitle: "text-[#243d38] font-semibold",
+    headerSubtitle: "text-[#526b60]",
+    socialButtonsBlockButtonText: "text-[#243d38] font-medium",
+    formFieldLabel: "text-[#243d38] font-medium",
+    footerActionLink: "text-[#315f50] font-semibold",
+    footerActionText: "text-[#526b60]",
+    dividerText: "text-[#526b60]",
+    identityPreviewEditButton: "text-[#315f50]",
+    formFieldSuccessText: "text-[#315f50]",
+    alertText: "text-[#762f25]",
+    logoBox: "mb-2",
+    logoImage: "max-h-9",
+    socialButtonsBlockButton: "border-[#a5b2a7]",
+    formButtonPrimary: "bg-[#315f50] hover:bg-[#284c41] text-white",
+    formFieldInput: "border-[#a5b2a7] text-[#243d38]",
+    footerAction: "text-[#526b60]",
+    dividerLine: "bg-[#dedfd3]",
+    alert: "border-[#a84331] bg-[#fff3ef]",
+    otpCodeFieldInput: "border-[#7e8d80] text-[#243d38]",
+    formFieldRow: "text-[#243d38]",
+    main: "text-[#243d38]",
+  },
+};
+
+function SignInPage() {
+  return (
+    <main className="sr-auth-page">
+      <a className="selfreg-brand sr-auth-brand" href={basePath || "/"} aria-label="Stillroom home">
+        <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
+        <span>stillroom</span>
+      </a>
+      <h1>Sign in to see your AI records</h1>
+      <p className="sr-auth-explainer">Your diary stays only in this browser. Signing in lets you access AI records from other devices.</p>
+      <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} appearance={clerkAppearance} />
+    </main>
+  );
+}
+
+function SignUpPage() {
+  return (
+    <main className="sr-auth-page">
+      <a className="selfreg-brand sr-auth-brand" href={basePath || "/"} aria-label="Stillroom home">
+        <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
+        <span>stillroom</span>
+      </a>
+      <h1>Create a Stillroom account</h1>
+      <p className="sr-auth-explainer">Your diary stays only in this browser. Your AI records can follow your account across devices.</p>
+      <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} appearance={clerkAppearance} />
+    </main>
+  );
+}
+
+function PublicHomeRoute() {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <StillroomExperience />;
+  return isSignedIn ? <Redirect to="/user-portal" /> : <StillroomExperience />;
+}
+
+function UserPortalRoute() {
+  const { isLoaded, isSignedIn } = useAuth();
+  if (!isLoaded) return <StillroomExperience />;
+  return isSignedIn ? <StillroomExperience /> : <Redirect to="/" />;
+}
+
+function ClerkAppRouter() {
+  const [, setLocation] = useLocation();
+
+  return (
+    <ClerkProvider
+      publishableKey={clerkPubKey}
+      proxyUrl={clerkProxyUrl}
+      appearance={clerkAppearance}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      localization={{
+        signIn: {
+          start: {
+            title: "Welcome back",
+            subtitle: "Sign in to access your AI records",
+          },
+        },
+        signUp: {
+          start: {
+            title: "Create your account",
+            subtitle: "Access your AI records across devices",
+          },
+        },
+      }}
+      routerPush={(to) => setLocation(stripBase(to))}
+      routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
+    >
+      <Switch>
+        <Route path="/" component={PublicHomeRoute} />
+        <Route path="/user-portal" component={UserPortalRoute} />
+        <Route path="/sign-in/*?" component={SignInPage} />
+        <Route path="/sign-up/*?" component={SignUpPage} />
+      </Switch>
+    </ClerkProvider>
+  );
+}
+
+function App() {
+  return (
+    <WouterRouter base={basePath}>
+      <ClerkAppRouter />
+    </WouterRouter>
   );
 }
 

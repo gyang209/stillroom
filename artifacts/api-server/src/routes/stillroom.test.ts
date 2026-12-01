@@ -21,7 +21,7 @@ import type {
 } from "./stillroom-store";
 
 
-type StoredRecord = StillroomLogRecord & { sessionHash: string };
+type StoredRecord = StillroomLogRecord & { sessionHash: string; clerkUserId: string | null };
 type MockCompletion =
   | string
   | null
@@ -35,7 +35,7 @@ class MemoryStillroomStore implements StillroomStore {
   private nextId = 1;
   private reservationQueue: Promise<void> = Promise.resolve();
 
-  async reserve(hash: string, input: string, now: Date): Promise<StillroomReservation> {
+  async reserve(hash: string, input: string, now: Date, userId?: string | null): Promise<StillroomReservation> {
     const previous = this.reservationQueue;
     let release!: () => void;
     this.reservationQueue = new Promise<void>((resolve) => { release = resolve; });
@@ -50,6 +50,7 @@ class MemoryStillroomStore implements StillroomStore {
       this.records.push({
         id,
         sessionHash: hash,
+        clerkUserId: userId ?? null,
         input,
         output: null,
         status: "processing",
@@ -93,15 +94,25 @@ class MemoryStillroomStore implements StillroomStore {
     };
   }
 
-  async list(hash: string, now: Date): Promise<{ records: StillroomLogRecord[]; used: number }> {
+  async claimAnonymousRecords(hash: string, userId: string): Promise<void> {
+    for (const record of this.records) {
+      if (!record.isSample && record.sessionHash === hash && record.clerkUserId === null) {
+        record.clerkUserId = userId;
+      }
+    }
+  }
+
+  async list(hash: string, now: Date, userId?: string | null): Promise<{ records: StillroomLogRecord[]; used: number }> {
     const recentSince = now.getTime() - 60 * 60 * 1000;
     const ownRecords = this.records
-      .filter((record) => record.sessionHash === hash)
+      .filter((record) => record.isSample || (userId
+        ? record.clerkUserId === userId
+        : record.sessionHash === hash && record.clerkUserId === null))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(0, 60);
     return {
-      records: ownRecords.map(({ sessionHash: _sessionHash, ...record }) => record),
-      used: ownRecords.filter((record) => record.createdAt.getTime() >= recentSince).length,
+      records: ownRecords.map(({ sessionHash: _sessionHash, clerkUserId: _clerkUserId, ...record }) => record),
+      used: this.records.filter((record) => record.sessionHash === hash && !record.isSample && record.createdAt.getTime() >= recentSince).length,
     };
   }
 
@@ -136,7 +147,12 @@ async function startTestServer(
     req.stillroomVisitorId = req.get("x-test-visitor") ?? "visitor-a";
     next();
   });
-  app.use(createStillroomRouter({ store, complete, sessionSecret: "test-session-secret" }));
+  app.use(createStillroomRouter({
+    store,
+    complete,
+    sessionSecret: "test-session-secret",
+    getUserId: (req) => req.get("x-test-user") ?? null,
+  }));
 
   const server = createServer(app);
   servers.push(server);
@@ -155,12 +171,14 @@ async function reflect(
   selectedStrategies: StillroomSelectedStrategy[] = [],
   checkinDetails: Partial<{ otherDetails: string; feelings: string; trigger: string }> = {},
   purpose: "step_three_suggestions" | "reflection" = "reflection",
+  userId?: string,
 ) {
   return fetch(`${baseUrl}/stillroom/reflect`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
       "x-test-visitor": visitor,
+      ...(userId ? { "x-test-user": userId } : {}),
     },
     body: JSON.stringify({
       narrative,
@@ -509,6 +527,41 @@ test("one visitor cannot read another visitor's records", async () => {
   const body = await response.json() as { records: Array<{ input: string }> };
   assert.equal(response.status, 200);
   assert.equal(body.records.length, 0);
+});
+
+test("signed-in accounts see their own records across browsers and claim current-browser records", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A private reflection.",
+    strategyIds: [],
+  }));
+  assert.equal((await reflect(baseUrl, "browser-a")).status, 200);
+
+  const firstSignIn = await fetch(`${baseUrl}/stillroom/records`, {
+    headers: { "x-test-visitor": "browser-a", "x-test-user": "account-a" },
+  });
+  const firstRecords = await firstSignIn.json() as { records: Array<{ input: string }> };
+  assert.equal(firstSignIn.status, 200);
+  assert.equal(firstRecords.records.length, 1);
+
+  assert.equal((await reflect(baseUrl, "browser-b", "A later note", [], [], {}, "reflection", "account-a")).status, 200);
+  const secondBrowserRecords = await fetch(`${baseUrl}/stillroom/records`, {
+    headers: { "x-test-visitor": "browser-b", "x-test-user": "account-a" },
+  });
+  const accountRecords = await secondBrowserRecords.json() as { records: Array<{ input: string }> };
+  assert.equal(accountRecords.records.length, 2);
+
+  const otherAccountRecords = await fetch(`${baseUrl}/stillroom/records`, {
+    headers: { "x-test-visitor": "browser-a", "x-test-user": "account-b" },
+  });
+  const otherAccountBody = await otherAccountRecords.json() as { records: Array<{ input: string }> };
+  assert.equal(otherAccountBody.records.length, 0);
+
+  const signedOutRecords = await fetch(`${baseUrl}/stillroom/records`, {
+    headers: { "x-test-visitor": "browser-a" },
+  });
+  const signedOutBody = await signedOutRecords.json() as { records: Array<{ input: string }> };
+  assert.equal(signedOutBody.records.length, 0);
 });
 
 test("monthly usage estimates sum token costs across visitor sessions", async () => {

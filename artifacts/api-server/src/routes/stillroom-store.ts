@@ -28,18 +28,19 @@ export type StillroomMonthlyUsage = {
 };
 
 export interface StillroomStore {
-  reserve(hash: string, input: string, now: Date): Promise<StillroomReservation>;
+  reserve(hash: string, input: string, now: Date, userId?: string | null): Promise<StillroomReservation>;
   saveSuccess(id: number, output: Record<string, unknown>, usage?: StillroomUsageEstimate): Promise<void>;
   saveFailure(id: number, usage?: StillroomUsageEstimate): Promise<void>;
   monthlyUsage(monthStart: Date): Promise<StillroomMonthlyUsage>;
-  list(hash: string, now: Date): Promise<{ records: StillroomLogRecord[]; used: number }>;
+  claimAnonymousRecords(hash: string, userId: string): Promise<void>;
+  list(hash: string, now: Date, userId?: string | null): Promise<{ records: StillroomLogRecord[]; used: number }>;
 }
 
 const HOUR_MS = 60 * 60 * 1000;
 
 export function createDrizzleStillroomStore(): StillroomStore {
   return {
-    async reserve(hash, input, now) {
+    async reserve(hash, input, now, userId) {
       return db.transaction(async (tx) => {
         await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${hash})::bigint)`);
         const [usage] = await tx
@@ -57,6 +58,7 @@ export function createDrizzleStillroomStore(): StillroomStore {
           .insert(stillroomAiLogsTable)
           .values({
             sessionHash: hash,
+            clerkUserId: userId ?? null,
             input,
             status: "processing",
           })
@@ -102,8 +104,24 @@ export function createDrizzleStillroomStore(): StillroomStore {
         trackedRequests: Number(summary?.trackedRequests ?? 0),
       };
     },
-    async list(hash, now) {
+    async claimAnonymousRecords(hash, userId) {
+      await db
+        .update(stillroomAiLogsTable)
+        .set({ clerkUserId: userId })
+        .where(and(
+          eq(stillroomAiLogsTable.sessionHash, hash),
+          eq(stillroomAiLogsTable.isSample, false),
+          sql`${stillroomAiLogsTable.clerkUserId} IS NULL`,
+        ));
+    },
+    async list(hash, now, userId) {
       const recentSince = new Date(now.getTime() - HOUR_MS);
+      const ownedRecords = userId
+        ? eq(stillroomAiLogsTable.clerkUserId, userId)
+        : and(
+            eq(stillroomAiLogsTable.sessionHash, hash),
+            sql`${stillroomAiLogsTable.clerkUserId} IS NULL`,
+          );
       const [records, used] = await Promise.all([
         db
           .select({
@@ -117,7 +135,7 @@ export function createDrizzleStillroomStore(): StillroomStore {
           .from(stillroomAiLogsTable)
           .where(or(
             eq(stillroomAiLogsTable.isSample, true),
-            eq(stillroomAiLogsTable.sessionHash, hash),
+            ownedRecords,
           ))
           .orderBy(desc(stillroomAiLogsTable.createdAt))
           .limit(60),
