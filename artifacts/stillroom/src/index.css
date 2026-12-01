@@ -737,7 +737,9 @@
   letter-spacing: -.02em;
   line-height: 1.2;
 }
-.sr-ai-heading > p, .sr-ai-data-notice p, .sr-records-privacy p, .sr-ai-context, .sr-ai-consent, .sr-ai-summary, .sr-ai-idea p, .sr-ai-review-note, .sr-records-empty, .sr-record-section > p, .sr-record-idea p, .sr-monthly-budget > p { color: #40564b; font-size: 14px; line-height: 1.6; }
+.sr-ai-heading > p, .sr-ai-data-notice p, .sr-records-privacy p, .sr-ai-context, .sr-ai-consent, .sr-ai-idea p, .sr-ai-review-note, .sr-records-empty, .sr-record-section > p, .sr-record-idea p, .sr-monthly-budget > p { color: #40564b; font-size: 14px; line-height: 1.6; }
+.selfreg-page .sr-ai-result h3 { color: #243d38; font-size: clamp(25px, 3vw, 30px); font-weight: 800; }
+.selfreg-page .sr-ai-summary { margin-top: 10px; color: #294b3d; font-size: clamp(18px, 2.2vw, 20px); font-weight: 700; line-height: 1.65; }
 .sr-ai-data-notice strong, .sr-records-privacy strong, .sr-ai-selected-idea > strong, .sr-ai-idea strong, .sr-record-idea b { font-size: 15px; }
 .sr-ai-selected-ideas legend, .sr-ai-selected-idea > label, .sr-monthly-budget-heading strong, .sr-monthly-budget-heading span, .sr-monthly-budget-heading > b { color: #344d40; font-size: 14px; }
 .sr-ai-selected-idea > label span { color: #40564b; font-size: 13px; }

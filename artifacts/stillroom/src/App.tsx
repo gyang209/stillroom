@@ -657,7 +657,7 @@ function AiReflectionPanel({
       {reflection && (
         <section className="sr-ai-result" aria-live="polite" aria-labelledby="ai-result-title" data-testid="section-ai-result">
           <span className="sr-ai-draft-label"><Sparkles size={14} /> AI draft · Read and decide for yourself</span>
-          <h3 id="ai-result-title">AI reply</h3>
+          <h3 id="ai-result-title">AI Response:</h3>
           {submittedRequest && (
             <div className="sr-ai-submission-review" data-testid="section-ai-submission-review">
               <p>
