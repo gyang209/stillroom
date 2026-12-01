@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { ClerkProvider, SignIn, SignUp, useAuth, useClerk, useUser } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
 import { shadcn } from "@clerk/themes";
@@ -54,9 +54,11 @@ import {
   type StrategyOutcome,
 } from "./lib/diary-storage";
 import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
+import { formatCheckinSummary, formatSavedIdeas } from "./lib/checkin-diary";
 import { copingIdeas, copingSafety, toReflectionIdea, type CopingIdea, type CopingIdeaId } from "@workspace/stillroom-content";
 import type { StillroomReflection } from "@workspace/api-client-react";
 import { CopingMethodDetails } from "./components/CopingMethodDetails";
+import { DiarySavedDialog } from "./components/DiarySavedDialog";
 
 type Moment = {
   id: string;
@@ -509,6 +511,8 @@ function AiReflectionPanel({
   feelings,
   trigger,
   onOpenRecords,
+  onDiarySnapshotChange,
+  diarySaveControls,
 }: {
   selectedContexts: string[];
   selectedIdeas: SelectedReflectionIdea[];
@@ -516,6 +520,8 @@ function AiReflectionPanel({
   feelings: string;
   trigger: string;
   onOpenRecords: () => void;
+  onDiarySnapshotChange: (snapshot: string | null) => void;
+  diarySaveControls: ReactNode;
 }) {
   const [narrative, setNarrative] = useState("");
   const [consent, setConsent] = useState(false);
@@ -535,6 +541,19 @@ function AiReflectionPanel({
   const { usage: monthlyUsage, error: monthlyUsageError, refresh: refreshMonthlyUsage } = useMonthlyUsage();
   const selectedIdeaTitles = submittedRequest?.selectedStrategies.map((idea) => idea.title) ?? [];
   const hasCheckinDetails = Boolean(otherDetails.trim() || feelings.trim() || trigger.trim());
+  const diaryInputKey = JSON.stringify([narrative, otherDetails, feelings, trigger, selectedContexts, selectedIdeas, ideaFeedback]);
+  const latestDiaryInputKey = useRef(diaryInputKey);
+  const isMounted = useRef(true);
+  latestDiaryInputKey.current = diaryInputKey;
+  useEffect(() => {
+    isMounted.current = true;
+    return () => { isMounted.current = false; };
+  }, []);
+  useEffect(() => {
+    onDiarySnapshotChange(null);
+    setReflection(null);
+    setSubmittedRequest(null);
+  }, [diaryInputKey, onDiarySnapshotChange]);
   const formatList = (items: string[]) => {
     if (items.length < 2) return items[0] ?? "none";
     return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
@@ -560,8 +579,10 @@ function AiReflectionPanel({
 
   const createReflection = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const submittedInputKey = diaryInputKey;
     setError("");
     setReflection(null);
+    onDiarySnapshotChange(null);
     setSubmittedRequest(null);
     setLoading(true);
     const requestSnapshot = {
@@ -602,7 +623,19 @@ function AiReflectionPanel({
       };
       if (!response.ok) throw new Error(payload.error || "Stillroom couldn't create a reflection right now. Please try again later.");
       if (!payload.reflection) throw new Error("The reflection was incomplete. Please try again later.");
+      if (!isMounted.current) return;
+      if (latestDiaryInputKey.current !== submittedInputKey) {
+        setError("Your answers changed while AI was responding. Request a new reply to include the updated answers.");
+        return;
+      }
       setReflection(payload.reflection);
+      onDiarySnapshotChange([
+        `Note sent to AI: ${requestSnapshot.narrative || "Not provided."}`,
+        ...requestSnapshot.selectedStrategies.map((idea) =>
+          `${idea.title} — ${ideaOutcomeLabels[idea.outcome]}\n${idea.reflection || "No feedback added."}`),
+        `AI response: ${payload.reflection.summary}`,
+        formatSavedIdeas(payload.reflection.ideas),
+      ].join("\n\n"));
       setSubmittedRequest(requestSnapshot);
       setRemainingRequests(payload.remainingRequests ?? null);
     } catch (requestError) {
@@ -772,6 +805,7 @@ function AiReflectionPanel({
           <p className="sr-ai-review-note">{copingSafety.reviewNote}</p>
         </section>
       )}
+      {diarySaveControls}
     </section>
   );
 }
@@ -980,6 +1014,12 @@ function StillroomCheckin({
   const [diaryReflection, setDiaryReflection] = useState("");
   const [diarySaveMessage, setDiarySaveMessage] = useState("");
   const [diarySaveError, setDiarySaveError] = useState("");
+  const [includeAiReflection, setIncludeAiReflection] = useState(false);
+  const [aiDiarySnapshot, setAiDiarySnapshot] = useState<string | null>(null);
+  const [entryAdded, setEntryAdded] = useState(false);
+  const [checkinVersion, setCheckinVersion] = useState(0);
+  const diarySavedRef = useRef(false);
+  const aiReflectionRef = useRef<HTMLDivElement | null>(null);
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
   const [ideaDone, setIdeaDone] = useState(false);
   const [showAllIdeas, setShowAllIdeas] = useState(false);
@@ -1063,16 +1103,27 @@ function StillroomCheckin({
     setDiaryReflection("");
     setDiarySaveMessage("");
     setDiarySaveError("");
+    setIncludeAiReflection(false);
+    setAiDiarySnapshot(null);
+    setEntryAdded(false);
+    setCheckinVersion((value) => value + 1);
+    diarySavedRef.current = false;
     setChosenIdea(null);
     setIdeaDone(false);
   };
 
   const saveStepFourDiaryEntry = () => {
+    if (diarySavedRef.current) return;
     setDiarySaveMessage("");
     setDiarySaveError("");
     const cleanNote = diaryReflection.trim();
     if (!cleanNote) {
       setDiarySaveError("Write a few words before adding this to your diary.");
+      return;
+    }
+    if (includeAiReflection && !aiDiarySnapshot) {
+      setDiarySaveError("Get an AI reply below first, or uncheck “Want to include an AI response first?” to save without it.");
+      aiReflectionRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
       return;
     }
     try {
@@ -1084,23 +1135,40 @@ function StillroomCheckin({
         id: createDiaryId(),
         date: localDateString(),
         note: cleanNote,
+        checkinSummary: formatCheckinSummary({
+          themes: selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id),
+          feelings,
+          trigger,
+          recommendedIdeas,
+          alternativeIdeas: orderedIdeas.filter((idea) => !recommendedIdeasSet.has(idea.id)),
+          selectedIdeas: ideas.filter((idea) => selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea)),
+          stepThreeAi: stepThreeAiReflection,
+          aiReflection: includeAiReflection ? aiDiarySnapshot : null,
+        }),
         experiences,
         otherExperience: "",
-        strategies: [],
+        strategies: ideas
+          .filter((idea) => selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea))
+          .map((idea) => ({ id: idea.id, text: idea.title, outcome: "not-tested" as const })),
         createdAt: now,
         updatedAt: now,
       };
       const entries = [...loadDiaryEntries(), entry]
         .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
       saveDiaryEntries(entries);
-      setDiaryReflection("");
-      setDiarySaveMessage("Added to My diary. This note stays in this browser.");
+      diarySavedRef.current = true;
+      setEntryAdded(true);
     } catch (error) {
       setDiarySaveError(error instanceof Error && error.message
         ? `Your entry was not saved. ${error.message}`
         : "Your entry was not saved. Browser storage may be unavailable or full. Your text is still here.");
     }
   };
+
+  const cannotSaveDiary = !diaryReflection.trim() || (includeAiReflection && !aiDiarySnapshot) || entryAdded;
+  const diarySaveHint = includeAiReflection
+    ? aiDiarySnapshot ? "Your full check-in and AI response will be included." : "Get an AI reply below before saving, or uncheck the option to save without it."
+    : "Your full check-in will be saved without the optional AI reflection.";
 
   return (
     <main className={displayPageClass(preferences)} data-testid="page-stillroom-checkin">
@@ -1153,7 +1221,7 @@ function StillroomCheckin({
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">04</span>
-              <div><strong>Write a diary note</strong><p>Write how it went. Your note and Step 1 choices are saved in this browser only. A separate AI reply is optional.</p></div>
+              <div><strong>Write a diary note</strong><p>Write how it went. Save your check-in and note in this browser. Choose whether to include the separate AI reply.</p></div>
             </li>
           </ol>
         </section>
@@ -1307,7 +1375,7 @@ function StillroomCheckin({
                   <div>
                     <span className="selfreg-step">04 <span>·</span> Personal reflection</span>
                     <h2 id="step-four-heading">How did it go?</h2>
-                    <p>This diary note is separate from AI. It stays in this browser.</p>
+                    <p>Your note and saved check-in stay in this browser. You can choose to save a copy of the separate AI reply too.</p>
                   </div>
                   <button className="selfreg-step-back" type="button" onClick={goToStepThree} data-testid="button-back-to-step-three">
                     Back to Step 3
@@ -1332,14 +1400,28 @@ function StillroomCheckin({
                     data-testid="input-step-four-diary-note"
                   />
                   <p className="selfreg-step-four-privacy">
-                    This saves your note and Step 1 choices in My diary on this browser. It does not send your note to AI.
+                    This saves Steps 1–3, their recommended and selected ideas and sources, and this note in My diary on this browser. Your Step 4 note is not sent to AI.
                   </p>
+                  <label className="sr-ai-consent sr-diary-ai-choice">
+                    <input type="checkbox" checked={includeAiReflection}
+                      onChange={(event) => {
+                        setIncludeAiReflection(event.target.checked);
+                        setDiarySaveError("");
+                        if (event.target.checked) {
+                          aiReflectionRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
+                        }
+                      }}
+                      data-testid="checkbox-diary-include-ai" />
+                    <span>Want to include an AI response first? <ArrowDown size={20} aria-hidden="true" /></span>
+                  </label>
+                  <p className="selfreg-step-four-privacy">Leave unchecked to save without the separate AI reflection. Checking this does not send anything to AI; give consent and request a reply below.</p>
+                  <p className="selfreg-step-four-privacy" aria-live="polite">{diarySaveHint}</p>
                   {diarySaveError && <p className="selfreg-step-four-error" role="alert" data-testid="status-step-four-diary-error">{diarySaveError}</p>}
                   {diarySaveMessage && <p className="selfreg-step-four-success" role="status" data-testid="status-step-four-diary-saved">{diarySaveMessage}</p>}
                   <div className="selfreg-step-four-actions">
                     <span>You can leave this blank and go back.</span>
-                    <button className="selfreg-primary-button" type="button" onClick={saveStepFourDiaryEntry} data-testid="button-add-step-four-diary">
-                      <BookOpen size={16} /> Add to diary
+                    <button className="selfreg-primary-button" type="button" disabled={cannotSaveDiary} onClick={saveStepFourDiaryEntry} data-testid="button-add-step-four-diary">
+                      <BookOpen size={16} /> Add to Diary
                     </button>
                   </div>
                 </div>
@@ -1517,8 +1599,9 @@ function StillroomCheckin({
             )}
           </section>
         </div>
-        <div className="selfreg-separate-ai-reflection" hidden={!hasExplored}>
+        <div className="selfreg-separate-ai-reflection" ref={aiReflectionRef} hidden={!hasExplored}>
           <AiReflectionPanel
+            key={checkinVersion}
             selectedContexts={selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id)}
             selectedIdeas={ideas
               .filter((idea) => selectedIdeaIds.includes(idea.id))
@@ -1527,8 +1610,31 @@ function StillroomCheckin({
             feelings={feelings}
             trigger={trigger}
             onOpenRecords={onOpenRecords}
+            onDiarySnapshotChange={setAiDiarySnapshot}
+            diarySaveControls={hasExplored && (
+              <div className="sr-ai-diary-save">
+                {!showStepFour ? (
+                  <button className="selfreg-step-back" type="button" onClick={goToStepFour}>Go to Step 4 to add a diary note</button>
+                ) : null}
+                  <>
+                    <p>{diarySaveHint}</p>
+                    {!diaryReflection.trim() && <p>Write your Step 4 diary note above before saving.</p>}
+                    {diarySaveError && <p role="alert">{diarySaveError}</p>}
+                    <button className="selfreg-primary-button" type="button" disabled={cannotSaveDiary}
+                      onClick={saveStepFourDiaryEntry} data-testid="button-add-diary-after-ai">
+                      <BookOpen size={16} /> Add to Diary
+                    </button>
+                  </>
+              </div>
+            )}
           />
         </div>
+        {entryAdded && (
+          <DiarySavedDialog onOpenDiary={onOpenDiary} onStartAgain={() => {
+            startAgain();
+            window.scrollTo({ top: 0, behavior: "instant" });
+          }} />
+        )}
 
         <footer className="selfreg-footer" id="care-note" data-testid="text-care-note">
           <div className="selfreg-footer-mark" aria-hidden="true"><span /></div>
@@ -2058,6 +2164,12 @@ function DiaryView({
                       </div>
                     )}
                     {entry.note && <p className="diary-entry-note" data-testid={`text-entry-note-${entry.id}`}>{entry.note}</p>}
+                    {entry.checkinSummary && (
+                      <details className="sr-diary-checkin-summary" data-testid={`details-entry-checkin-${entry.id}`}>
+                        <summary>Saved check-in and optional AI response</summary>
+                        <p>{entry.checkinSummary}</p>
+                      </details>
+                    )}
                     {(entry.experiences.length > 0 || entry.otherExperience) && (
                       <div className="diary-entry-experiences" data-testid={`list-entry-experiences-${entry.id}`}>
                         {entry.experiences.map((id) => <span key={id}>{describeExperience(id)}</span>)}

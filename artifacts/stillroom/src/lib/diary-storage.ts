@@ -36,6 +36,7 @@ export interface DiaryEntry {
   id: string;
   date: string;
   note: string;
+  checkinSummary?: string;
   experiences: DiaryExperienceId[];
   otherExperience: string;
   strategies: DiaryStrategy[];
@@ -67,6 +68,7 @@ function isDiaryEntry(value: unknown): value is DiaryEntry {
     typeof value.id === "string" &&
     typeof value.date === "string" &&
     typeof value.note === "string" &&
+    (value.checkinSummary === undefined || typeof value.checkinSummary === "string") &&
     Array.isArray(value.experiences) &&
     value.experiences.every((experience) =>
       diaryExperiences.some((option) => option.id === experience),
