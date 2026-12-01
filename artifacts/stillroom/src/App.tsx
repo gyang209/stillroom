@@ -330,7 +330,7 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
         <section>
           <h3>What is saved?</h3>
           <p><strong>Diary:</strong> Your diary stays in this browser. It is not sent to Stillroom or OpenAI.</p>
-          <p><strong>AI:</strong> If you agree to AI suggestions or a separate AI reply, OpenAI gets the check-in details and themes used for that request. A later AI reply can also include your note and idea feedback. Stillroom saves each AI request, its reply, and the date.</p>
+          <p><strong>AI:</strong> If you agree to a separate AI reply, OpenAI gets the check-in details and themes used for that request. The reply can also include your note and idea feedback. Stillroom saves each AI request, its reply, and the date.</p>
         </section>
         <section>
           <h3>Who can see it</h3>
@@ -455,7 +455,6 @@ function AiReflectionPanel({
   otherDetails,
   feelings,
   trigger,
-  usageRefreshToken,
   onOpenRecords,
 }: {
   selectedContexts: string[];
@@ -463,7 +462,6 @@ function AiReflectionPanel({
   otherDetails: string;
   feelings: string;
   trigger: string;
-  usageRefreshToken: number;
   onOpenRecords: () => void;
 }) {
   const [narrative, setNarrative] = useState("");
@@ -506,10 +504,6 @@ function AiReflectionPanel({
       return next;
     });
   }, [selectedIdeas]);
-
-  useEffect(() => {
-    if (usageRefreshToken > 0) void refreshMonthlyUsage();
-  }, [refreshMonthlyUsage, usageRefreshToken]);
 
   const createReflection = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -748,44 +742,23 @@ function StillroomCheckin({
   const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
   const [showStepFour, setShowStepFour] = useState(false);
-  const [usageRefreshToken, setUsageRefreshToken] = useState(0);
   const [diaryReflection, setDiaryReflection] = useState("");
   const [diarySaveMessage, setDiarySaveMessage] = useState("");
   const [diarySaveError, setDiarySaveError] = useState("");
-  const [aiSuggestions, setAiSuggestions] = useState<AiReflection | null>(null);
-  const [aiSuggestionConsent, setAiSuggestionConsent] = useState(false);
-  const [aiSuggestionLoading, setAiSuggestionLoading] = useState(false);
-  const [aiSuggestionError, setAiSuggestionError] = useState("");
-  const [aiSuggestionRemaining, setAiSuggestionRemaining] = useState<number | null>(null);
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
   const [ideaDone, setIdeaDone] = useState(false);
   const [showAllIdeas, setShowAllIdeas] = useState(false);
   const stepTwoRef = useRef<HTMLElement | null>(null);
   const stepFourRef = useRef<HTMLDivElement | null>(null);
-  const {
-    usage: suggestionUsage,
-    error: suggestionUsageError,
-    refresh: refreshSuggestionUsage,
-  } = useMonthlyUsage();
   const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger });
-  const aiSuggestedIdeaIds = (aiSuggestions?.ideas ?? [])
-    .map((aiIdea) => ideas.find((idea) => idea.title === aiIdea.title)?.id)
-    .filter((id): id is CopingIdeaId => Boolean(id));
-  const recommendedIdeaIds = new Set<string>(
-    aiSuggestions ? aiSuggestedIdeaIds : stepThreeRanking.recommendedIds,
-  );
-  const orderedIdeaIds = aiSuggestions
-    ? [...aiSuggestedIdeaIds, ...stepThreeRanking.orderedIds.filter((id) => !aiSuggestedIdeaIds.includes(id))]
-    : stepThreeRanking.orderedIds;
-  const orderedIdeas = orderedIdeaIds
+  const recommendedIdeaIds = new Set<string>(stepThreeRanking.recommendedIds);
+  const orderedIdeas = stepThreeRanking.orderedIds
     .map((id) => ideas.find((idea) => idea.id === id))
     .filter((idea): idea is Idea => Boolean(idea));
   const ideaGroups = [
     { id: "recommended", label: "Recommended:", items: orderedIdeas.slice(0, 3), offset: 0 },
     { id: "alternatives", label: "potential alternatives", items: orderedIdeas.slice(3), offset: 3 },
   ];
-  const canAskForAiSuggestions = selectedMoments.length > 0 || Boolean(feelings.trim() || trigger.trim());
-
   useEffect(() => {
     if (showStepFour) {
       stepFourRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
@@ -797,9 +770,6 @@ function StillroomCheckin({
     setSelectedMoments((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
-    setAiSuggestions(null);
-    setAiSuggestionConsent(false);
-    setAiSuggestionError("");
     setChosenIdea(null);
     setIdeaDone(false);
   };
@@ -840,54 +810,8 @@ function StillroomCheckin({
     setDiaryReflection("");
     setDiarySaveMessage("");
     setDiarySaveError("");
-    setAiSuggestions(null);
-    setAiSuggestionConsent(false);
-    setAiSuggestionError("");
-    setAiSuggestionRemaining(null);
     setChosenIdea(null);
     setIdeaDone(false);
-  };
-
-  const requestAiSuggestions = async () => {
-    if (!aiSuggestionConsent || !canAskForAiSuggestions || aiSuggestionLoading) return;
-    setAiSuggestionError("");
-    setAiSuggestions(null);
-    setAiSuggestionLoading(true);
-    try {
-      const response = await fetch("/api/stillroom/reflect", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        cache: "no-store",
-        body: JSON.stringify({
-          narrative: "",
-          feelings: feelings.trim(),
-          trigger: trigger.trim(),
-          contexts: selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id),
-          purpose: "step_three_suggestions",
-          consent: true,
-          selectedStrategies: [],
-        }),
-      });
-      const payload = await response.json().catch(() => ({})) as {
-        error?: string;
-        reflection?: AiReflection;
-        remainingRequests?: number;
-      };
-      if (!response.ok) {
-        throw new Error(payload.error || "Stillroom could not get AI ideas right now. Please try again later.");
-      }
-      if (!payload.reflection) {
-        throw new Error("Stillroom could not read the AI response. Please try again later.");
-      }
-      setAiSuggestions(payload.reflection);
-      setAiSuggestionRemaining(payload.remainingRequests ?? null);
-    } catch (error) {
-      setAiSuggestionError(error instanceof Error ? error.message : "Stillroom could not get AI ideas right now. Please try again later.");
-    } finally {
-      setAiSuggestionLoading(false);
-      void refreshSuggestionUsage();
-      setUsageRefreshToken((current) => current + 1);
-    }
   };
 
   const saveStepFourDiaryEntry = () => {
@@ -971,7 +895,7 @@ function StillroomCheckin({
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">03</span>
-              <div><strong>Explore ideas</strong><p>Review source-backed ideas. If you agree, AI can use your check-in to suggest options.</p></div>
+              <div><strong>Explore ideas</strong><p>Review optional, source-backed ideas matched from your answers on this page.</p></div>
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">04</span>
@@ -1032,7 +956,6 @@ function StillroomCheckin({
                         key={moment.id}
                         type="button"
                         aria-pressed={selected}
-                        disabled={aiSuggestionLoading}
                         onClick={() => toggleMoment(moment.id)}
                         data-testid={`button-moment-${moment.id}`}
                       >
@@ -1085,12 +1008,7 @@ function StillroomCheckin({
                       id="checkin-feelings"
                       className="diary-note-input selfreg-step-two-input"
                       value={feelings}
-                      onChange={(event) => {
-                        setFeelings(event.target.value);
-                        setAiSuggestions(null);
-                        setAiSuggestionConsent(false);
-                        setAiSuggestionError("");
-                      }}
+                      onChange={(event) => setFeelings(event.target.value)}
                       maxLength={500}
                       placeholder="For example, tense, tired, or unsure."
                       rows={3}
@@ -1103,12 +1021,7 @@ function StillroomCheckin({
                       id="checkin-trigger"
                       className="diary-note-input selfreg-step-two-input"
                       value={trigger}
-                      onChange={(event) => {
-                        setTrigger(event.target.value);
-                        setAiSuggestions(null);
-                        setAiSuggestionConsent(false);
-                        setAiSuggestionError("");
-                      }}
+                      onChange={(event) => setTrigger(event.target.value)}
                       maxLength={500}
                       placeholder="What was happening before?"
                       rows={3}
@@ -1176,82 +1089,27 @@ function StillroomCheckin({
                 <div className="selfreg-panel-heading ideas-heading">
                   <div>
                     <span className="selfreg-step">03 <span>·</span> Explore ideas</span>
-                    <h2 id="ideas-heading">{aiSuggestions && aiSuggestedIdeaIds.length ? "AI ideas and other options" : recommendedIdeaIds.size ? "Ideas that may fit" : "A few things you could try"}</h2>
+                    <h2 id="ideas-heading">{recommendedIdeaIds.size ? "Ideas that may fit" : "A few things you could try"}</h2>
                     <p>
-                      These are optional ideas, not treatment. Open one to read its source. AI can suggest options from your answers only if you choose and agree.
+                      These are optional ideas, not treatment. They are matched from your Step 1 and Step 2 answers on this page. Open one to read its source.
                     </p>
                   </div>
                   <div className="selfreg-ideas-heading-actions">
-                    <button className="selfreg-step-back" type="button" disabled={aiSuggestionLoading} onClick={goToStepTwo} data-testid="button-back-to-step-two">Back to Step 2</button>
-                    <button className="selfreg-icon-button" type="button" disabled={aiSuggestionLoading} onClick={startAgain} aria-label="Start a fresh check-in" data-testid="button-start-again">
+                    <button className="selfreg-step-back" type="button" onClick={goToStepTwo} data-testid="button-back-to-step-two">Back to Step 2</button>
+                    <button className="selfreg-icon-button" type="button" onClick={startAgain} aria-label="Start a fresh check-in" data-testid="button-start-again">
                       <RotateCcw size={17} />
                     </button>
                   </div>
                 </div>
-                <section className="selfreg-ai-suggestions" aria-labelledby="step-three-ai-heading" data-testid="section-step-three-ai">
-                  <div>
-                    <span className="selfreg-step">Optional · AI suggestions</span>
-                    <h3 id="step-three-ai-heading">Ask AI to suggest possible ideas</h3>
-                    <p>
-                      If you agree, Step 1 choices and Step 2 answers go to OpenAI. Stillroom saves the request and reply in AI records. This uses one of five AI requests per hour. Do not include names or private details.
-                    </p>
-                  </div>
-                  <MonthlySpendMeter usage={suggestionUsage} error={suggestionUsageError} />
-                  <label className="sr-ai-consent selfreg-step-three-consent">
-                    <input
-                      type="checkbox"
-                      checked={aiSuggestionConsent}
-                      disabled={aiSuggestionLoading}
-                      onChange={(event) => setAiSuggestionConsent(event.target.checked)}
-                      data-testid="checkbox-step-three-ai-consent"
-                    />
-                    <span>I agree to send my Step 1 choices and Step 2 answers to OpenAI for optional ideas. They and the reply will be saved in AI records.</span>
-                  </label>
-                  {!canAskForAiSuggestions && (
-                    <p className="selfreg-ai-suggestion-hint" data-testid="text-step-three-ai-needs-input">
-                      Choose something in Step 1 or add a Step 2 answer before asking AI. You can also skip AI.
-                    </p>
-                  )}
-                  <div className="selfreg-ai-suggestion-actions">
-                    <button
-                      className="selfreg-primary-button"
-                      type="button"
-                      disabled={!aiSuggestionConsent || !canAskForAiSuggestions || aiSuggestionLoading}
-                      onClick={() => void requestAiSuggestions()}
-                      data-testid="button-get-ai-suggestions"
-                    >
-                      {aiSuggestionLoading ? "Reading your answers…" : aiSuggestions ? "Ask again" : "Get AI suggestions"}
-                    </button>
-                    {aiSuggestionRemaining !== null && (
-                      <span aria-live="polite" data-testid="text-ai-suggestion-limit">
-                        {aiSuggestionRemaining} AI requests left this hour.
-                      </span>
-                    )}
-                  </div>
-                  {aiSuggestionError && <p className="sr-ai-error" role="alert" data-testid="status-step-three-ai-error">{aiSuggestionError}</p>}
-                  {aiSuggestions && (
-                    <div className="selfreg-ai-suggestion-response" role="status" aria-live="polite" data-testid="status-step-three-ai-response">
-                      <strong>AI response</strong>
-                      <p>{aiSuggestions.summary}</p>
-                      {aiSuggestions.ideas.length === 0 && (feelings.trim() || trigger.trim()) && (
-                        <button className="selfreg-step-back" type="button" onClick={goToStepTwo} data-testid="button-reword-step-two">
-                          Go back and reword Step 2
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </section>
                 {recommendedIdeaIds.size > 0 && (
                   <p className="selfreg-idea-match-note" data-testid="text-idea-match-note">
-                    {aiSuggestions
-                      ? "AI-selected ideas appear first. Other choices are still sorted from your answers on this page."
-                      : "These first ideas are sorted from your Step 1 choices and Step 2 words on this page. This is a simple guide, not a diagnosis."}
+                    These first ideas are sorted from your Step 1 choices and Step 2 words on this page. This is a simple guide, not a diagnosis.
                   </p>
                 )}
                 <details className="selfreg-idea-evidence">
                   <summary>About these sources</summary>
                   <p>{copingSafety.sourceNote}</p>
-                  <p>We checked the linked guidance when building this list. AI can only choose from these ideas after you agree; it does not search the web live. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
+                  <p>We checked the linked guidance when building this list. These Step 3 ideas are matched on this page, not by AI. A separate AI reply is optional and does not search the web live. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
                   <p>Sources reviewed 19 November 2026. These app steps are adaptations, not tested treatments. No option is guaranteed to help or be safe for everyone.</p>
                 </details>
                 {ideaGroups.map((group) => (
@@ -1289,7 +1147,7 @@ function StillroomCheckin({
                               <span className="selfreg-idea-copy">
                                 <strong>{idea.title}</strong>
                                 <small>{idea.summary}</small>
-                                {mayFit && <span className="selfreg-idea-match" data-testid={`badge-idea-match-${idea.id}`}>{aiSuggestions ? "AI suggested" : "May fit your answers"}</span>}
+                                {mayFit && <span className="selfreg-idea-match" data-testid={`badge-idea-match-${idea.id}`}>May fit your answers</span>}
                               </span>
                             </div>
                             <button
@@ -1377,7 +1235,6 @@ function StillroomCheckin({
             otherDetails=""
             feelings={feelings}
             trigger={trigger}
-            usageRefreshToken={usageRefreshToken}
             onOpenRecords={onOpenRecords}
           />
         </div>

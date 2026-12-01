@@ -318,18 +318,6 @@
 .selfreg-try-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #9eb5a2; color: var(--sr-green); background: transparent; border-radius: 3px; font-size: 10px; font-weight: 600; cursor: pointer; }
 .selfreg-try-button:hover, .selfreg-try-button.is-done { background: #e4ede1; }
 .selfreg-ideas-footnote { color: #617669; font-size: 9px; line-height: 1.5; margin: 13px 0 0; }
-.selfreg-ai-suggestions { display: grid; gap: 12px; margin: 22px 0; padding: 17px; border: 1px solid #cbd9c9; border-left: 4px solid #52785f; border-radius: 5px; color: #344d40; background: #f3f6ef; }
-.selfreg-ai-suggestions h3 { margin: 5px 0; color: #294b3d; font-size: 19px; line-height: 1.4; }
-.selfreg-ai-suggestions > div:first-child > p { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
-.selfreg-step-three-consent { max-width: none; margin: 0; padding: 2px 0; font-size: 14px; }
-.selfreg-ai-suggestion-hint { margin: 0; color: #40564b; font-size: 14px; }
-.selfreg-ai-suggestion-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.selfreg-ai-suggestion-actions .selfreg-primary-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-.selfreg-ai-suggestion-actions > span { color: #40564b; font-size: 14px; }
-.selfreg-ai-suggestion-response { padding: 12px 14px; border: 1px solid #cbd9c9; border-radius: 4px; background: #fffef9; }
-.selfreg-ai-suggestion-response > strong { color: #294b3d; font-size: 15px; }
-.selfreg-ai-suggestion-response > p { margin: 6px 0 0; color: #344d40; font-size: 16px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
-.selfreg-ai-suggestion-response .selfreg-step-back { margin-top: 12px; }
 .selfreg-step-three-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 25px; padding-top: 17px; border-top: 1px solid #cbd5c9; }
 .selfreg-step-three-footer > span { color: #40564b; font-size: 14px; }
 .selfreg-step-four { padding: 24px; outline: none; }
@@ -406,7 +394,6 @@
   .selfreg-step-three-footer .selfreg-primary-button, .selfreg-step-four-actions .selfreg-primary-button { width: 100%; }
   .selfreg-step-four-heading { flex-direction: column; }
   .selfreg-idea-dropdown, .selfreg-idea-card .selfreg-idea-detail { margin-left: 0; }
-  .selfreg-ai-suggestions { padding: 14px; }
   .selfreg-footer { gap: 10px; padding-top: 16px; }
   .selfreg-footer-signoff { display: none; }
 }
