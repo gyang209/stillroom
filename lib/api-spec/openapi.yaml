@@ -91,6 +91,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /stillroom/records/export:
+    get:
+      operationId: exportStillroomRecords
+      tags: [stillroom]
+      summary: Download AI records owned by the signed-in account
+      responses:
+        "200":
+          description: A private JSON export without made-up examples
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomRecordExportResponse"
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /stillroom/records/{id}:
     delete:
       operationId: deleteStillroomRecord
@@ -305,6 +330,45 @@ components:
         hourlyLimit:
           type: integer
       required: [records, remainingRequests, hourlyLimit]
+    StillroomRecordExportResponse:
+      type: object
+      properties:
+        format:
+          type: string
+          enum: [stillroom-ai-records]
+        version:
+          type: integer
+          enum: [1]
+        exportedAt:
+          type: string
+          format: date-time
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/StillroomExportRecord"
+      required: [format, version, exportedAt, records]
+    StillroomExportRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [processing, succeeded, failed]
+        request:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: string
+        reply:
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: "null"
+      required: [id, createdAt, status, request, reply]
     DeleteStillroomRecordsResponse:
       type: object
       properties:

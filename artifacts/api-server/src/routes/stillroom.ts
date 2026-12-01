@@ -6,6 +6,7 @@ import {
   CreateStillroomReflectionResponse,
   GetStillroomMonthlyUsageResponse,
   ListStillroomRecordsResponse,
+  ExportStillroomRecordsResponse,
   type StillroomSelectedStrategy,
   type StillroomModelReflection,
 } from "@workspace/api-zod";
@@ -133,6 +134,18 @@ function estimateUsage(usage: ProviderTokenUsage | null | undefined): StillroomU
 
 function utcMonthStart(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+function parseStoredRequest(input: string): unknown {
+  try {
+    const parsed: unknown = JSON.parse(input);
+    if (typeof parsed === "string" || (typeof parsed === "object" && parsed !== null && !Array.isArray(parsed))) {
+      return parsed;
+    }
+    return input;
+  } catch {
+    return input;
+  }
 }
 
 type StillroomRouterOptions = {
@@ -344,6 +357,36 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
       remainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT - used),
       hourlyLimit: STILLROOM_HOURLY_LIMIT,
     }));
+  });
+
+  router.get("/stillroom/records/export", async (req, res): Promise<void> => {
+    const userId = options.getUserId ? options.getUserId(req) : getAuth(req).userId ?? null;
+    if (!userId) {
+      res.status(401).json({ error: "Sign in to download your AI records." });
+      return;
+    }
+
+    const hash = sessionHash(req.stillroomVisitorId, options.sessionSecret);
+    await store.claimAnonymousRecords(hash, userId);
+    const exportedAt = new Date();
+    const records = await store.exportRecords(userId);
+    const fileDate = exportedAt.toISOString().slice(0, 10);
+    const exportData = ExportStillroomRecordsResponse.parse({
+      format: "stillroom-ai-records",
+      version: 1,
+      exportedAt,
+      records: records.map((record) => ({
+        id: record.id,
+        createdAt: record.createdAt,
+        status: record.status,
+        request: parseStoredRequest(record.input),
+        reply: record.output,
+      })),
+    });
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", `attachment; filename="stillroom-ai-records-${fileDate}.json"`);
+    res.type("application/json").send(JSON.stringify(exportData, null, 2));
   });
 
   router.delete("/stillroom/records", async (req, res): Promise<void> => {

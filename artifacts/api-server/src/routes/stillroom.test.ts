@@ -117,6 +117,13 @@ class MemoryStillroomStore implements StillroomStore {
     };
   }
 
+  async exportRecords(userId: string): Promise<StillroomLogRecord[]> {
+    return this.records
+      .filter((record) => record.clerkUserId === userId && !record.isSample)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .map(({ sessionHash: _sessionHash, clerkUserId: _clerkUserId, ...record }) => record);
+  }
+
   async deleteRecord(id: number, userId: string): Promise<boolean> {
     const index = this.records.findIndex(
       (record) => record.id === id && record.clerkUserId === userId && !record.isSample,
@@ -602,6 +609,61 @@ test("signed-in accounts see their own records across browsers and claim current
   });
   const signedOutBody = await signedOutRecords.json() as { records: Array<{ input: string }> };
   assert.equal(signedOutBody.records.length, 0);
+});
+
+test("signed-in export includes only the account's records and excludes made-up examples", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A private reflection.",
+    strategyIds: [],
+  }));
+  await reflect(baseUrl, "browser-a", "Account A private note", [], [], {}, "reflection", "account-a");
+  await reflect(baseUrl, "browser-b", "Account B private note", [], [], {}, "reflection", "account-b");
+  store.addSampleRecord("account-a");
+
+  const response = await fetch(`${baseUrl}/stillroom/records/export`, {
+    headers: { "x-test-visitor": "browser-c", "x-test-user": "account-a" },
+  });
+  const body = await response.json() as {
+    format: string;
+    version: number;
+    exportedAt: string;
+    records: Array<{
+      id: number;
+      createdAt: string;
+      status: string;
+      request: { narrative?: string };
+      reply: { summary?: string } | null;
+    }>;
+  };
+
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /application\/json/);
+  assert.match(response.headers.get("content-disposition") ?? "", /attachment; filename="stillroom-ai-records-\d{4}-\d{2}-\d{2}\.json"/);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(body.format, "stillroom-ai-records");
+  assert.equal(body.version, 1);
+  assert.ok(Number.isFinite(Date.parse(body.exportedAt)));
+  assert.equal(body.records.length, 1);
+  assert.equal(body.records[0]?.request.narrative, "Account A private note");
+  assert.equal(body.records[0]?.reply?.summary, "A private reflection.");
+  assert.ok(Number.isFinite(Date.parse(body.records[0]!.createdAt)));
+  assert.equal(body.records[0]?.status, "succeeded");
+  assert.doesNotMatch(JSON.stringify(body), /Account B private note|Made-up example/);
+});
+
+test("anonymous visitors cannot export AI records", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A private reflection.",
+    strategyIds: [],
+  }));
+  await reflect(baseUrl);
+
+  const response = await fetch(`${baseUrl}/stillroom/records/export`);
+  const body = await response.json() as { error?: string };
+  assert.equal(response.status, 401);
+  assert.match(body.error ?? "", /sign in/i);
 });
 
 test("signed-in users can delete only their own AI record", async () => {

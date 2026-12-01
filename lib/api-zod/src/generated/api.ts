@@ -139,6 +139,23 @@ export const DeleteAllStillroomRecordsResponse = zod.object({
 
 
 /**
+ * @summary Download AI records owned by the signed-in account
+ */
+export const ExportStillroomRecordsResponse = zod.object({
+  "format": zod.enum(['stillroom-ai-records']),
+  "version": zod.literal(1),
+  "exportedAt": zod.coerce.date(),
+  "records": zod.array(zod.object({
+  "id": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "status": zod.enum(['processing', 'succeeded', 'failed']),
+  "request": zod.union([zod.record(zod.string(), zod.unknown()),zod.string()]),
+  "reply": zod.union([zod.record(zod.string(), zod.unknown()),zod.null()])
+}))
+})
+
+
+/**
  * @summary Delete one AI record owned by the signed-in account
  */
 

@@ -36,6 +36,7 @@ export interface StillroomStore {
   monthlyUsage(monthStart: Date): Promise<StillroomMonthlyUsage>;
   claimAnonymousRecords(hash: string, userId: string): Promise<void>;
   list(hash: string, now: Date, userId?: string | null): Promise<{ records: StillroomLogRecord[]; used: number }>;
+  exportRecords(userId: string): Promise<StillroomLogRecord[]>;
   deleteRecord(id: number, userId: string): Promise<boolean>;
   deleteAllRecords(userId: string): Promise<number>;
 }
@@ -154,6 +155,23 @@ export function createDrizzleStillroomStore(): StillroomStore {
           .then(([result]) => Number(result?.total ?? 0)),
       ]);
       return { records, used };
+    },
+    async exportRecords(userId) {
+      return db
+        .select({
+          id: stillroomAiLogsTable.id,
+          input: stillroomAiLogsTable.input,
+          output: stillroomAiLogsTable.output,
+          status: stillroomAiLogsTable.status,
+          isSample: stillroomAiLogsTable.isSample,
+          createdAt: stillroomAiLogsTable.createdAt,
+        })
+        .from(stillroomAiLogsTable)
+        .where(and(
+          eq(stillroomAiLogsTable.clerkUserId, userId),
+          eq(stillroomAiLogsTable.isSample, false),
+        ))
+        .orderBy(desc(stillroomAiLogsTable.createdAt));
     },
     async deleteRecord(id, userId) {
       const deleted = await db

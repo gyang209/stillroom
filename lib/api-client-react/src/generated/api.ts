@@ -24,6 +24,7 @@ import type {
   DeleteStillroomRecordsResponse,
   HealthStatus,
   StillroomMonthlyUsageResponse,
+  StillroomRecordExportResponse,
   StillroomRecordsResponse,
   StillroomReflectionRequest,
   StillroomReflectionResponse
@@ -372,6 +373,83 @@ export const useDeleteAllStillroomRecords = <TError = ErrorType<ApiError>,
       > => {
       return useMutation(getDeleteAllStillroomRecordsMutationOptions(options));
     }
+
+export const getExportStillroomRecordsUrl = () => {
+
+
+
+
+  return `/api/stillroom/records/export`
+}
+
+/**
+ * @summary Download AI records owned by the signed-in account
+ */
+export const exportStillroomRecords = async ( options?: Parameters<typeof customFetch>[1]): Promise<StillroomRecordExportResponse> => {
+
+  return customFetch<StillroomRecordExportResponse>(getExportStillroomRecordsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getExportStillroomRecordsQueryKey = () => {
+    return [
+    `/api/stillroom/records/export`
+    ] as const;
+    }
+
+
+export const getExportStillroomRecordsQueryOptions = <TData = Awaited<ReturnType<typeof exportStillroomRecords>>, TError = ErrorType<ApiError>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportStillroomRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getExportStillroomRecordsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof exportStillroomRecords>>> = ({ signal }) => exportStillroomRecords({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportStillroomRecords>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ExportStillroomRecordsQueryResult = NonNullable<Awaited<ReturnType<typeof exportStillroomRecords>>>
+export type ExportStillroomRecordsQueryError = ErrorType<ApiError>
+
+
+/**
+ * @summary Download AI records owned by the signed-in account
+ */
+
+export function useExportStillroomRecords<TData = Awaited<ReturnType<typeof exportStillroomRecords>>, TError = ErrorType<ApiError>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof exportStillroomRecords>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getExportStillroomRecordsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getDeleteStillroomRecordUrl = (id: number,) => {
 

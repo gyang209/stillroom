@@ -662,9 +662,12 @@
 .sr-record-idea b { color: #395b49; font-size: 10px; }
 .sr-record-idea p { margin: 4px 0; color: #4e6658; font-size: 10px; line-height: 1.5; }
 .sr-record-idea small { color: #78877b; font-size: 9px; }
-.sr-record-delete, .sr-records-bulk-delete > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 6px 10px; border: 1px solid #c28d75; border-radius: 4px; color: #71372e; background: #fff9f3; cursor: pointer; font-size: 11px; }
-.sr-record-delete:hover, .sr-records-bulk-delete > button:hover { background: #fbf0e9; }
-.sr-records-bulk-delete { display: flex; justify-content: flex-end; margin: 10px 0; }
+.sr-record-delete, .sr-records-bulk-delete > button, .sr-records-export > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 6px 10px; border: 1px solid #c28d75; border-radius: 4px; color: #71372e; background: #fff9f3; cursor: pointer; font-size: 11px; }
+.sr-record-delete:hover, .sr-records-bulk-delete > button:hover, .sr-records-export > button:hover:not(:disabled) { background: #fbf0e9; }
+.sr-records-bulk-delete { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 10px 0; }
+.sr-records-export { max-width: 460px; }
+.sr-records-export > p { margin: 6px 0 0; color: #684b36; font-size: 10px; line-height: 1.5; }
+.sr-records-export > button:disabled { opacity: .55; cursor: not-allowed; }
 .sr-record-delete-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 12px; border: 1px solid #e1b6a1; border-radius: 4px; background: #fbf0e9; }
 .sr-record-delete-confirm p { flex: 1 1 100%; margin: 0; color: #70493d; font-size: 11px; line-height: 1.5; }
 .sr-record-delete-confirm button { min-height: 32px; padding: 6px 10px; border: 1px solid #c28d75; border-radius: 4px; color: #71372e; background: #fff9f3; cursor: pointer; font-size: 11px; }
@@ -688,6 +691,8 @@
   .sr-ai-panel { padding: 17px 14px; }
   .sr-ai-actions { align-items: stretch; flex-direction: column; }
   .sr-ai-actions > button { width: 100%; justify-content: center; }
+  .sr-records-bulk-delete { align-items: stretch; flex-direction: column; }
+  .sr-records-export { max-width: none; }
   .sr-record-card { padding: 15px; }
   .sr-monthly-budget { padding: 11px; }
   .sr-monthly-budget-heading { flex-direction: column; gap: 6px; }

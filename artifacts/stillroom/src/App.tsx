@@ -2090,6 +2090,8 @@ function RecordsView({
   const [recordToDelete, setRecordToDelete] = useState<number | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportMessage, setExportMessage] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
   const { user, isLoaded: authLoaded } = useUser();
   const accountId = user?.id;
@@ -2150,6 +2152,33 @@ function RecordsView({
       setError(deleteError instanceof Error ? deleteError.message : "Your AI records could not be deleted. Please try again.");
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const downloadAiRecords = async () => {
+    setExporting(true);
+    setError("");
+    setExportMessage("");
+    try {
+      const response = await fetch("/api/stillroom/records/export", { cache: "no-store" });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(payload?.error ?? "Your AI records could not be downloaded. Please try again.");
+      }
+      const file = await response.blob();
+      const objectUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = `stillroom-ai-records-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+      setExportMessage("Your AI records download has started.");
+    } catch (downloadError) {
+      setError(downloadError instanceof Error ? downloadError.message : "Your AI records could not be downloaded. Please try again.");
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -2222,7 +2251,13 @@ function RecordsView({
             : "When you sign in, this browser’s unclaimed records are linked to your account. Sign in to manage or delete account records."} Clearing browser cookies does not delete saved records. Your diary stays only in this browser.</p>
         </section>
         {accountId && (
-          <section className="sr-records-bulk-delete" aria-label="Delete account AI records">
+          <section className="sr-records-bulk-delete" aria-label="Download or delete account AI records">
+            <div className="sr-records-export">
+              <button type="button" onClick={() => void downloadAiRecords()} disabled={exporting || deleting} data-testid="button-export-ai-records">
+                <Download size={15} /> {exporting ? "Preparing download…" : "Download my AI records"}
+              </button>
+              <p>The JSON file includes your saved requests and replies and may contain sensitive information. Keep it somewhere private.</p>
+            </div>
             {confirmDeleteAll ? (
               <div className="sr-records-delete-confirm" role="group" aria-label="Confirm deletion of all account AI records">
                 <p>This permanently deletes all AI records linked to your account from Stillroom. Your diary is not affected.</p>
@@ -2238,6 +2273,7 @@ function RecordsView({
             )}
           </section>
         )}
+        <span className="sr-only" role="status" aria-live="polite" data-testid="status-ai-records-export">{exportMessage}</span>
         {error && <div className="diary-error" role="alert" data-testid="status-records-error"><AlertTriangle size={17} /><p>{error}</p></div>}
         {loading ? (
           <div className="diary-loading" aria-label="Loading AI records"><span /><span /><span /></div>

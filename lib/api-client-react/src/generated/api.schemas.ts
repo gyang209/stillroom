@@ -163,6 +163,48 @@ export interface StillroomRecordsResponse {
   hourlyLimit: number;
 }
 
+export type StillroomRecordExportResponseFormat = typeof StillroomRecordExportResponseFormat[keyof typeof StillroomRecordExportResponseFormat];
+
+
+export const StillroomRecordExportResponseFormat = {
+  'stillroom-ai-records': 'stillroom-ai-records',
+} as const;
+
+export type StillroomRecordExportResponseVersion = typeof StillroomRecordExportResponseVersion[keyof typeof StillroomRecordExportResponseVersion];
+
+
+export const StillroomRecordExportResponseVersion = {
+  NUMBER_1: 1,
+} as const;
+
+export type StillroomExportRecordStatus = typeof StillroomExportRecordStatus[keyof typeof StillroomExportRecordStatus];
+
+
+export const StillroomExportRecordStatus = {
+  processing: 'processing',
+  succeeded: 'succeeded',
+  failed: 'failed',
+} as const;
+
+export type StillroomExportRecordRequest = { [key: string]: unknown } | string;
+
+export type StillroomExportRecordReply = { [key: string]: unknown } | null;
+
+export interface StillroomExportRecord {
+  id: number;
+  createdAt: string;
+  status: StillroomExportRecordStatus;
+  request: StillroomExportRecordRequest;
+  reply: StillroomExportRecordReply;
+}
+
+export interface StillroomRecordExportResponse {
+  format: StillroomRecordExportResponseFormat;
+  version: StillroomRecordExportResponseVersion;
+  exportedAt: string;
+  records: StillroomExportRecord[];
+}
+
 export interface DeleteStillroomRecordsResponse {
   /** @minimum 0 */
   deleted: number;
