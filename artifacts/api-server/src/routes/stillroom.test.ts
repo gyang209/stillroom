@@ -359,6 +359,22 @@ test("Step 3 AI requests clearly ask users to retry if either Step 2 answer is u
   assert.equal(JSON.parse(store.allRecords()[0]!.input).purpose, "step_three_suggestions");
 });
 
+test("Step 3 suggestions exclude legacy options outside the source-reviewed catalog", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A sound change may fit the sound you described.",
+    strategyIds: ["one_input", "sound"],
+  }));
+
+  const response = await reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {
+    trigger: "A loud alarm.",
+  }, "step_three_suggestions");
+  const body = await response.json() as { reflection: { ideas: Array<{ title: string }> } };
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Change one optional sound"]);
+});
+
 test("AI can select grounding and source links come from the reviewed catalog", async () => {
   const store = new MemoryStillroomStore();
   const baseUrl = await startTestServer(store, async () => JSON.stringify({

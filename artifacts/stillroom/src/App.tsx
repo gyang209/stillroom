@@ -948,7 +948,7 @@ function StepThreeAiSuggestions({
           {reflection.ideas.length > 0 ? (
             <p>These ideas are highlighted in the Recommended section. Read each idea and choose what feels right for you.</p>
           ) : (
-            <p>No specific idea was selected. You can review the other options below or change your answers.</p>
+            <p>AI did not select an idea. Any items under Recommended are simple matches made on this page; you can review their sources or choose another option.</p>
           )}
           <small>AI may be wrong. These optional ideas are not diagnosis or treatment.</small>
         </div>
@@ -990,7 +990,7 @@ function StillroomCheckin({
     .map((suggestion) => ideas.find((idea) => idea.title === suggestion.title)?.id)
     .filter((id): id is CopingIdeaId => Boolean(id));
   const recommendedIdeaIds = new Set<string>(
-    stepThreeAiReflection ? stepThreeAiIdeaIds : stepThreeRanking.recommendedIds,
+    stepThreeAiIdeaIds.length > 0 ? stepThreeAiIdeaIds : stepThreeRanking.recommendedIds,
   );
   const orderedIdeaIds = stepThreeAiReflection && stepThreeAiIdeaIds.length > 0
     ? [...stepThreeAiIdeaIds, ...stepThreeRanking.orderedIds.filter((id) => !stepThreeAiIdeaIds.includes(id))]
@@ -998,9 +998,17 @@ function StillroomCheckin({
   const orderedIdeas = orderedIdeaIds
     .map((id) => ideas.find((idea) => idea.id === id))
     .filter((idea): idea is Idea => Boolean(idea));
+  const matchedRecommendedIdeas = orderedIdeas.filter((idea) => recommendedIdeaIds.has(idea.id));
+  const recommendedIdeas = matchedRecommendedIdeas.length > 0 ? matchedRecommendedIdeas : orderedIdeas.slice(0, 3);
+  const recommendedIdeasSet = new Set(recommendedIdeas.map((idea) => idea.id));
   const ideaGroups = [
-    { id: "recommended", label: "Recommended:", items: orderedIdeas.slice(0, 3), offset: 0 },
-    { id: "alternatives", label: "potential alternatives", items: orderedIdeas.slice(3), offset: 3 },
+    { id: "recommended", label: "Recommended:", items: recommendedIdeas, offset: 0 },
+    {
+      id: "alternatives",
+      label: "potential alternatives",
+      items: orderedIdeas.filter((idea) => !recommendedIdeasSet.has(idea.id)),
+      offset: recommendedIdeas.length,
+    },
   ];
   useEffect(() => {
     if (showStepFour) {
@@ -1343,9 +1351,11 @@ function StillroomCheckin({
                     <span className="selfreg-step">03 <span>·</span> Explore ideas</span>
                     <h2 id="ideas-heading">{recommendedIdeaIds.size ? "Ideas that may fit" : "A few things you could try"}</h2>
                     <p>
-                      {stepThreeAiReflection
-                        ? "AI used your Step 1 and Step 2 answers to choose from these optional, source-reviewed ideas. Open one to read its source."
-                        : "These are optional ideas, not treatment. They are matched from your Step 1 and Step 2 answers on this page. Open one to read its source."}
+                      {stepThreeAiIdeaIds.length > 0
+                        ? "AI used your Step 1 and Step 2 answers and the catalog’s reviewed evidence notes to choose from these optional ideas. Each idea links to its sources."
+                        : stepThreeAiReflection
+                          ? "AI did not choose a specific idea. These optional ideas are simple matches from your Step 1 and Step 2 answers, with links to their sources."
+                          : "These optional ideas are ordered using your Step 1 and Step 2 answers. Each recommended idea links to the professional guidance or study behind it."}
                     </p>
                   </div>
                   <div className="selfreg-ideas-heading-actions">
@@ -1365,15 +1375,17 @@ function StillroomCheckin({
                 />
                 {recommendedIdeaIds.size > 0 && (
                   <p className="selfreg-idea-match-note" data-testid="text-idea-match-note">
-                    {stepThreeAiReflection
-                      ? "AI-selected ideas are shown first. The rest are ordered using your answers on this page. This is a simple guide, not a diagnosis."
-                      : "These first ideas are sorted from your Step 1 choices and Step 2 words on this page. This is a simple guide, not a diagnosis."}
+                    {stepThreeAiIdeaIds.length > 0
+                      ? "AI-selected ideas are shown first. Other options are listed separately. This is a simple guide, not a diagnosis."
+                      : stepThreeAiReflection
+                        ? "These ideas are matched from Step 1 and Step 2 on this page. AI did not select them. This is a simple guide, not a diagnosis."
+                        : "These ideas are matched from your Step 1 choices and Step 2 words on this page. This is a simple guide, not a diagnosis."}
                   </p>
                 )}
                 <details className="selfreg-idea-evidence">
                   <summary>About these sources</summary>
                   <p>{copingSafety.sourceNote}</p>
-                  <p>We checked the linked guidance when building this list. Without AI, Step 3 ideas are matched on this page. If you choose AI, it uses only your Step 1 choices and Step 2 answers to choose from the same fixed list. The separate AI reflection below is optional and does not choose these ideas or search the web live. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
+                  <p>We checked the linked guidance when building this list. Without AI, Step 3 ideas are matched on this page. If you choose AI, it uses your Step 1 choices and Step 2 answers plus the catalog’s reviewed evidence notes, safety notes, and citations. It does not browse source websites live. The separate AI reflection below is optional and does not choose these ideas. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
                   <p>Sources reviewed 19 November 2026. These app steps are adaptations, not tested treatments. No option is guaranteed to help or be safe for everyone.</p>
                 </details>
                 {ideaGroups.map((group) => (
@@ -1411,9 +1423,20 @@ function StillroomCheckin({
                               <span className="selfreg-idea-copy">
                                 <strong>{idea.title}</strong>
                                 <small>{idea.summary}</small>
+                                {group.id === "recommended" && idea.sources[0] && (
+                                  <span className="selfreg-idea-source" data-testid={`source-idea-${idea.id}`}>
+                                    <span>Source: </span>
+                                    <a href={idea.sources[0].url} target="_blank" rel="noreferrer">
+                                      {idea.sources[0].label}
+                                    </a>
+                                    {idea.sources.length > 1 && (
+                                      <span> · {idea.sources.length - 1} more in details</span>
+                                    )}
+                                  </span>
+                                )}
                                 {mayFit && (
                                   <span className="selfreg-idea-match" data-testid={`badge-idea-match-${idea.id}`}>
-                                    {stepThreeAiReflection ? "AI selected" : "May fit your answers"}
+                                    {stepThreeAiIdeaIds.includes(idea.id) ? "AI selected" : "May fit your answers"}
                                   </span>
                                 )}
                               </span>

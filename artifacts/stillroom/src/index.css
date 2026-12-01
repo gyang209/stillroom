@@ -306,6 +306,9 @@
 .selfreg-idea-copy { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
 .selfreg-idea-copy strong { font-size: 11px; font-weight: 600; }
 .selfreg-idea-copy small { color: #63796c; font-size: 9px; line-height: 1.35; }
+.selfreg-idea-source { color: #40564b; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.selfreg-idea-source a { color: #294d3d; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.selfreg-idea-source a:focus-visible { outline: 2px solid #315f50; outline-offset: 2px; }
 .selfreg-idea-match { width: fit-content; margin-top: 2px; padding: 2px 6px; border-radius: 3px; color: #315848; background: #e4ede1; font-size: 11px; font-weight: 600; line-height: 1.35; }
 .selfreg-idea-match-note { margin: 12px 0 0; color: #405f50; font-size: 13px; line-height: 1.5; }
 .selfreg-idea-evidence { margin-top: 12px; color: #405f50; font-size: 14px; line-height: 1.6; }
