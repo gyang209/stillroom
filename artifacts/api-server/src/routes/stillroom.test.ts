@@ -274,22 +274,31 @@ test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are record
   });
 });
 
-test("Step 3 AI requests can use Step 1 themes and return a clarification response", async () => {
+test("Step 3 AI requests clearly ask users to retry if either Step 2 answer is unreadable", async () => {
   const store = new MemoryStillroomStore();
   let receivedPurpose: string | undefined;
-  const baseUrl = await startTestServer(store, async (_narrative, _contexts, _strategies, _details, purpose) => {
+  const baseUrl = await startTestServer(store, async (_narrative, _contexts, _strategies, details, purpose) => {
     receivedPurpose = purpose;
+    assert.equal(details.feelings, "I feel scared.");
+    assert.equal(details.trigger, "asdf qwer 123");
     return JSON.stringify({
-      summary: "I'm sorry, I couldn't understand your answer. Could you try describing it in different words?",
-      strategyIds: [],
+      summary: "Here is an idea that may help.",
+      strategyIds: ["grounding"],
+      needsClarification: true,
     });
   });
 
-  const response = await reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {}, "step_three_suggestions");
+  const response = await reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {
+    feelings: "I feel scared.",
+    trigger: "asdf qwer 123",
+  }, "step_three_suggestions");
   const body = await response.json() as { reflection: { summary: string; ideas: unknown[] } };
   assert.equal(response.status, 200);
   assert.equal(receivedPurpose, "step_three_suggestions");
-  assert.match(body.reflection.summary, /couldn't understand your answer/i);
+  assert.equal(
+    body.reflection.summary,
+    "I couldn't read or understand one of your Step 2 answers. Please go back and try again, or leave that answer blank if you are not sure.",
+  );
   assert.deepEqual(body.reflection.ideas, []);
   assert.equal(JSON.parse(store.allRecords()[0]!.input).purpose, "step_three_suggestions");
 });

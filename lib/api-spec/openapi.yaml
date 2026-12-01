@@ -201,6 +201,8 @@ components:
           type: string
           minLength: 1
           maxLength: 360
+        needsClarification:
+          type: boolean
         strategyIds:
           type: array
           maxItems: 3

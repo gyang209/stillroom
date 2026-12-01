@@ -13,6 +13,7 @@ export interface StillroomModelReflection {
      * @maxLength 360
      */
   summary: string;
+  needsClarification?: boolean;
   /** @maxItems 3 */
   strategyIds: StillroomModelReflectionStrategyIdsItem[];
 }
