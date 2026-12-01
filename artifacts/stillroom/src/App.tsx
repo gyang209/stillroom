@@ -397,7 +397,7 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
         <section>
           <h3>How to delete data</h3>
           <p><strong>Diary:</strong> Open My diary. Select the trash icon by an entry, then confirm. To erase all diary entries, clear this site’s data in your browser settings. Download a backup first if you want to keep them.</p>
-          <p className="sr-privacy-dialog-warning"><strong>You cannot delete AI records in the app.</strong> Clearing browser cookies does not erase records from Stillroom’s database. Your diary is still only in this browser and does not move with your account.</p>
+          <p className="sr-privacy-dialog-warning"><strong>AI records:</strong> While signed in, open AI records to delete one record or clear all records linked to your account. This removes the saved request, reply, date, and any usage estimate attached to those records from Stillroom’s database. It does not remove information OpenAI may retain under its own policies. Clearing browser cookies alone does not delete these records. Your diary remains only in this browser and is not affected.</p>
         </section>
         <p className="sr-privacy-dialog-reminder">Only share what you want OpenAI to see. Do not include names or private details.</p>
       </div>
@@ -2039,6 +2039,10 @@ function RecordsView({
   const [remainingRequests, setRemainingRequests] = useState(5);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [recordToDelete, setRecordToDelete] = useState<number | null>(null);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const { user, isLoaded: authLoaded } = useUser();
   const accountId = user?.id;
   const { usage: monthlyUsage, error: monthlyUsageError } = useMonthlyUsage();
@@ -2063,7 +2067,43 @@ function RecordsView({
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [accountId, authLoaded]);
+  }, [accountId, authLoaded, refreshVersion]);
+
+  const deleteRecord = async (id: number) => {
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/stillroom/records/${id}`, { method: "DELETE" });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(payload?.error ?? "This AI record could not be deleted. Please try again.");
+      }
+      setRecordToDelete(null);
+      setRefreshVersion((version) => version + 1);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "This AI record could not be deleted. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const deleteAllRecords = async () => {
+    setDeleting(true);
+    setError("");
+    try {
+      const response = await fetch("/api/stillroom/records", { method: "DELETE" });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(payload?.error ?? "Your AI records could not be deleted. Please try again.");
+      }
+      setConfirmDeleteAll(false);
+      setRefreshVersion((version) => version + 1);
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "Your AI records could not be deleted. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const readableInput = (raw: string) => {
     try {
@@ -2130,9 +2170,26 @@ function RecordsView({
         <section className="sr-records-privacy" role="note" data-testid="notice-records-privacy">
           <ShieldCheck size={18} />
           <p><strong>{accountId ? "These records are linked to your account." : "These records are linked to this browser."}</strong> Stillroom saves each AI request, reply, and date. {accountId
-            ? "Only this signed-in account can load its records in the app."
-            : "When you sign in, this browser’s unclaimed records are linked to your account."} Clearing browser cookies does not delete saved records. Your diary stays only in this browser.</p>
+            ? "Only this signed-in account can load its records in the app. Delete one record or clear all account records here."
+            : "When you sign in, this browser’s unclaimed records are linked to your account. Sign in to manage or delete account records."} Clearing browser cookies does not delete saved records. Your diary stays only in this browser.</p>
         </section>
+        {accountId && (
+          <section className="sr-records-bulk-delete" aria-label="Delete account AI records">
+            {confirmDeleteAll ? (
+              <div className="sr-records-delete-confirm" role="group" aria-label="Confirm deletion of all account AI records">
+                <p>This permanently deletes all AI records linked to your account from Stillroom. Your diary is not affected.</p>
+                <button type="button" onClick={deleteAllRecords} disabled={deleting} data-testid="button-confirm-delete-all-records">
+                  {deleting ? "Deleting…" : "Delete all records"}
+                </button>
+                <button type="button" onClick={() => setConfirmDeleteAll(false)} disabled={deleting} data-testid="button-cancel-delete-all-records">Keep records</button>
+              </div>
+            ) : (
+              <button type="button" onClick={() => setConfirmDeleteAll(true)} data-testid="button-delete-all-records">
+                <Trash2 size={15} /> Delete all my AI records
+              </button>
+            )}
+          </section>
+        )}
         {error && <div className="diary-error" role="alert" data-testid="status-records-error"><AlertTriangle size={17} /><p>{error}</p></div>}
         {loading ? (
           <div className="diary-loading" aria-label="Loading AI records"><span /><span /><span /></div>
@@ -2151,7 +2208,21 @@ function RecordsView({
                       {record.isSample ? "Made-up example" : `Your record · ${record.status}`}
                     </span>
                     <time dateTime={record.createdAt}>{new Date(record.createdAt).toLocaleString()}</time>
+                    {accountId && !record.isSample && (
+                      <button type="button" className="sr-record-delete" onClick={() => setRecordToDelete(recordToDelete === record.id ? null : record.id)} disabled={deleting} aria-label={`Delete AI record from ${new Date(record.createdAt).toLocaleString()}`} data-testid={`button-delete-ai-record-${record.id}`}>
+                        <Trash2 size={15} /> Delete
+                      </button>
+                    )}
                   </div>
+                  {recordToDelete === record.id && (
+                    <div className="sr-record-delete-confirm" role="group" aria-label="Confirm AI record deletion" data-testid={`confirm-delete-ai-record-${record.id}`}>
+                      <p>Delete this saved request and reply from Stillroom? This cannot be undone.</p>
+                      <button type="button" onClick={() => void deleteRecord(record.id)} disabled={deleting} data-testid={`button-confirm-delete-ai-record-${record.id}`}>
+                        {deleting ? "Deleting…" : "Delete record"}
+                      </button>
+                      <button type="button" onClick={() => setRecordToDelete(null)} disabled={deleting} data-testid={`button-cancel-delete-ai-record-${record.id}`}>Keep it</button>
+                    </div>
+                  )}
                   <div className="sr-record-section"><strong>You sent</strong><p>{readableInput(record.input)}</p></div>
                   <div className="sr-record-section">
                     <strong>AI reply</strong>

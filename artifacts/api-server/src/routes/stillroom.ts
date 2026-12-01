@@ -346,6 +346,40 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
     }));
   });
 
+  router.delete("/stillroom/records", async (req, res): Promise<void> => {
+    const userId = options.getUserId ? options.getUserId(req) : getAuth(req).userId ?? null;
+    if (!userId) {
+      res.status(401).json({ error: "Sign in to delete your AI records." });
+      return;
+    }
+
+    const deleted = await store.deleteAllRecords(userId);
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ deleted });
+  });
+
+  router.delete("/stillroom/records/:id", async (req, res): Promise<void> => {
+    const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+    const id = Number(rawId);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      res.status(400).json({ error: "Record ID must be a positive integer." });
+      return;
+    }
+
+    const userId = options.getUserId ? options.getUserId(req) : getAuth(req).userId ?? null;
+    if (!userId) {
+      res.status(401).json({ error: "Sign in to delete your AI records." });
+      return;
+    }
+
+    const deleted = await store.deleteRecord(id, userId);
+    if (!deleted) {
+      res.status(404).json({ error: "AI record not found." });
+      return;
+    }
+    res.status(204).end();
+  });
+
   return router;
 }
 

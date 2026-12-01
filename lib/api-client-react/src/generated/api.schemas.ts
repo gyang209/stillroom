@@ -163,6 +163,11 @@ export interface StillroomRecordsResponse {
   hourlyLimit: number;
 }
 
+export interface DeleteStillroomRecordsResponse {
+  /** @minimum 0 */
+  deleted: number;
+}
+
 export type StillroomMonthlyUsageResponseSource = typeof StillroomMonthlyUsageResponseSource[keyof typeof StillroomMonthlyUsageResponseSource];
 
 

@@ -7,6 +7,7 @@
  */
 
 export * from './apiError';
+export * from './deleteStillroomRecordsResponse';
 export * from './healthStatus';
 export * from './stillroomIdea';
 export * from './stillroomModelReflection';

@@ -127,6 +127,31 @@ export const ListStillroomRecordsResponse = zod.object({
 
 
 /**
+ * @summary Delete all AI records owned by the signed-in account
+ */
+export const deleteAllStillroomRecordsResponseDeletedMin = 0;
+
+
+
+export const DeleteAllStillroomRecordsResponse = zod.object({
+  "deleted": zod.number().int().min(deleteAllStillroomRecordsResponseDeletedMin)
+})
+
+
+/**
+ * @summary Delete one AI record owned by the signed-in account
+ */
+
+
+
+export const DeleteStillroomRecordParams = zod.object({
+  "id": zod.coerce.number().int().min(1)
+})
+
+export const DeleteStillroomRecordResponse = zod.void()
+
+
+/**
  * @summary Get Stillroom's estimated OpenAI usage for the current UTC month
  */
 export const GetStillroomMonthlyUsageResponse = zod.object({

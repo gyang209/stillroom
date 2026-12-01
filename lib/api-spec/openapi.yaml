@@ -74,6 +74,56 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/StillroomRecordsResponse"
+    delete:
+      operationId: deleteAllStillroomRecords
+      tags: [stillroom]
+      summary: Delete all AI records owned by the signed-in account
+      responses:
+        "200":
+          description: Number of account-owned records deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteStillroomRecordsResponse"
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /stillroom/records/{id}:
+    delete:
+      operationId: deleteStillroomRecord
+      tags: [stillroom]
+      summary: Delete one AI record owned by the signed-in account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "204":
+          description: Record deleted
+        "400":
+          description: Invalid record ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Record not found for this account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /stillroom/usage:
     get:
       operationId: getStillroomMonthlyUsage
@@ -255,6 +305,13 @@ components:
         hourlyLimit:
           type: integer
       required: [records, remainingRequests, hourlyLimit]
+    DeleteStillroomRecordsResponse:
+      type: object
+      properties:
+        deleted:
+          type: integer
+          minimum: 0
+      required: [deleted]
     StillroomMonthlyUsageResponse:
       type: object
       properties:

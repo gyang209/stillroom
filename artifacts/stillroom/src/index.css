@@ -658,6 +658,14 @@
 .sr-record-idea b { color: #395b49; font-size: 10px; }
 .sr-record-idea p { margin: 4px 0; color: #4e6658; font-size: 10px; line-height: 1.5; }
 .sr-record-idea small { color: #78877b; font-size: 9px; }
+.sr-record-delete, .sr-records-bulk-delete > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 6px 10px; border: 1px solid #c28d75; border-radius: 4px; color: #71372e; background: #fff9f3; cursor: pointer; font-size: 11px; }
+.sr-record-delete:hover, .sr-records-bulk-delete > button:hover { background: #fbf0e9; }
+.sr-records-bulk-delete { display: flex; justify-content: flex-end; margin: 10px 0; }
+.sr-record-delete-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; padding: 12px; border: 1px solid #e1b6a1; border-radius: 4px; background: #fbf0e9; }
+.sr-record-delete-confirm p { flex: 1 1 100%; margin: 0; color: #70493d; font-size: 11px; line-height: 1.5; }
+.sr-record-delete-confirm button { min-height: 32px; padding: 6px 10px; border: 1px solid #c28d75; border-radius: 4px; color: #71372e; background: #fff9f3; cursor: pointer; font-size: 11px; }
+.sr-record-delete-confirm button:first-of-type { color: white; background: #8e4939; }
+.sr-record-delete:disabled, .sr-record-delete-confirm button:disabled { opacity: .6; cursor: wait; }
 .sr-monthly-budget { margin: 14px 0 18px; padding: 13px 15px; border: 1px solid #d4dfd0; border-radius: 5px; background: #f1f5ed; }
 .sr-monthly-budget-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sr-monthly-budget-heading > div { display: grid; gap: 4px; }

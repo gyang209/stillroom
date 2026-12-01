@@ -116,8 +116,38 @@ class MemoryStillroomStore implements StillroomStore {
     };
   }
 
+  async deleteRecord(id: number, userId: string): Promise<boolean> {
+    const index = this.records.findIndex(
+      (record) => record.id === id && record.clerkUserId === userId && !record.isSample,
+    );
+    if (index < 0) return false;
+    this.records.splice(index, 1);
+    return true;
+  }
+
+  async deleteAllRecords(userId: string): Promise<number> {
+    const before = this.records.length;
+    this.records = this.records.filter((record) => record.clerkUserId !== userId || record.isSample);
+    return before - this.records.length;
+  }
+
   allRecords(): StoredRecord[] {
     return this.records;
+  }
+
+  addSampleRecord(userId: string): number {
+    const id = this.nextId++;
+    this.records.push({
+      id,
+      sessionHash: "sample",
+      clerkUserId: userId,
+      input: "Made-up example",
+      output: { message: "Example record." },
+      status: "succeeded",
+      isSample: true,
+      createdAt: new Date(),
+    });
+    return id;
   }
 }
 
@@ -562,6 +592,68 @@ test("signed-in accounts see their own records across browsers and claim current
   });
   const signedOutBody = await signedOutRecords.json() as { records: Array<{ input: string }> };
   assert.equal(signedOutBody.records.length, 0);
+});
+
+test("signed-in users can delete only their own AI record", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A private reflection.",
+    strategyIds: [],
+  }));
+  await reflect(baseUrl, "browser-a", "Account A record", [], [], {}, "reflection", "account-a");
+  await reflect(baseUrl, "browser-b", "Account B record", [], [], {}, "reflection", "account-b");
+  const [recordA, recordB] = store.allRecords();
+  assert.ok(recordA && recordB);
+
+  const wrongOwner = await fetch(`${baseUrl}/stillroom/records/${recordA.id}`, {
+    method: "DELETE",
+    headers: { "x-test-user": "account-b" },
+  });
+  assert.equal(wrongOwner.status, 404);
+  assert.equal(store.allRecords().length, 2);
+
+  const deleteOwn = await fetch(`${baseUrl}/stillroom/records/${recordA.id}`, {
+    method: "DELETE",
+    headers: { "x-test-user": "account-a" },
+  });
+  assert.equal(deleteOwn.status, 204);
+  assert.deepEqual(store.allRecords().map((record) => record.id), [recordB.id]);
+});
+
+test("signed-in users can clear all and only their own AI records", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A private reflection.",
+    strategyIds: [],
+  }));
+  await reflect(baseUrl, "browser-a", "Account A record one", [], [], {}, "reflection", "account-a");
+  await reflect(baseUrl, "browser-a", "Account A record two", [], [], {}, "reflection", "account-a");
+  await reflect(baseUrl, "browser-b", "Account B record", [], [], {}, "reflection", "account-b");
+  const sampleId = store.addSampleRecord("account-a");
+
+  const response = await fetch(`${baseUrl}/stillroom/records`, {
+    method: "DELETE",
+    headers: { "x-test-user": "account-a" },
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { deleted: 2 });
+  assert.deepEqual(store.allRecords().map((record) => record.id), [3, sampleId]);
+});
+
+test("anonymous visitors cannot delete AI records", async () => {
+  const store = new MemoryStillroomStore();
+  const baseUrl = await startTestServer(store, async () => JSON.stringify({
+    summary: "A private reflection.",
+    strategyIds: [],
+  }));
+  await reflect(baseUrl, "browser-a");
+  const id = store.allRecords()[0]!.id;
+
+  const deleteOne = await fetch(`${baseUrl}/stillroom/records/${id}`, { method: "DELETE" });
+  const deleteAll = await fetch(`${baseUrl}/stillroom/records`, { method: "DELETE" });
+  assert.equal(deleteOne.status, 401);
+  assert.equal(deleteAll.status, 401);
+  assert.equal(store.allRecords().length, 1);
 });
 
 test("monthly usage estimates sum token costs across visitor sessions", async () => {

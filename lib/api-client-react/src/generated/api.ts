@@ -21,6 +21,7 @@ import type {
 
 import type {
   ApiError,
+  DeleteStillroomRecordsResponse,
   HealthStatus,
   StillroomMonthlyUsageResponse,
   StillroomRecordsResponse,
@@ -297,6 +298,154 @@ export function useListStillroomRecords<TData = Awaited<ReturnType<typeof listSt
 
 
 
+
+export const getDeleteAllStillroomRecordsUrl = () => {
+
+
+
+
+  return `/api/stillroom/records`
+}
+
+/**
+ * @summary Delete all AI records owned by the signed-in account
+ */
+export const deleteAllStillroomRecords = async ( options?: Parameters<typeof customFetch>[1]): Promise<DeleteStillroomRecordsResponse> => {
+
+  return customFetch<DeleteStillroomRecordsResponse>(getDeleteAllStillroomRecordsUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteAllStillroomRecordsMutationKey = () => ['deleteAllStillroomRecords'] as const;
+
+export const getDeleteAllStillroomRecordsMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllStillroomRecords>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAllStillroomRecords>>, TError,void, TContext> => {
+
+const mutationKey = getDeleteAllStillroomRecordsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAllStillroomRecords>>, void> = () => {
+
+
+          return  deleteAllStillroomRecords(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAllStillroomRecordsMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAllStillroomRecords>>>
+
+    export type DeleteAllStillroomRecordsMutationError = ErrorType<ApiError>
+
+
+    /**
+ * @summary Delete all AI records owned by the signed-in account
+ */
+export const useDeleteAllStillroomRecords = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAllStillroomRecords>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAllStillroomRecords>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteAllStillroomRecordsMutationOptions(options));
+    }
+
+export const getDeleteStillroomRecordUrl = (id: number,) => {
+
+
+
+
+  return `/api/stillroom/records/${id}`
+}
+
+/**
+ * @summary Delete one AI record owned by the signed-in account
+ */
+export const deleteStillroomRecord = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteStillroomRecordUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteStillroomRecordMutationKey = () => ['deleteStillroomRecord'] as const;
+
+export const getDeleteStillroomRecordMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteStillroomRecord>>, TError,DeleteStillroomRecordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteStillroomRecord>>, TError,DeleteStillroomRecordMutationVariables, TContext> => {
+
+const mutationKey = getDeleteStillroomRecordMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteStillroomRecord>>, DeleteStillroomRecordMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteStillroomRecord(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteStillroomRecordMutationResult = NonNullable<Awaited<ReturnType<typeof deleteStillroomRecord>>>
+
+    export type DeleteStillroomRecordMutationError = ErrorType<ApiError>
+    export type DeleteStillroomRecordMutationVariables = {id: number}
+
+    /**
+ * @summary Delete one AI record owned by the signed-in account
+ */
+export const useDeleteStillroomRecord = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteStillroomRecord>>, TError,DeleteStillroomRecordMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteStillroomRecord>>,
+        TError,
+        DeleteStillroomRecordMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteStillroomRecordMutationOptions(options));
+    }
 
 export const getGetStillroomMonthlyUsageUrl = () => {
 

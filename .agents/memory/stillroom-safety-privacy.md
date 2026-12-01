@@ -21,6 +21,12 @@ AI records may follow a signed-in account, but diary entries remain browser-only
 
 **How to apply:** Preserve account ownership checks for AI records, explain that previous browser records are linked after sign-in, and never imply that sign-in syncs the diary.
 
+Deleting an AI record from Stillroom removes the app's saved request, reply, date, and attached usage estimate; it cannot promise deletion of data OpenAI may retain.
+
+**Why:** Stillroom and its AI provider store and control data separately.
+
+**How to apply:** Keep deletion confirmations and privacy notices clear that in-app deletion applies to Stillroom's database and does not guarantee provider-side deletion.
+
 ## AI usage budget framing
 
 Show a $5 monthly app-side usage estimate, not an OpenAI account balance or provider-enforced spend cap. It excludes other OpenAI account usage and older requests without token data.
