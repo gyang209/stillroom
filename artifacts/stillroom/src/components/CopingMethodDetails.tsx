@@ -1,7 +1,14 @@
 import type { StillroomIdea } from "@workspace/api-client-react";
+import { OptionalBreakTimer } from "./OptionalBreakTimer";
 
 // Optional metadata keeps earlier saved AI replies readable.
-export function CopingMethodDetails({ idea }: { idea: StillroomIdea }) {
+export function CopingMethodDetails({
+  idea,
+  showPauseTimer = false,
+}: {
+  idea: StillroomIdea;
+  showPauseTimer?: boolean;
+}) {
   return (
     <div className="sr-method-details">
       {idea.steps?.length ? (
@@ -9,6 +16,7 @@ export function CopingMethodDetails({ idea }: { idea: StillroomIdea }) {
           {idea.steps.map((step, index) => <li key={index}>{step}</li>)}
         </ol>
       ) : <p>{idea.suggestion}</p>}
+      {showPauseTimer && <OptionalBreakTimer />}
       {idea.safetyNote && (
         <p className="sr-method-safety" role="note"><strong>Stop or skip:</strong> {idea.safetyNote}</p>
       )}

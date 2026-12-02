@@ -468,10 +468,23 @@
 .selfreg-pause-button.is-primary { border-color: var(--sr-green); color: #fbfaf5; background: var(--sr-green); }
 .selfreg-pause-button.is-primary:hover { background: var(--sr-green-deep); }
 .selfreg-pause-stop { min-height: 28px; padding: 4px 8px; border-color: transparent; color: #63796c; font-size: 9px; }
+.sr-break-timer { margin: 12px 0; padding: 12px; border: 1px solid #cbd9c9; border-radius: 4px; background: #f5f7f2; }
+.sr-break-timer h4 { margin: 0 0 4px; color: var(--sr-ink); font-size: 13px; }
+.sr-break-timer > p { margin: 0; color: #536f62; font-size: 12px; line-height: 1.5; }
+.sr-break-timer-options { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+.sr-break-timer-options button, .sr-break-timer-running button { min-height: 40px; padding: 7px 11px; border: 1px solid #a9bca9; border-radius: 4px; color: var(--sr-green); background: #fffdf8; font-size: 12px; font-weight: 600; cursor: pointer; }
+.sr-break-timer-options button:hover, .sr-break-timer-running button:hover { background: #e5ede2; }
+.sr-break-timer-options button:disabled { opacity: .6; cursor: not-allowed; }
+.sr-break-timer-running { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: #435f52; font-size: 12px; }
+.sr-break-timer-running output { color: var(--sr-ink); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sr-break-timer-running button { margin-left: auto; }
+.sr-break-timer .sr-break-timer-finished { margin-top: 8px; color: #34564b; font-weight: 600; }
 @media (max-width: 480px) {
   .selfreg-guided-pause { padding: 11px; }
   .selfreg-pause-actions { align-items: stretch; }
   .selfreg-pause-actions .selfreg-pause-button { flex: 1; }
+  .sr-break-timer-running { flex-wrap: wrap; }
+  .sr-break-timer-running button { margin-left: 0; }
 }
 .diary-error { display: flex; align-items: center; gap: 10px; margin: 0 0 15px; padding: 12px 14px; border: 1px solid #d49a82; border-radius: 4px; background: #fbede5; color: #71372e; }
 .diary-error > svg { flex: 0 0 auto; }

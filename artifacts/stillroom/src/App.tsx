@@ -795,7 +795,10 @@ function AiReflectionPanel({
               {reflection.ideas.map((idea, index) => (
                 <article className="sr-ai-idea" key={`${idea.title}-${index}`}>
                   <strong>{idea.title}</strong>
-              <CopingMethodDetails idea={idea} />
+              <CopingMethodDetails
+                idea={idea}
+                showPauseTimer={idea.title === "Take a short break" || idea.title === "Change one source of glare"}
+              />
                 </article>
               ))}
             </div>
@@ -1548,7 +1551,10 @@ function StillroomCheckin({
                                 </button>
                               </div>
                               <h3 className="selfreg-active-idea-title">{idea.title}</h3>
-                              <CopingMethodDetails idea={toReflectionIdea(idea)} />
+                              <CopingMethodDetails
+                                idea={toReflectionIdea(idea)}
+                                showPauseTimer={idea.id === "pause" || idea.id === "light"}
+                              />
                               {idea.id === "pause" && <GuidedPause />}
                               <button
                                 className={`selfreg-try-button${ideaDone ? " is-done" : ""}`}
