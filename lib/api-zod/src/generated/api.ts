@@ -122,7 +122,10 @@ export const ListStillroomRecordsResponse = zod.object({
   "createdAt": zod.coerce.date()
 })),
   "remainingRequests": zod.number().int(),
-  "hourlyLimit": zod.number().int()
+  "hourlyLimit": zod.number().int(),
+  "stepThreeRemainingRequests": zod.number().int(),
+  "reflectionRemainingRequests": zod.number().int(),
+  "hourlyLimitPerTool": zod.number().int()
 })
 
 
@@ -135,6 +138,18 @@ export const deleteAllStillroomRecordsResponseDeletedMin = 0;
 
 export const DeleteAllStillroomRecordsResponse = zod.object({
   "deleted": zod.number().int().min(deleteAllStillroomRecordsResponseDeletedMin)
+})
+
+
+/**
+ * @summary Get this browser session's remaining AI requests by tool
+ */
+export const GetStillroomRequestLimitsResponse = zod.object({
+  "stepThreeRemainingRequests": zod.number().int(),
+  "reflectionRemainingRequests": zod.number().int(),
+  "hourlyLimitPerTool": zod.number().int(),
+  "stepThreeNextResetAt": zod.coerce.date().nullable().describe('When Step 3 turns become available again. Exhausted limits reset in full.'),
+  "reflectionNextResetAt": zod.coerce.date().nullable().describe('When AI reflection turns become available again. Exhausted limits reset in full.')
 })
 
 

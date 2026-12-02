@@ -5,6 +5,7 @@ import {
   CreateStillroomReflectionBody,
   CreateStillroomReflectionResponse,
   GetStillroomMonthlyUsageResponse,
+  GetStillroomRequestLimitsResponse,
   ListStillroomRecordsResponse,
   ExportStillroomRecordsResponse,
   type StillroomSelectedStrategy,
@@ -20,8 +21,9 @@ import {
 } from "@workspace/stillroom-content";
 import {
   createDrizzleStillroomStore,
-  STILLROOM_HOURLY_LIMIT,
+  STILLROOM_HOURLY_LIMIT_PER_TOOL,
   type StillroomUsageEstimate,
+  type StillroomRequestPurpose,
   type StillroomStore,
 } from "./stillroom-store";
 
@@ -52,8 +54,6 @@ type StillroomCheckinDetails = {
   feelings: string;
   trigger: string;
 };
-type StillroomRequestPurpose = "step_three_suggestions" | "reflection";
-
 const RequestSchema = CreateStillroomReflectionBody.refine(
   (body) => body.consent && (
     [body.narrative, body.otherDetails ?? "", body.feelings ?? "", body.trigger ?? ""].some((value) => value.trim().length > 0) ||
@@ -303,10 +303,11 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
         hash,
         JSON.stringify({ narrative, ...checkinDetails, contexts, selectedStrategies, purpose }),
         new Date(),
+        purpose,
         userId,
       );
       if (!reservation.allowed) {
-        res.status(429).json({ error: "You have reached the limit for this hour, try again later" });
+        res.status(429).json({ error: "You have reached the limit for this AI tool this hour. Try again later." });
         return;
       }
 
@@ -329,7 +330,7 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
       res.setHeader("Cache-Control", "no-store");
       res.json(CreateStillroomReflectionResponse.parse({
         reflection,
-        remainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT - usedRequests),
+        remainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT_PER_TOOL - usedRequests),
       }));
     } catch (error) {
       if (logId !== undefined) {
@@ -366,15 +367,33 @@ export function createStillroomRouter(options: StillroomRouterOptions = {}): IRo
     const hash = sessionHash(req.stillroomVisitorId, options.sessionSecret);
     const userId = options.getUserId ? options.getUserId(req) : getAuth(req).userId ?? null;
     if (userId) await store.claimAnonymousRecords(hash, userId);
-    const { records, used } = await store.list(hash, new Date(), userId);
+    const { records, usage } = await store.list(hash, new Date(), userId);
+    const stepThreeRemainingRequests = Math.max(0, STILLROOM_HOURLY_LIMIT_PER_TOOL - usage.stepThreeUsed);
+    const reflectionRemainingRequests = Math.max(0, STILLROOM_HOURLY_LIMIT_PER_TOOL - usage.reflectionUsed);
     res.setHeader("Cache-Control", "no-store");
     res.json(ListStillroomRecordsResponse.parse({
       records: records.map((record) => ({
         ...record,
         output: record.output ?? { message: "Reflection is still processing." },
       })),
-      remainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT - used),
-      hourlyLimit: STILLROOM_HOURLY_LIMIT,
+      remainingRequests: stepThreeRemainingRequests + reflectionRemainingRequests,
+      hourlyLimit: STILLROOM_HOURLY_LIMIT_PER_TOOL * 2,
+      stepThreeRemainingRequests,
+      reflectionRemainingRequests,
+      hourlyLimitPerTool: STILLROOM_HOURLY_LIMIT_PER_TOOL,
+    }));
+  });
+
+  router.get("/stillroom/request-limits", async (req, res): Promise<void> => {
+    const hash = sessionHash(req.stillroomVisitorId, options.sessionSecret);
+    const usage = await store.hourlyUsage(hash, new Date());
+    res.setHeader("Cache-Control", "no-store");
+    res.json(GetStillroomRequestLimitsResponse.parse({
+      stepThreeRemainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT_PER_TOOL - usage.stepThreeUsed),
+      reflectionRemainingRequests: Math.max(0, STILLROOM_HOURLY_LIMIT_PER_TOOL - usage.reflectionUsed),
+      hourlyLimitPerTool: STILLROOM_HOURLY_LIMIT_PER_TOOL,
+      stepThreeNextResetAt: usage.stepThreeNextResetAt?.toISOString() ?? null,
+      reflectionNextResetAt: usage.reflectionNextResetAt?.toISOString() ?? null,
     }));
   });
 

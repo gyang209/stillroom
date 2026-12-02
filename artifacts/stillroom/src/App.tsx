@@ -53,10 +53,14 @@ import {
   type DiaryStrategy,
   type StrategyOutcome,
 } from "./lib/diary-storage";
+import { formatTurnCountdown, remainingTurnSeconds } from "./lib/ai-quota";
 import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
 import { formatCheckinSummary, formatSavedIdeas } from "./lib/checkin-diary";
 import { copingIdeas, copingSafety, toReflectionIdea, type CopingIdea, type CopingIdeaId } from "@workspace/stillroom-content";
-import type { StillroomReflection } from "@workspace/api-client-react";
+import type {
+  StillroomReflection,
+  StillroomRequestLimitsResponse,
+} from "@workspace/api-client-react";
 import { CopingMethodDetails } from "./components/CopingMethodDetails";
 import { DiarySavedDialog } from "./components/DiarySavedDialog";
 
@@ -90,14 +94,10 @@ type DisplayPreferences = {
   fewerVisuals: boolean;
 };
 
-type MonthlyUsage = {
-  source: "app_estimate";
-  model: string;
-  capUsd: number;
-  estimatedUsedUsd: number;
-  remainingUsd: number;
-  trackedRequests: number;
-};
+type RequestLimitCounts = Pick<
+  StillroomRequestLimitsResponse,
+  "stepThreeRemainingRequests" | "reflectionRemainingRequests" | "hourlyLimitPerTool"
+>;
 
 type IdeaOutcome = "not_tried" | "helped" | "did_not_help" | "unsure";
 type SelectedReflectionIdea = { id: string; title: string };
@@ -272,21 +272,31 @@ function DisplayPreferencesControl({
   );
 }
 
-function useMonthlyUsage() {
-  const [usage, setUsage] = useState<MonthlyUsage | null>(null);
+function useRequestLimits() {
+  const [limits, setLimits] = useState<StillroomRequestLimitsResponse | null>(null);
   const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch("/api/stillroom/usage", { cache: "no-store" });
-      const payload = await response.json().catch(() => ({})) as MonthlyUsage | { error?: string };
-      if (!response.ok || !("capUsd" in payload)) {
-        throw new Error("The monthly AI estimate could not be loaded.");
+      const response = await fetch("/api/stillroom/request-limits", { cache: "no-store" });
+      const payload = await response.json().catch(() => ({})) as Partial<StillroomRequestLimitsResponse>;
+      if (
+        !response.ok ||
+        typeof payload.stepThreeRemainingRequests !== "number" ||
+        typeof payload.reflectionRemainingRequests !== "number" ||
+        typeof payload.hourlyLimitPerTool !== "number" ||
+        (payload.stepThreeNextResetAt !== null &&
+          (typeof payload.stepThreeNextResetAt !== "string" || !Number.isFinite(Date.parse(payload.stepThreeNextResetAt)))) ||
+        (payload.reflectionNextResetAt !== null &&
+          (typeof payload.reflectionNextResetAt !== "string" || !Number.isFinite(Date.parse(payload.reflectionNextResetAt))))
+      ) {
+        throw new Error("AI request limits could not be loaded.");
       }
-      setUsage(payload);
+      setLimits(payload as StillroomRequestLimitsResponse);
       setError("");
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "The monthly AI estimate could not be loaded.");
+      setLimits(null);
+      setError(loadError instanceof Error ? loadError.message : "AI request limits could not be loaded.");
     }
   }, []);
 
@@ -294,55 +304,106 @@ function useMonthlyUsage() {
     void refresh();
   }, [refresh]);
 
-  return { usage, error, refresh };
+  return { limits, error, refresh };
 }
 
-function formatEstimateUsd(amount: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  }).format(amount);
+function useQuotaResetCountdown(resetAt: string | null, refresh: () => Promise<void>) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const resetTime = resetAt ? Date.parse(resetAt) : Number.NaN;
+  const secondsRemaining = remainingTurnSeconds(resetAt, nowMs);
+
+  useEffect(() => {
+    setNowMs(Date.now());
+    if (!Number.isFinite(resetTime)) return;
+    const interval = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [resetTime]);
+
+  useEffect(() => {
+    if (!resetAt || secondsRemaining !== 0) return;
+    void refresh();
+    const retry = window.setInterval(() => void refresh(), 10_000);
+    return () => window.clearInterval(retry);
+  }, [refresh, resetAt, secondsRemaining]);
+
+  return secondsRemaining;
 }
 
-function MonthlySpendMeter({ usage, error }: { usage: MonthlyUsage | null; error: string }) {
-  if (!usage) {
-    return (
-      <section className="sr-monthly-budget" aria-label="Monthly OpenAI estimate" data-testid="panel-monthly-budget">
-          <strong>Monthly AI estimate</strong>
-        <p>{error || "Loading this month’s estimated usage…"}</p>
-      </section>
-    );
-  }
-
-  const percentUsed = Math.min(100, Math.max(0, (usage.estimatedUsedUsd / usage.capUsd) * 100));
+function AiQuotaStatus({
+  remaining,
+  limit,
+  secondsRemaining,
+  error,
+  testId,
+}: {
+  remaining: number | null;
+  limit: number;
+  secondsRemaining: number | null;
+  error: string;
+  testId: string;
+}) {
+  const statusText = remaining === null
+    ? error || "Checking turns…"
+    : secondsRemaining === null
+      ? "Ready"
+      : `${remaining === 0 ? "Full reset" : "Next turn"} in ${formatTurnCountdown(secondsRemaining)}`;
   return (
-    <section className="sr-monthly-budget" aria-label="Monthly OpenAI estimate" data-testid="panel-monthly-budget">
-      <div className="sr-monthly-budget-heading">
-        <div>
-          <strong>Monthly AI estimate: {formatEstimateUsd(usage.capUsd)}</strong>
-          <span>{formatEstimateUsd(usage.remainingUsd)} left this month</span>
-        </div>
-        <b>{formatEstimateUsd(usage.estimatedUsedUsd)} used</b>
-      </div>
-      <div
-        className="sr-monthly-budget-track"
-        role="progressbar"
-        aria-label="Estimated Stillroom OpenAI usage this month"
-        aria-valuemin={0}
-        aria-valuemax={usage.capUsd}
-        aria-valuenow={Math.min(usage.capUsd, usage.estimatedUsedUsd)}
-        aria-valuetext={`${formatEstimateUsd(usage.remainingUsd)} estimated remaining of ${formatEstimateUsd(usage.capUsd)}`}
-        data-testid="progress-monthly-budget"
-      >
-        <span style={{ width: `${percentUsed}%` }} />
-      </div>
-      <p>
-        Estimate from {usage.trackedRequests} tracked AI requests this month. It does not include other OpenAI use or stop charges.{" "}
-        <a href="https://developers.openai.com/api/docs/models/gpt-5-nano" target="_blank" rel="noreferrer">How this is estimated</a>
-      </p>
-    </section>
+    <div
+      className="sr-ai-quota-status"
+      role="group"
+      aria-label={remaining === null ? "AI turn count unavailable" : `${remaining} of ${limit} AI turns left. ${statusText}.`}
+      data-testid={testId}
+    >
+      <strong>{remaining === null ? `—/${limit} turns left` : `${remaining}/${limit} turns left`}</strong>
+      <span>{statusText}</span>
+    </div>
+  );
+}
+
+function AiQuotaLimitDialog({
+  open,
+  secondsRemaining,
+  titleId,
+  onClose,
+}: {
+  open: boolean;
+  secondsRemaining: number | null;
+  titleId: string;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="sr-turn-limit-dialog"
+      aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      data-testid={`dialog-${titleId}`}
+    >
+      <span className="selfreg-overline"><span className="selfreg-overline-line" />Take a pause</span>
+      <h2 id={titleId}>You’ve used your turns</h2>
+      {secondsRemaining === null ? (
+        <p>Sorry! You've used all the turns. Take a small break. The timer could not be loaded, so please try again shortly.</p>
+      ) : (
+        <>
+          <p>
+            Sorry! You've used all the turns. Take a small break and come back in{" "}
+            <strong>{formatTurnCountdown(secondsRemaining)}</strong>.
+          </p>
+          <p className="sr-turn-limit-note">All five turns will be available when the timer ends.</p>
+        </>
+      )}
+      <button className="selfreg-primary-button" type="button" onClick={onClose} data-testid="button-close-turn-limit">
+        Okay
+      </button>
+    </dialog>
   );
 }
 
@@ -393,8 +454,8 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
             : "Your records are linked to this browser until you sign in. When you open AI records or send an AI request while signed in, this browser’s unclaimed records are linked to your account. Other visitors cannot see your account’s records. People with access to Stillroom’s database may see saved requests and replies."} OpenAI processes what you send. Made-up examples are marked.</p>
         </section>
         <section>
-          <h3>Monthly AI estimate</h3>
-          <p>The meter shows an estimate up to $5 each month. Everyone can see the total left, but not other people’s requests or records. It may miss older requests and other OpenAI use. It does not stop charges.</p>
+          <h3>AI turns</h3>
+          <p>Each AI tool allows up to five requests per hour in this browser. If you use all five, the full limit resets when the timer ends. Each tool has its own timer and count.</p>
         </section>
         <section>
           <h3>How to delete data</h3>
@@ -513,6 +574,9 @@ function AiReflectionPanel({
   onOpenRecords,
   onDiarySnapshotChange,
   diarySaveControls,
+  requestLimits,
+  requestLimitsError,
+  refreshRequestLimits,
 }: {
   selectedContexts: string[];
   selectedIdeas: SelectedReflectionIdea[];
@@ -522,13 +586,16 @@ function AiReflectionPanel({
   onOpenRecords: () => void;
   onDiarySnapshotChange: (snapshot: string | null) => void;
   diarySaveControls: ReactNode;
+  requestLimits: StillroomRequestLimitsResponse | null;
+  requestLimitsError: string;
+  refreshRequestLimits: () => Promise<void>;
 }) {
   const [narrative, setNarrative] = useState("");
   const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [reflection, setReflection] = useState<AiReflection | null>(null);
-  const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
+  const [limitDialogOpen, setLimitDialogOpen] = useState(false);
   const [ideaFeedback, setIdeaFeedback] = useState<Record<string, { outcome: IdeaOutcome; reflection: string }>>({});
   const [submittedRequest, setSubmittedRequest] = useState<{
     narrative: string;
@@ -538,7 +605,15 @@ function AiReflectionPanel({
     contexts: string[];
     selectedStrategies: ReflectionSnapshotIdea[];
   } | null>(null);
-  const { usage: monthlyUsage, error: monthlyUsageError, refresh: refreshMonthlyUsage } = useMonthlyUsage();
+  const reflectionSecondsRemaining = useQuotaResetCountdown(
+    requestLimits?.reflectionNextResetAt ?? null,
+    refreshRequestLimits,
+  );
+  useEffect(() => {
+    if (requestLimits?.reflectionRemainingRequests !== undefined && requestLimits.reflectionRemainingRequests > 0) {
+      setLimitDialogOpen(false);
+    }
+  }, [requestLimits?.reflectionRemainingRequests]);
   const selectedIdeaTitles = submittedRequest?.selectedStrategies.map((idea) => idea.title) ?? [];
   const hasCheckinDetails = Boolean(otherDetails.trim() || feelings.trim() || trigger.trim());
   const diaryInputKey = JSON.stringify([narrative, otherDetails, feelings, trigger, selectedContexts, selectedIdeas, ideaFeedback]);
@@ -579,6 +654,10 @@ function AiReflectionPanel({
 
   const createReflection = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (requestLimits?.reflectionRemainingRequests === 0) {
+      setLimitDialogOpen(true);
+      return;
+    }
     const submittedInputKey = diaryInputKey;
     setError("");
     setReflection(null);
@@ -619,8 +698,11 @@ function AiReflectionPanel({
       const payload = await response.json().catch(() => ({})) as {
         error?: string;
         reflection?: AiReflection;
-        remainingRequests?: number;
       };
+      if (response.status === 429) {
+        setLimitDialogOpen(true);
+        return;
+      }
       if (!response.ok) throw new Error(payload.error || "Stillroom couldn't create a reflection right now. Please try again later.");
       if (!payload.reflection) throw new Error("The reflection was incomplete. Please try again later.");
       if (!isMounted.current) return;
@@ -637,27 +719,34 @@ function AiReflectionPanel({
         formatSavedIdeas(payload.reflection.ideas),
       ].join("\n\n"));
       setSubmittedRequest(requestSnapshot);
-      setRemainingRequests(payload.remainingRequests ?? null);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Stillroom couldn't create a reflection right now. Please try again later.");
     } finally {
       setLoading(false);
-      void refreshMonthlyUsage();
+      void refreshRequestLimits();
     }
   };
 
   return (
     <section className="sr-ai-panel" aria-labelledby="ai-reflection-title" data-testid="section-ai-reflection">
-      <div className="sr-ai-heading">
-        <span className="selfreg-step">Optional · AI reply</span>
-        <h2 id="ai-reflection-title">Want an AI reply?</h2>
-        <p>AI can use your note, feelings, possible trigger, choices, and idea feedback to write a short reply. You can ignore it.</p>
+      <div className="sr-ai-panel-head">
+        <div className="sr-ai-heading">
+          <span className="selfreg-step">Optional · AI reply</span>
+          <h2 id="ai-reflection-title">Want an AI reply?</h2>
+          <p>AI can use your note, feelings, possible trigger, choices, and idea feedback to write a short reply. You can ignore it.</p>
+        </div>
+        <AiQuotaStatus
+          remaining={requestLimits?.reflectionRemainingRequests ?? null}
+          limit={requestLimits?.hourlyLimitPerTool ?? 5}
+          secondsRemaining={reflectionSecondsRemaining}
+          error={requestLimitsError}
+          testId="status-reflection-quota"
+        />
       </div>
       <div className="sr-ai-data-notice" role="note" data-testid="notice-ai-data">
         <strong>Your AI request is separate from your diary.</strong>
         <p>Your feelings and what may have started them stay on this page unless you ask for an AI reply and agree below. Then they, your note, and choices go to OpenAI. Stillroom saves them and the reply in AI records. Do not add names or private details.</p>
       </div>
-      <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
       <form className="sr-ai-form" onSubmit={createReflection}>
         <p className="sr-ai-context" data-testid="text-ai-selected-context">
           Themes sent to AI: {selectedContexts.length ? selectedContexts.join(", ") : "none"}
@@ -743,13 +832,17 @@ function AiReflectionPanel({
         </label>
         {error && <div className="sr-ai-error" role="alert" data-testid="status-ai-error">{error}</div>}
         <div className="sr-ai-actions">
-          <button className="selfreg-primary-button" type="submit" disabled={loading || !consent} data-testid="button-create-ai-reflection">
+          <button
+            className="selfreg-primary-button"
+            type="submit"
+            disabled={loading || !consent}
+            data-testid="button-create-ai-reflection"
+          >
             <Sparkles size={15} />{loading ? "Getting your reply…" : "Get an AI reply"}
           </button>
           <button className="diary-text-button" type="button" onClick={onOpenRecords} data-testid="button-open-ai-records">
             <Database size={14} /> See AI records
           </button>
-          {remainingRequests !== null && <span className="sr-ai-remaining" aria-live="polite">You can make {remainingRequests} more AI requests this hour.</span>}
         </div>
       </form>
       {reflection && (
@@ -809,6 +902,12 @@ function AiReflectionPanel({
         </section>
       )}
       {diarySaveControls}
+      <AiQuotaLimitDialog
+        open={limitDialogOpen}
+        secondsRemaining={reflectionSecondsRemaining}
+        titleId="reflection-turn-limit-title"
+        onClose={() => setLimitDialogOpen(false)}
+      />
     </section>
   );
 }
@@ -841,24 +940,38 @@ function StepThreeAiSuggestions({
   trigger,
   reflection,
   onReflectionChange,
+  requestLimits,
+  requestLimitsError,
+  refreshRequestLimits,
 }: {
   selectedContexts: string[];
   feelings: string;
   trigger: string;
   reflection: AiReflection | null;
   onReflectionChange: (reflection: AiReflection | null) => void;
+  requestLimits: StillroomRequestLimitsResponse | null;
+  requestLimitsError: string;
+  refreshRequestLimits: () => Promise<void>;
 }) {
   const [autoConsent, setAutoConsent] = useState(readStepThreeAutoConsent);
   const [consent, setConsent] = useState(readStepThreeAutoConsent);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [remainingRequests, setRemainingRequests] = useState<number | null>(null);
+  const [limitDialogOpen, setLimitDialogOpen] = useState(false);
   const requestAbortRef = useRef<AbortController | null>(null);
   const inputKey = JSON.stringify([selectedContexts, feelings, trigger]);
   const latestInputKey = useRef(inputKey);
   latestInputKey.current = inputKey;
   const canSend = selectedContexts.length > 0 || Boolean(feelings.trim() || trigger.trim());
-  const { usage, error: monthlyUsageError, refresh: refreshMonthlyUsage } = useMonthlyUsage();
+  const stepThreeSecondsRemaining = useQuotaResetCountdown(
+    requestLimits?.stepThreeNextResetAt ?? null,
+    refreshRequestLimits,
+  );
+  useEffect(() => {
+    if (requestLimits?.stepThreeRemainingRequests !== undefined && requestLimits.stepThreeRemainingRequests > 0) {
+      setLimitDialogOpen(false);
+    }
+  }, [requestLimits?.stepThreeRemainingRequests]);
 
   useEffect(() => {
     setConsent(readStepThreeAutoConsent());
@@ -883,6 +996,10 @@ function StepThreeAiSuggestions({
   const requestSuggestions = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!consent || !canSend || loading) return;
+    if (requestLimits?.stepThreeRemainingRequests === 0) {
+      setLimitDialogOpen(true);
+      return;
+    }
 
     const submittedInputKey = inputKey;
     const controller = new AbortController();
@@ -910,14 +1027,16 @@ function StepThreeAiSuggestions({
       const payload = await response.json().catch(() => ({})) as {
         error?: string;
         reflection?: AiReflection;
-        remainingRequests?: number;
       };
+      if (response.status === 429) {
+        setLimitDialogOpen(true);
+        return;
+      }
       if (!response.ok) throw new Error(payload.error || "AI suggestions could not be loaded. Please try again.");
       if (!payload.reflection) throw new Error("The AI suggestions were incomplete. Please try again.");
       if (latestInputKey.current !== submittedInputKey) return;
 
       onReflectionChange(payload.reflection);
-      setRemainingRequests(payload.remainingRequests ?? null);
     } catch (requestError) {
       if (controller.signal.aborted) return;
       setError(requestError instanceof Error ? requestError.message : "AI suggestions could not be loaded. Please try again.");
@@ -926,18 +1045,26 @@ function StepThreeAiSuggestions({
         requestAbortRef.current = null;
         setLoading(false);
       }
-      void refreshMonthlyUsage();
+      void refreshRequestLimits();
     }
   };
 
   return (
     <section className="sr-step-three-ai-panel" aria-labelledby="step-three-ai-title" data-testid="section-step-three-ai">
-      <div className="sr-step-three-ai-heading">
-        <span className="selfreg-step">Optional · AI matching</span>
-        <h3 id="step-three-ai-title">Use AI to tailor Step 3 ideas</h3>
-        <p>AI can look at your Step 1 choices and Step 2 answers, then choose from the same fixed list below. It does not write the separate AI reflection.</p>
+      <div className="sr-step-three-ai-head">
+        <div className="sr-step-three-ai-heading">
+          <span className="selfreg-step">Optional · AI matching</span>
+          <h3 id="step-three-ai-title">Use AI to tailor Step 3 ideas</h3>
+          <p>AI can look at your Step 1 choices and Step 2 answers, then choose from the same fixed list below. It does not write the separate AI reflection.</p>
+        </div>
+        <AiQuotaStatus
+          remaining={requestLimits?.stepThreeRemainingRequests ?? null}
+          limit={requestLimits?.hourlyLimitPerTool ?? 5}
+          secondsRemaining={stepThreeSecondsRemaining}
+          error={requestLimitsError}
+          testId="status-step-three-quota"
+        />
       </div>
-      <MonthlySpendMeter usage={usage} error={monthlyUsageError} />
       <form onSubmit={requestSuggestions}>
         <label className="sr-ai-consent">
           <input
@@ -973,9 +1100,6 @@ function StepThreeAiSuggestions({
           >
             {loading ? "Matching ideas…" : "Get tailored Step 3 ideas"}
           </button>
-          {remainingRequests !== null && (
-            <span className="sr-ai-remaining" aria-live="polite">{remainingRequests} AI requests left this hour.</span>
-          )}
         </div>
       </form>
       {reflection && (
@@ -990,6 +1114,12 @@ function StepThreeAiSuggestions({
           <small>AI may be wrong. These optional ideas are not diagnosis or treatment.</small>
         </div>
       )}
+      <AiQuotaLimitDialog
+        open={limitDialogOpen}
+        secondsRemaining={stepThreeSecondsRemaining}
+        titleId="step-three-turn-limit-title"
+        onClose={() => setLimitDialogOpen(false)}
+      />
     </section>
   );
 }
@@ -1007,6 +1137,11 @@ function StillroomCheckin({
   preferences: DisplayPreferences;
   onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
 }) {
+  const {
+    limits: requestLimits,
+    error: requestLimitsError,
+    refresh: refreshRequestLimits,
+  } = useRequestLimits();
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [feelings, setFeelings] = useState("");
   const [trigger, setTrigger] = useState("");
@@ -1457,6 +1592,9 @@ function StillroomCheckin({
                   trigger={trigger}
                   reflection={stepThreeAiReflection}
                   onReflectionChange={setStepThreeAiReflection}
+                  requestLimits={requestLimits}
+                  requestLimitsError={requestLimitsError}
+                  refreshRequestLimits={refreshRequestLimits}
                 />
                 {recommendedIdeaIds.size > 0 && (
                   <p className="selfreg-idea-match-note" data-testid="text-idea-match-note">
@@ -1617,6 +1755,9 @@ function StillroomCheckin({
             trigger={trigger}
             onOpenRecords={onOpenRecords}
             onDiarySnapshotChange={setAiDiarySnapshot}
+            requestLimits={requestLimits}
+            requestLimitsError={requestLimitsError}
+            refreshRequestLimits={refreshRequestLimits}
             diarySaveControls={hasExplored && (
               <div className="sr-ai-diary-save">
                 {!showStepFour ? (
@@ -2225,7 +2366,7 @@ function RecordsView({
   onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
 }) {
   const [records, setRecords] = useState<AiRecord[]>([]);
-  const [remainingRequests, setRemainingRequests] = useState(10);
+  const [recordRequestLimits, setRecordRequestLimits] = useState<RequestLimitCounts | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [recordToDelete, setRecordToDelete] = useState<number | null>(null);
@@ -2236,7 +2377,6 @@ function RecordsView({
   const [refreshVersion, setRefreshVersion] = useState(0);
   const { user, isLoaded: authLoaded } = useUser();
   const accountId = user?.id;
-  const { usage: monthlyUsage, error: monthlyUsageError } = useMonthlyUsage();
 
   useEffect(() => {
     if (!authLoaded) return;
@@ -2246,12 +2386,21 @@ function RecordsView({
     fetch("/api/stillroom/records", { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) throw new Error("AI records could not be loaded. Please try again.");
-        return response.json() as Promise<{ records: AiRecord[]; remainingRequests: number }>;
+        return response.json() as Promise<{
+          records: AiRecord[];
+          stepThreeRemainingRequests: number;
+          reflectionRemainingRequests: number;
+          hourlyLimitPerTool: number;
+        }>;
       })
       .then((data) => {
         if (!active) return;
         setRecords(data.records);
-        setRemainingRequests(data.remainingRequests);
+        setRecordRequestLimits({
+          stepThreeRemainingRequests: data.stepThreeRemainingRequests,
+          reflectionRemainingRequests: data.reflectionRemainingRequests,
+          hourlyLimitPerTool: data.hourlyLimitPerTool,
+        });
       })
       .catch((loadError) => {
         if (active) setError(loadError instanceof Error ? loadError.message : "AI records could not be loaded. Please try again.");
@@ -2365,7 +2514,12 @@ function RecordsView({
             <span className="selfreg-brand-mark" aria-hidden="true"><span /><span /><span /></span>
             <span>stillroom</span>
           </a>
-          <div className="selfreg-header-note"><span className="selfreg-dot" />{remainingRequests} AI requests left this hour</div>
+          <div className="selfreg-header-note" data-testid="text-ai-request-limits">
+            <span className="selfreg-dot" />
+            {recordRequestLimits
+              ? `Step 3: ${recordRequestLimits.stepThreeRemainingRequests} of ${recordRequestLimits.hourlyLimitPerTool} left · Reflection: ${recordRequestLimits.reflectionRemainingRequests} of ${recordRequestLimits.hourlyLimitPerTool} left this hour`
+              : "Loading AI request limits…"}
+          </div>
           <nav className="selfreg-header-actions" aria-label="Main navigation">
             <button className="selfreg-nav-button" type="button" onClick={onOpenCheckin} data-testid="nav-checkin"><span>Check-in</span></button>
             <button className="selfreg-nav-button" type="button" onClick={onOpenDiary} data-testid="nav-diary"><BookOpen size={15} /><span>My diary</span></button>
@@ -2384,7 +2538,23 @@ function RecordsView({
             ? "These records belong to your account. Sign in on another device to access them there."
             : "These records are from this browser. Sign in to connect this browser’s records to your account."}</p>
         </section>
-        <MonthlySpendMeter usage={monthlyUsage} error={monthlyUsageError} />
+        <section className="sr-ai-quota-summary" aria-label="AI turns left" data-testid="panel-ai-turn-counts">
+          {recordRequestLimits ? (
+            <>
+              <div>
+                <strong>Step 3 matching</strong>
+                <span>{recordRequestLimits.stepThreeRemainingRequests}/{recordRequestLimits.hourlyLimitPerTool} turns left</span>
+              </div>
+              <div>
+                <strong>AI reflection</strong>
+                <span>{recordRequestLimits.reflectionRemainingRequests}/{recordRequestLimits.hourlyLimitPerTool} turns left</span>
+              </div>
+              <p>Each tool has a separate hourly limit. All five turns return when its timer ends.</p>
+            </>
+          ) : (
+            <p>Loading AI turns…</p>
+          )}
+        </section>
         <section className="sr-records-privacy" role="note" data-testid="notice-records-privacy">
           <ShieldCheck size={18} />
           <p><strong>{accountId ? "These records are linked to your account." : "These records are linked to this browser."}</strong> Stillroom saves each AI request, reply, and date. {accountId

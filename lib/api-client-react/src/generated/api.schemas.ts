@@ -161,6 +161,25 @@ export interface StillroomRecordsResponse {
   records: StillroomRecord[];
   remainingRequests: number;
   hourlyLimit: number;
+  stepThreeRemainingRequests: number;
+  reflectionRemainingRequests: number;
+  hourlyLimitPerTool: number;
+}
+
+export interface StillroomRequestLimitsResponse {
+  stepThreeRemainingRequests: number;
+  reflectionRemainingRequests: number;
+  hourlyLimitPerTool: number;
+  /**
+     * When Step 3 turns become available again. Exhausted limits reset in full.
+     * @nullable
+     */
+  stepThreeNextResetAt: string | null;
+  /**
+     * When AI reflection turns become available again. Exhausted limits reset in full.
+     * @nullable
+     */
+  reflectionNextResetAt: string | null;
 }
 
 export type StillroomRecordExportResponseFormat = typeof StillroomRecordExportResponseFormat[keyof typeof StillroomRecordExportResponseFormat];

@@ -91,6 +91,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /stillroom/request-limits:
+    get:
+      operationId: getStillroomRequestLimits
+      tags: [stillroom]
+      summary: Get this browser session's remaining AI requests by tool
+      responses:
+        "200":
+          description: Remaining hourly requests for Step 3 matching and AI reflection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomRequestLimitsResponse"
   /stillroom/records/export:
     get:
       operationId: exportStillroomRecords
@@ -329,7 +341,31 @@ components:
           type: integer
         hourlyLimit:
           type: integer
-      required: [records, remainingRequests, hourlyLimit]
+        stepThreeRemainingRequests:
+          type: integer
+        reflectionRemainingRequests:
+          type: integer
+        hourlyLimitPerTool:
+          type: integer
+      required: [records, remainingRequests, hourlyLimit, stepThreeRemainingRequests, reflectionRemainingRequests, hourlyLimitPerTool]
+    StillroomRequestLimitsResponse:
+      type: object
+      properties:
+        stepThreeRemainingRequests:
+          type: integer
+        reflectionRemainingRequests:
+          type: integer
+        hourlyLimitPerTool:
+          type: integer
+        stepThreeNextResetAt:
+          type: ["string", "null"]
+          format: date-time
+          description: When Step 3 turns become available again. Exhausted limits reset in full.
+        reflectionNextResetAt:
+          type: ["string", "null"]
+          format: date-time
+          description: When AI reflection turns become available again. Exhausted limits reset in full.
+      required: [stepThreeRemainingRequests, reflectionRemainingRequests, hourlyLimitPerTool, stepThreeNextResetAt, reflectionNextResetAt]
     StillroomRecordExportResponse:
       type: object
       properties:

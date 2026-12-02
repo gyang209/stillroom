@@ -29,6 +29,7 @@ export * from './stillroomReflection';
 export * from './stillroomReflectionRequest';
 export * from './stillroomReflectionRequestPurpose';
 export * from './stillroomReflectionResponse';
+export * from './stillroomRequestLimitsResponse';
 export * from './stillroomSelectedStrategy';
 export * from './stillroomSelectedStrategyIdeaId';
 export * from './stillroomSelectedStrategyOutcome';

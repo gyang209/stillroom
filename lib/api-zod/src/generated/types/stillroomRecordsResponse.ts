@@ -11,4 +11,7 @@ export interface StillroomRecordsResponse {
   records: StillroomRecord[];
   remainingRequests: number;
   hourlyLimit: number;
+  stepThreeRemainingRequests: number;
+  reflectionRemainingRequests: number;
+  hourlyLimitPerTool: number;
 }

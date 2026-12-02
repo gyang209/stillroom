@@ -15,11 +15,13 @@ import {
 } from "@workspace/api-zod";
 import { copingIdeas, toReflectionIdea } from "@workspace/stillroom-content";
 import type {
+  StillroomHourlyUsage,
   StillroomLogRecord,
+  StillroomRequestPurpose,
   StillroomReservation,
   StillroomStore,
 } from "./stillroom-store";
-import { STILLROOM_HOURLY_LIMIT } from "./stillroom-store";
+import { quotaCooldownUntil, STILLROOM_HOURLY_LIMIT_PER_TOOL } from "./stillroom-store";
 
 
 type StoredRecord = StillroomLogRecord & { sessionHash: string; clerkUserId: string | null };
@@ -36,16 +38,20 @@ class MemoryStillroomStore implements StillroomStore {
   private nextId = 1;
   private reservationQueue: Promise<void> = Promise.resolve();
 
-  async reserve(hash: string, input: string, now: Date, userId?: string | null): Promise<StillroomReservation> {
+  async reserve(
+    hash: string,
+    input: string,
+    now: Date,
+    purpose: StillroomRequestPurpose,
+    userId?: string | null,
+  ): Promise<StillroomReservation> {
     const previous = this.reservationQueue;
     let release!: () => void;
     this.reservationQueue = new Promise<void>((resolve) => { release = resolve; });
     await previous;
     try {
-      const recentCount = this.records.filter(
-        (record) => record.sessionHash === hash && now.getTime() - record.createdAt.getTime() < 60 * 60 * 1000,
-      ).length;
-      if (recentCount >= STILLROOM_HOURLY_LIMIT) return { allowed: false, used: recentCount };
+      const recentCount = this.getQuotaUsage(hash, now, purpose).used;
+      if (recentCount >= STILLROOM_HOURLY_LIMIT_PER_TOOL) return { allowed: false, used: recentCount };
 
       const id = this.nextId++;
       this.records.push({
@@ -103,17 +109,64 @@ class MemoryStillroomStore implements StillroomStore {
     }
   }
 
-  async list(hash: string, now: Date, userId?: string | null): Promise<{ records: StillroomLogRecord[]; used: number }> {
-    const recentSince = now.getTime() - 60 * 60 * 1000;
+  async hourlyUsage(hash: string, now: Date): Promise<StillroomHourlyUsage> {
+    const stepThree = this.getQuotaUsage(hash, now, "step_three_suggestions");
+    const reflection = this.getQuotaUsage(hash, now, "reflection");
+    return {
+      stepThreeUsed: stepThree.used,
+      reflectionUsed: reflection.used,
+      stepThreeNextResetAt: stepThree.nextResetAt,
+      reflectionNextResetAt: reflection.nextResetAt,
+    };
+  }
+
+  async list(
+    hash: string,
+    now: Date,
+    userId?: string | null,
+  ): Promise<{ records: StillroomLogRecord[]; usage: StillroomHourlyUsage }> {
     const ownRecords = this.records
       .filter((record) => record.isSample || (userId
         ? record.clerkUserId === userId
         : record.sessionHash === hash && record.clerkUserId === null))
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(0, 60);
+    const usage = await this.hourlyUsage(hash, now);
     return {
       records: ownRecords.map(({ sessionHash: _sessionHash, clerkUserId: _clerkUserId, ...record }) => record),
-      used: this.records.filter((record) => record.sessionHash === hash && !record.isSample && record.createdAt.getTime() >= recentSince).length,
+      usage,
+    };
+  }
+
+  private getPurpose(input: string): StillroomRequestPurpose {
+    try {
+      const purpose = (JSON.parse(input) as { purpose?: unknown }).purpose;
+      return purpose === "step_three_suggestions" ? "step_three_suggestions" : "reflection";
+    } catch {
+      return "reflection";
+    }
+  }
+
+  private getQuotaUsage(
+    hash: string,
+    now: Date,
+    purpose: StillroomRequestPurpose,
+  ): { used: number; nextResetAt: Date | null } {
+    const purposeRecords = this.records
+      .filter((record) => record.sessionHash === hash && !record.isSample && this.getPurpose(record.input) === purpose)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const cooldown = quotaCooldownUntil(
+      purposeRecords.slice(0, STILLROOM_HOURLY_LIMIT_PER_TOOL).map((record) => record.createdAt),
+      now,
+    );
+    if (cooldown) return { used: STILLROOM_HOURLY_LIMIT_PER_TOOL, nextResetAt: cooldown };
+
+    const recentSince = now.getTime() - 60 * 60 * 1000;
+    const recent = purposeRecords.filter((record) => record.createdAt.getTime() >= recentSince);
+    const earliest = recent.at(-1)?.createdAt;
+    return {
+      used: recent.length,
+      nextResetAt: earliest ? new Date(earliest.getTime() + 60 * 60 * 1000 + 1000) : null,
     };
   }
 
@@ -549,7 +602,7 @@ test("duplicate Step 3 ideas are rejected before calling AI", async () => {
   assert.equal(store.allRecords().length, 0);
 });
 
-test("concurrent requests enforce the shared per-visitor hourly limit", async () => {
+test("each AI tool has its own five-request hourly limit per visitor", async () => {
   const store = new MemoryStillroomStore();
   let providerCalls = 0;
   const baseUrl = await startTestServer(store, async () => {
@@ -557,23 +610,119 @@ test("concurrent requests enforce the shared per-visitor hourly limit", async ()
     return JSON.stringify({ summary: "A tentative reflection.", strategyIds: [] });
   });
 
-  const responses = await Promise.all(
-    Array.from({ length: STILLROOM_HOURLY_LIMIT + 1 }, (_, index) =>
-      reflect(baseUrl, "visitor-a", `Note ${index}`)),
+  const stepThreeResponses = await Promise.all(
+    Array.from({ length: STILLROOM_HOURLY_LIMIT_PER_TOOL + 1 }, (_, index) =>
+      reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {}, "step_three_suggestions")),
   );
-  const statusCodes = responses.map((response) => response.status);
-  assert.equal(statusCodes.filter((status) => status === 200).length, STILLROOM_HOURLY_LIMIT);
-  assert.equal(statusCodes.filter((status) => status === 429).length, 1);
-  assert.equal(providerCalls, STILLROOM_HOURLY_LIMIT);
-  assert.equal(store.allRecords().length, STILLROOM_HOURLY_LIMIT);
+  assert.equal(stepThreeResponses.filter((response) => response.status === 200).length, STILLROOM_HOURLY_LIMIT_PER_TOOL);
+  assert.equal(stepThreeResponses.filter((response) => response.status === 429).length, 1);
+  const stepThreeLimit = await stepThreeResponses.find((response) => response.status === 429)!.json() as { error: string };
+  assert.match(stepThreeLimit.error, /limit for this AI tool/i);
+
+  const stepThreeLimitsResponse = await fetch(`${baseUrl}/stillroom/request-limits`, {
+    headers: { "x-test-visitor": "visitor-a" },
+  });
+  const afterMatching = await stepThreeLimitsResponse.json() as {
+    stepThreeRemainingRequests: number;
+    reflectionRemainingRequests: number;
+    hourlyLimitPerTool: number;
+    stepThreeNextResetAt: string | null;
+    reflectionNextResetAt: string | null;
+  };
+  assert.equal(afterMatching.stepThreeRemainingRequests, 0);
+  assert.equal(afterMatching.reflectionRemainingRequests, STILLROOM_HOURLY_LIMIT_PER_TOOL);
+  assert.equal(afterMatching.hourlyLimitPerTool, STILLROOM_HOURLY_LIMIT_PER_TOOL);
+  assert.ok(afterMatching.stepThreeNextResetAt);
+  assert.equal(afterMatching.reflectionNextResetAt, null);
+
+  const reflectionResponses = await Promise.all(
+    Array.from({ length: STILLROOM_HOURLY_LIMIT_PER_TOOL + 1 }, (_, index) =>
+      reflect(baseUrl, "visitor-a", `Reflection ${index}`, [], [], {}, "reflection")),
+  );
+  assert.equal(reflectionResponses.filter((response) => response.status === 200).length, STILLROOM_HOURLY_LIMIT_PER_TOOL);
+  assert.equal(reflectionResponses.filter((response) => response.status === 429).length, 1);
+  assert.equal(providerCalls, STILLROOM_HOURLY_LIMIT_PER_TOOL * 2);
+  assert.equal(store.allRecords().length, STILLROOM_HOURLY_LIMIT_PER_TOOL * 2);
+
+  const limitsResponse = await fetch(`${baseUrl}/stillroom/request-limits`, {
+    headers: { "x-test-visitor": "visitor-a" },
+  });
+  const limits = await limitsResponse.json() as {
+    stepThreeRemainingRequests: number;
+    reflectionRemainingRequests: number;
+    hourlyLimitPerTool: number;
+  };
+  assert.equal(limitsResponse.status, 200);
+  assert.equal(limits.hourlyLimitPerTool, STILLROOM_HOURLY_LIMIT_PER_TOOL);
+  assert.equal(limits.stepThreeRemainingRequests, 0);
+  assert.equal(limits.reflectionRemainingRequests, 0);
 
   const usageResponse = await fetch(`${baseUrl}/stillroom/records`, {
     headers: { "x-test-visitor": "visitor-a" },
   });
-  const usage = await usageResponse.json() as { remainingRequests: number; hourlyLimit: number };
+  const usage = await usageResponse.json() as {
+    remainingRequests: number;
+    hourlyLimit: number;
+    stepThreeRemainingRequests: number;
+    reflectionRemainingRequests: number;
+    hourlyLimitPerTool: number;
+  };
   assert.equal(usageResponse.status, 200);
-  assert.equal(usage.hourlyLimit, STILLROOM_HOURLY_LIMIT);
+  assert.equal(usage.hourlyLimit, STILLROOM_HOURLY_LIMIT_PER_TOOL * 2);
   assert.equal(usage.remainingRequests, 0);
+  assert.equal(usage.stepThreeRemainingRequests, 0);
+  assert.equal(usage.reflectionRemainingRequests, 0);
+  assert.equal(usage.hourlyLimitPerTool, STILLROOM_HOURLY_LIMIT_PER_TOOL);
+});
+
+test("an exhausted tool refills all five turns one hour after its last request", () => {
+  const minute = 60_000;
+  const recentFive = [50, 40, 30, 20, 10].map((minutes) => new Date(minutes * minute));
+  const duringCooldown = quotaCooldownUntil(recentFive, new Date(70 * minute));
+  assert.equal(duringCooldown?.getTime(), 110 * minute + 1_000);
+  assert.equal(quotaCooldownUntil(recentFive, new Date(111 * minute)), null);
+
+  const spreadAcrossMoreThanAnHour = [80, 60, 45, 20, 0].map((minutes) => new Date(minutes * minute));
+  assert.equal(quotaCooldownUntil(spreadAcrossMoreThanAnHour, new Date(85 * minute)), null);
+});
+
+test("an exhausted tool stays at zero until the full reset time", async () => {
+  const store = new MemoryStillroomStore();
+  const start = Date.UTC(2026, 0, 1);
+  const input = JSON.stringify({ purpose: "step_three_suggestions" });
+  for (const minutes of [0, 10, 20, 30, 50]) {
+    const reservation = await store.reserve(
+      "visitor",
+      input,
+      new Date(start + minutes * 60_000),
+      "step_three_suggestions",
+    );
+    assert.equal(reservation.allowed, true);
+  }
+
+  const whileCooling = await store.reserve(
+    "visitor",
+    input,
+    new Date(start + 65 * 60_000),
+    "step_three_suggestions",
+  );
+  assert.equal(whileCooling.allowed, false);
+
+  const otherTool = await store.reserve(
+    "visitor",
+    JSON.stringify({ purpose: "reflection" }),
+    new Date(start + 65 * 60_000),
+    "reflection",
+  );
+  assert.equal(otherTool.allowed, true);
+
+  const afterReset = await store.reserve(
+    "visitor",
+    input,
+    new Date(start + 111 * 60_000 + 1_000),
+    "step_three_suggestions",
+  );
+  assert.equal(afterReset.allowed, true);
 });
 
 test("one visitor cannot read another visitor's records", async () => {

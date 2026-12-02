@@ -33,13 +33,13 @@ Deleting an AI record from Stillroom removes the app's saved request, reply, dat
 
 **How to apply:** Keep deletion confirmations and privacy notices clear that in-app deletion applies to Stillroom's database and does not guarantee provider-side deletion.
 
-## AI usage budget framing
+## AI request limits and cost framing
 
-Show a $5 monthly app-side usage estimate, not an OpenAI account balance or provider-enforced spend cap. It excludes other OpenAI account usage and older requests without token data.
+Show separate counts for each AI tool: five requests per browser session per hour. When a tool reaches zero, restore all five turns when its one-hour cooldown ends. A request counter is not a spending limit.
 
-**Why:** The user chose an app-side estimate and a $5 monthly cap.
+**Why:** The user asked to replace the monthly estimate display with a five-turn counter and an exhaustion timer.
 
-**How to apply:** Label the amount as an estimate, state its coverage, and never imply it stops charges at OpenAI.
+**How to apply:** Keep Step 3 matching and AI reflection counters separate, make the timer match the server-enforced cooldown, and do not present the request cap as a provider billing limit.
 
 ## Category framing
 

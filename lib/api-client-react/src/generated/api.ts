@@ -27,7 +27,8 @@ import type {
   StillroomRecordExportResponse,
   StillroomRecordsResponse,
   StillroomReflectionRequest,
-  StillroomReflectionResponse
+  StillroomReflectionResponse,
+  StillroomRequestLimitsResponse
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -373,6 +374,83 @@ export const useDeleteAllStillroomRecords = <TError = ErrorType<ApiError>,
       > => {
       return useMutation(getDeleteAllStillroomRecordsMutationOptions(options));
     }
+
+export const getGetStillroomRequestLimitsUrl = () => {
+
+
+
+
+  return `/api/stillroom/request-limits`
+}
+
+/**
+ * @summary Get this browser session's remaining AI requests by tool
+ */
+export const getStillroomRequestLimits = async ( options?: Parameters<typeof customFetch>[1]): Promise<StillroomRequestLimitsResponse> => {
+
+  return customFetch<StillroomRequestLimitsResponse>(getGetStillroomRequestLimitsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetStillroomRequestLimitsQueryKey = () => {
+    return [
+    `/api/stillroom/request-limits`
+    ] as const;
+    }
+
+
+export const getGetStillroomRequestLimitsQueryOptions = <TData = Awaited<ReturnType<typeof getStillroomRequestLimits>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStillroomRequestLimits>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetStillroomRequestLimitsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStillroomRequestLimits>>> = ({ signal }) => getStillroomRequestLimits({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStillroomRequestLimits>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetStillroomRequestLimitsQueryResult = NonNullable<Awaited<ReturnType<typeof getStillroomRequestLimits>>>
+export type GetStillroomRequestLimitsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get this browser session's remaining AI requests by tool
+ */
+
+export function useGetStillroomRequestLimits<TData = Awaited<ReturnType<typeof getStillroomRequestLimits>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStillroomRequestLimits>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetStillroomRequestLimitsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getExportStillroomRecordsUrl = () => {
 
