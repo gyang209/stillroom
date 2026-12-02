@@ -353,7 +353,7 @@ test("Step 3 AI requests clearly ask users to retry if either Step 2 answer is u
   assert.equal(receivedPurpose, "step_three_suggestions");
   assert.equal(
     body.reflection.summary,
-    "I couldn't read or understand one of your Step 2 answers. Please go back and try again, or leave that answer blank if you are not sure.",
+    "I couldn't understand one of your answers. Please try writing it another way, or leave it blank if you're not sure.",
   );
   assert.deepEqual(body.reflection.ideas, []);
   assert.equal(JSON.parse(store.allRecords()[0]!.input).purpose, "step_three_suggestions");

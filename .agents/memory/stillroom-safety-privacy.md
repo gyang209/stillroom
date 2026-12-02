@@ -57,6 +57,12 @@ Use basic language and make visitor pages easier to read for people affected by 
 
 **How to apply:** Prefer short sentences, common words, readable text sizes, strong contrast, and limited decorative movement.
 
+Make AI replies and guidance easy for younger readers to understand, without assuming every user is a child or using a childish tone.
+
+**Why:** The user asked for responses to be clear for younger users as well.
+
+**How to apply:** Use everyday words, short sentences, and one idea at a time; keep safety limits and non-clinical language intact.
+
 ## Strategy sources and matching
 
 Use checked public-health guidance for optional coping ideas; do not describe source-backed ideas as proven treatments for an individual. State when sensory guidance was written for autistic people or care settings.

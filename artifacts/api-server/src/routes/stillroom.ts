@@ -28,7 +28,7 @@ import {
 const MONTHLY_ESTIMATE_CAP_USD = 5;
 const MAX_NARRATIVE_LENGTH = 1600;
 const STEP_TWO_CLARIFICATION_MESSAGE =
-  "I couldn't read or understand one of your Step 2 answers. Please go back and try again, or leave that answer blank if you are not sure.";
+  "I couldn't understand one of your answers. Please try writing it another way, or leave it blank if you're not sure.";
 const MODEL_ID = "gpt-5-nano";
 const INPUT_USD_PER_MILLION_TOKENS = 0.05;
 const CACHED_INPUT_USD_PER_MILLION_TOKENS = 0.005;
@@ -213,7 +213,7 @@ async function completeWithOpenAI(
           ...(purpose === "step_three_suggestions" ? [
             "For Step 3, use the Step 1 themes and Step 2 feelings or possible trigger to choose only suitable options from the fixed catalog. Do not invent methods.",
             "For each option, consider its safety note, evidence note, and cited source details. Use those notes as limits: they do not prove an option will help this person. Prefer a source that is relevant to the situation, and return fewer ideas rather than making unsupported claims.",
-            "Check each non-empty Step 2 field (feelings and possible trigger) on its own. If either field is unreadable, garbled, or its meaning cannot be understood, set needsClarification to true, return no strategy IDs, and use exactly this summary: \"I couldn't read or understand one of your Step 2 answers. Please go back and try again, or leave that answer blank if you are not sure.\" This applies even if the other Step 2 field is clear.",
+            "Check each non-empty Step 2 field (feelings and possible trigger) on its own. If either field is unreadable, garbled, or its meaning cannot be understood, set needsClarification to true, return no strategy IDs, and use exactly this summary: \"I couldn't understand one of your answers. Please try writing it another way, or leave it blank if you're not sure.\" This applies even if the other Step 2 field is clear.",
             "Set needsClarification to false when all non-empty Step 2 fields are understandable. Do not treat a short but meaningful answer such as 'scared', 'tired', or 'unsure' as unclear. Blank Step 2 fields are allowed; if both are blank, use Step 1 themes if provided.",
             "If no listed idea fits an understandable answer, return no IDs and briefly say there was no clear match. The user can still review the source-backed options.",
           ] : []),
@@ -234,7 +234,7 @@ async function completeWithOpenAI(
             "When it is safe and appropriate, end the summary with one brief, optional follow-up question that is specific to what the user shared. Ask only for useful missing context, do not repeat a question they already answered, and make it clear they can skip it. Avoid generic questions like 'Anything else?' If the user has shared enough, ask what they would like to think through next.",
           ] : []),
           "If the user may be in immediate danger, do not ask a follow-up question; focus the summary on contacting local emergency services or a crisis support service.",
-          "Use common words and short sentences. Avoid jargon, metaphors, and long explanations.",
+          "Write so a young reader around age 11 can understand you. Use everyday words, short sentences, and one idea at a time. Keep the tone kind and respectful, not childish. Avoid idioms, jargon, and long explanations. Do not assume the user's age. If a hard word is needed, explain it in simple words.",
         ].join(" "),
       },
       {
