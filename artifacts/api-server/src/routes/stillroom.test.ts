@@ -371,7 +371,7 @@ test("Step 1 themes, Step 2 details, and Step 3 feedback reach AI and are record
     },
   });
   assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Ask someone you trust for help"]);
-  assert.equal(body.reflection.ideas[0]?.sources?.[0]?.url, "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/");
+  assert.equal(body.reflection.ideas[0]?.sources?.[0]?.url, "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/#:~:text=try%20talking%20about%20your%20feelings%20to%20a%20friend");
   assert.deepEqual(JSON.parse(store.allRecords()[0]!.input), {
     narrative: "The room is still loud.",
     otherDetails: "My skin feels prickly.",
@@ -451,7 +451,7 @@ test("AI can select grounding and source links come from the reviewed catalog", 
     "Notice one simple thing",
   ]);
   assert.ok(body.reflection.ideas.every((idea) => (idea.sources?.length ?? 0) > 0));
-  assert.ok(body.reflection.ideas[0]?.sources?.some((source) => source.url.includes("leicspart.nhs.uk")));
+  assert.ok(body.reflection.ideas[0]?.sources?.some((source) => source.url.includes("inclusivespace.co.uk")));
   assert.ok(body.reflection.ideas[1]?.sources?.some((source) => source.url.includes("who.int")));
 });
 

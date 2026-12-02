@@ -73,7 +73,7 @@ test("every visible idea has concrete steps, safety notes, evidence limits and r
     for (const source of idea.sources) {
       const url = new URL(source.url);
       assert.equal(url.protocol, "https:");
-      assert.ok(["www.leicspart.nhs.uk", "www.therotherhamft.nhs.uk", "www.nhs.uk", "cdn.who.int", "pmc.ncbi.nlm.nih.gov", "fmch.bmj.com"].includes(url.hostname));
+      assert.ok(["www.inclusivespace.co.uk", "www.therotherhamft.nhs.uk", "www.nhs.uk", "cdn.who.int", "pmc.ncbi.nlm.nih.gov", "fmch.bmj.com"].includes(url.hostname));
     }
   }
 });

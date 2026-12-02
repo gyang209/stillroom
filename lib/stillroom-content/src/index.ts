@@ -20,19 +20,78 @@ export type CopingIdea = {
   legacy?: boolean;
 };
 
-const sensorySource = {
-  label: "Leicestershire Partnership NHS Trust: Supporting sensory needs",
-  url: "https://www.leicspart.nhs.uk/autism-space/health-and-lifestyle/strategies-for-supporting-sensory-processing-needs",
+const directToText = (url: string, text: string) => `${url}#:~:text=${encodeURIComponent(text)}`;
+const sensoryStrategiesUrl = "https://www.inclusivespace.co.uk/autism/strategies-for-supporting-sensory-processing-needs/";
+const sensoryHearingSource = {
+  label: "Leicestershire Partnership NHS Trust: Hearing — reducing background noise",
+  url: `${sensoryStrategiesUrl}#accordion-item-2`,
 };
-const stressSource = {
-  label: "NHS: Stress",
-  url: "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/",
+const sensoryVisionSource = {
+  label: "Leicestershire Partnership NHS Trust: Vision — reducing bright lighting",
+  url: `${sensoryStrategiesUrl}#accordion-item-1`,
 };
-const groundingSource = {
-  label: "WHO: Doing What Matters in Times of Stress",
-  url: "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1",
+const sensorySmellSource = {
+  label: "Leicestershire Partnership NHS Trust: Smell — unscented products and ventilation",
+  url: `${sensoryStrategiesUrl}#accordion-item-3`,
 };
-const sensoryEvidence = "NHS practical guidance on Autism Space, with examples for home, work and public places. It may not fit everyone. This is not proof of a treatment effect.";
+const sensoryTouchSource = {
+  label: "Leicestershire Partnership NHS Trust: Touch — comfort and personal space",
+  url: `${sensoryStrategiesUrl}#accordion-item-5`,
+};
+const rotherhamSoundSource = {
+  label: "Rotherham NHS: Sound sensitivity — earplug guidance",
+  url: directToText(
+    "https://www.therotherhamft.nhs.uk/patients-and-visitors/patient-information/hyperacusis-sound-sensitivity",
+    "wearing ear plugs or ear defenders in situations that are not industrially noisy",
+  ),
+};
+const auditoryProcessingSource = {
+  label: "NHS: APD — help with listening",
+  url: "https://www.nhs.uk/conditions/auditory-processing-disorder/#self-care",
+};
+const whoGroundingSource = {
+  label: "WHO: Grounding — refocus (PDF viewer p. 41; printed p. 39)",
+  url: "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1#page=41",
+};
+const whoBreathingSafetySource = {
+  label: "WHO: Grounding — breathing too hard can feel panicky (PDF viewer p. 48; printed p. 46)",
+  url: "https://cdn.who.int/media/docs/default-source/thailand/doing-what-matters-in-times-of-stress-eng.pdf?sfvrsn=d166ad74_1#page=48",
+};
+const stressUrl = "https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/";
+const stressSmallTargetsSource = {
+  label: "NHS: Stress — set small, achievable targets",
+  url: directToText(stressUrl, "set small targets you can easily achieve"),
+};
+const stressTalkSource = {
+  label: "NHS: Stress — talk about your feelings",
+  url: directToText(stressUrl, "try talking about your feelings to a friend"),
+};
+const nhsBreathingSource = {
+  label: "NHS: Breathing — let your breath flow without forcing it",
+  url: directToText(
+    "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/",
+    "Let your breath flow as deep down into your belly as is comfortable, without forcing it",
+  ),
+};
+const groundingEvidenceSource = {
+  label: "WHO: Grounding — refocus (PDF viewer p. 41; printed p. 39)",
+  url: whoGroundingSource.url,
+};
+const breathworkReviewSource = {
+  label: "Scientific Reports: Breathwork meta-analysis — stress results and evidence limits",
+  url: directToText(
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/",
+    "small-to-medium mean effect size",
+  ),
+};
+const microbreakReviewSource = {
+  label: "PLOS ONE: Micro-break meta-analysis — abstract results",
+  url: directToText(
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/",
+    "micro-breaks in boosting vigor",
+  ),
+};
+const sensoryEvidence = "Leicestershire Partnership NHS Trust’s Inclusive Space guidance, with examples across daily settings. It may not fit everyone. This is not proof of a treatment effect.";
 const reviewedOn = "2026-11-19";
 
 // Reviewed wording and source URLs belong to the app, never to model output.
@@ -48,10 +107,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Keep alarms, traffic and needed instructions available. Keep required hearing protection on. Do not force yourself to stay near a painful sound. This is not a sound-exposure plan.",
     evidenceLabel: "Professional guidance",
     evidenceNote: sensoryEvidence + " Advice about ongoing sound sensitivity needs individual assessment.",
-    sources: [sensorySource, {
-      label: "Rotherham NHS: Sound sensitivity and limits of routine earplug use",
-      url: "https://www.therotherhamft.nhs.uk/patients-and-visitors/patient-information/hyperacusis-sound-sensitivity",
-    }],
+    sources: [sensoryHearingSource, rotherhamSoundSource],
     reviewedOn,
   },
   {
@@ -65,10 +121,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Only ask if it feels safe and useful. You do not need to explain a condition or share private information.",
     evidenceLabel: "Professional guidance",
     evidenceNote: "NHS advice is for auditory processing difficulties. The one-speaker example is an app adaptation, not a tested treatment for overload.",
-    sources: [{
-      label: "NHS: Auditory processing disorder — help with listening",
-      url: "https://www.nhs.uk/conditions/auditory-processing-disorder/",
-    }],
+    sources: [auditoryProcessingSource],
     reviewedOn,
   },
   {
@@ -82,7 +135,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Keep enough light to see and move safely. Undo the change if seeing gets harder. New eye pain or changes in vision need medical advice, not an overload label.",
     evidenceLabel: "Professional guidance",
     evidenceNote: sensoryEvidence + " There is no required screen-break timer here.",
-    sources: [sensorySource],
+    sources: [sensoryVisionSource],
     reviewedOn,
   },
   {
@@ -96,7 +149,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "No forced touch or tight pressure. Keep protective clothing on. Skip any change that feels worse or unsafe.",
     evidenceLabel: "Professional guidance",
     evidenceNote: sensoryEvidence + " The short scripts are app examples, not a tested therapy.",
-    sources: [sensorySource],
+    sources: [sensoryTouchSource],
     reviewedOn,
   },
   {
@@ -110,7 +163,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Do not use this instead of responding to hazardous fumes or trouble breathing. Leave an unsafe place and seek appropriate help.",
     evidenceLabel: "Professional guidance",
     evidenceNote: sensoryEvidence + " This is not aromatherapy or an allergy treatment.",
-    sources: [sensorySource],
+    sources: [sensorySmellSource],
     reviewedOn,
   },
   {
@@ -124,7 +177,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Skip sounds, lights or touch that feel uncomfortable. Stop if noticing sensations makes things harder. You can choose another idea.",
     evidenceLabel: "Adapted from professional guidance",
     evidenceNote: "WHO describes grounding for general stress. This one-object version is an app adaptation, not a tested sensory-overload method.",
-    sources: [groundingSource],
+    sources: [groundingEvidenceSource],
     reviewedOn,
   },
   {
@@ -139,13 +192,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Stop the exercise if dizzy, panicky, short of breath or uncomfortable. Do not force deep or fast breaths. Severe or lasting symptoms need medical help.",
     evidenceLabel: "Guidance; research in other settings",
     evidenceNote: "NHS says not to force breathing. A review found average stress benefits across varied breathing programs, not proof for this short script or sensory overload. WHO notes that forceful breathing can feel worse.",
-    sources: [{
-      label: "NHS: Breathing exercises for stress",
-      url: "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/",
-    }, groundingSource, {
-      label: "Scientific Reports: Breathwork review — varied programs and evidence limits",
-      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9828383/",
-    }],
+    sources: [nhsBreathingSource, whoBreathingSafetySource, breathworkReviewSource],
     reviewedOn,
   },
   {
@@ -159,7 +206,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Do not put off an urgent safety or care need. Skip this if choosing a task adds pressure.",
     evidenceLabel: "Professional guidance",
     evidenceNote: "NHS suggests small, achievable targets for stress. This exact app prompt is an adaptation, not a tested treatment.",
-    sources: [stressSource],
+    sources: [stressSmallTargetsSource],
     reviewedOn,
   },
   {
@@ -173,10 +220,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Skip this where pausing is unsafe or not practical. There is no ideal timer for everyone. Stop or change the pause if it feels worse.",
     evidenceLabel: "Research in a different setting",
     evidenceNote: "A review found small fatigue and energy benefits during work or study, but no clear overall performance benefit. It did not test treatment for acute sensory overload.",
-    sources: [stressSource, {
-      label: "PLOS ONE: Micro-break systematic review and meta-analysis",
-      url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9432722/",
-    }],
+    sources: [microbreakReviewSource],
     reviewedOn,
   },
   {
@@ -190,7 +234,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Only contact someone you regard as safe. You do not have to disclose health or personal information. You can skip this.",
     evidenceLabel: "Professional guidance",
     evidenceNote: "NHS stress guidance suggests talking to someone. These practical request scripts are app examples, not tested interventions.",
-    sources: [stressSource],
+    sources: [stressTalkSource],
     reviewedOn,
   },
   {
@@ -205,8 +249,11 @@ export const copingIdeas: CopingIdea[] = [
     evidenceLabel: "Research in a different setting",
     evidenceNote: "A review studied structured journaling in clinical groups, with mixed-quality evidence. It does not show that this short diary prompt treats overload.",
     sources: [{
-      label: "BMJ Family Medicine and Community Health: Journaling systematic review",
-      url: "https://fmch.bmj.com/content/10/1/e001154",
+      label: "BMJ: Journaling review — abstract conclusion and evidence limits",
+      url: directToText(
+        "https://fmch.bmj.com/content/10/1/e001154",
+        "high degrees of heterogeneity and methodological flaws limit our ability",
+      ),
     }],
     reviewedOn,
   },
@@ -218,7 +265,7 @@ export const copingIdeas: CopingIdea[] = [
     safetyNote: "Keep protective equipment on. Stop or undo a change that feels worse or unsafe.",
     evidenceLabel: "Professional guidance",
     evidenceNote: sensoryEvidence,
-    sources: [sensorySource],
+    sources: [sensoryHearingSource],
     reviewedOn,
   },
 ];

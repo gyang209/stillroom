@@ -225,6 +225,7 @@ const ideaIcons: Record<CopingIdeaId, LucideIcon> = {
   breath: Wind, one_task: Check, pause: Pause, support: MessageCircle, journal: BookOpen,
 };
 const ideas: Idea[] = copingIdeas.map((idea) => ({ ...idea, icon: ideaIcons[idea.id] }));
+const toTextFragmentUrl = (url: string, text: string) => `${url}#:~:text=${encodeURIComponent(text)}`;
 
 function CareNotice() {
   return (
@@ -555,11 +556,11 @@ function CategorySources() {
       <summary>Where these examples came from</summary>
       <p>These examples come from health and research sources. There is no single list that fits everyone. These prompts are for reflection, not diagnosis.</p>
       <ul>
-        <li><a href="https://www.nelft.nhs.uk/sensory-processing" target="_blank" rel="noreferrer">Sensory processing — NELFT NHS Foundation Trust</a></li>
-        <li><a href="https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack" target="_blank" rel="noreferrer">Sensory-friendly resource pack — NHS England</a></li>
-        <li><a href="https://www.autismcentral.nhs.uk/guidance/sensory-differences" target="_blank" rel="noreferrer">Sensory differences — NHS Autism Central</a></li>
-        <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10091684/" target="_blank" rel="noreferrer">A working taxonomy for describing sensory differences — Molecular Autism</a></li>
-        <li><a href="https://pubmed.ncbi.nlm.nih.gov/28185369/" target="_blank" rel="noreferrer">Sensory overload: A concept analysis — PubMed</a></li>
+        <li><a href={toTextFragmentUrl("https://www.nelft.nhs.uk/sensory-processing", "no universal")} target="_blank" rel="noreferrer">NELFT NHS: sensory experiences vary from person to person</a></li>
+        <li><a href={toTextFragmentUrl("https://www.england.nhs.uk/long-read/sensory-friendly-resource-pack", "noisy or incessant alerts, strong smells")} target="_blank" rel="noreferrer">NHS England: examples of sensory inputs in care settings</a></li>
+        <li><a href={toTextFragmentUrl("https://www.autismcentral.nhs.uk/guidance/sensory-differences", "Bright lights may appear to flicker")} target="_blank" rel="noreferrer">NHS Autism Central: sensory environment examples</a></li>
+        <li><a href={toTextFragmentUrl("https://pmc.ncbi.nlm.nih.gov/articles/PMC10091684/", "The solution: a taxonomy for the sensory differences of autism")} target="_blank" rel="noreferrer">Molecular Autism: proposed sensory-difference terms</a></li>
+        <li><a href={toTextFragmentUrl("https://pubmed.ncbi.nlm.nih.gov/28185369/", "the theoretical foundation of sensory overload")} target="_blank" rel="noreferrer">PubMed: sensory overload concept analysis abstract</a></li>
       </ul>
     </details>
   );
