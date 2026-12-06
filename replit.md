@@ -34,7 +34,8 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Keep diary and check-in content easy to scan, with clear sections and readable text for younger users and people who can be visually overstimulated.
+- Show cited sources in diary entries as clickable titles, not raw URLs.
 
 ## Gotchas
 

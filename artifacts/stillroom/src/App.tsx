@@ -56,6 +56,7 @@ import {
 import { formatTurnCountdown, remainingTurnSeconds } from "./lib/ai-quota";
 import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
 import { formatCheckinSummary, formatSavedIdeas } from "./lib/checkin-diary";
+import { parseDiaryCheckinSummary } from "./lib/diary-checkin-view";
 import { copingIdeas, copingSafety, toReflectionIdea, type CopingIdea, type CopingIdeaId } from "@workspace/stillroom-content";
 import type {
   StillroomReflection,
@@ -2315,7 +2316,44 @@ function DiaryView({
                     {entry.checkinSummary && (
                       <details className="sr-diary-checkin-summary" data-testid={`details-entry-checkin-${entry.id}`}>
                         <summary>Saved check-in and optional AI response</summary>
-                        <p>{entry.checkinSummary}</p>
+                        <div className="diary-checkin-content">
+                          {parseDiaryCheckinSummary(entry.checkinSummary).map((section, sectionIndex) => (
+                            <section className="diary-checkin-section" key={`${section.title}-${sectionIndex}`}>
+                              <h4>{section.title}</h4>
+                              <div className="diary-checkin-blocks">
+                                {section.blocks.map((block, blockIndex) => {
+                                  const key = `${sectionIndex}-${blockIndex}`;
+                                  if (block.type === "source") {
+                                    return block.href
+                                      ? (
+                                        <p className="diary-checkin-source" key={key}>
+                                          <a
+                                            href={block.href}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            data-testid={`link-diary-source-${entry.id}-${key}`}
+                                          >
+                                            {block.label}<span className="sr-only"> (opens in a new tab)</span>
+                                          </a>
+                                        </p>
+                                      )
+                                      : <p className="diary-checkin-source" key={key}>{block.label}</p>;
+                                  }
+                                  if (block.type === "field") {
+                                    return <p className="diary-checkin-field" key={key}><strong>{block.label}:</strong> {block.text}</p>;
+                                  }
+                                  if (block.type === "note") {
+                                    return <p className="diary-checkin-note" key={key}><strong>{block.label}:</strong> {block.text}</p>;
+                                  }
+                                  if (block.type === "bullet") {
+                                    return <p className="diary-checkin-bullet" key={key}><span aria-hidden="true">•</span>{block.text}</p>;
+                                  }
+                                  return <p className="diary-checkin-paragraph" key={key}>{block.text}</p>;
+                                })}
+                              </div>
+                            </section>
+                          ))}
+                        </div>
                       </details>
                     )}
                     {(entry.experiences.length > 0 || entry.otherExperience) && (
