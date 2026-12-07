@@ -313,6 +313,8 @@
 .sr-step-three-ai-result { margin-top: 13px; padding: 12px; border: 1px solid #cad8c8; border-radius: 4px; background: #fffef9; }
 .sr-step-three-ai-result > strong { display: block; color: #294d3d; font-size: 16px; }
 .sr-step-three-ai-result p { margin: 6px 0 0; color: #344d40; font-size: 15px; line-height: 1.6; }
+.sr-step-three-ai-result .sr-step-three-ai-summary { color: #243d38; font-size: 18px; font-weight: 700; line-height: 1.55; }
+.sr-step-three-ai-result .sr-step-three-ai-down { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .sr-step-three-ai-result small { display: block; margin-top: 8px; color: #40564b; font-size: 13px; line-height: 1.5; }
 .selfreg-icon-button { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #b6c7b8; color: #4d6a5a; background: rgba(251, 250, 245, .6); border-radius: 50%; cursor: pointer; }
 .selfreg-icon-button:hover { background: #fbfaf5; }

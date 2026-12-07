@@ -36,7 +36,8 @@ export function formatCheckinSummary(input: {
     "\nStep 3 — Potential alternatives",
     formatSavedIdeas(input.alternativeIdeas.map(toReflectionIdea)) || "None listed.",
     ...(input.stepThreeAi ? [
-      "\nStep 3 — AI matching result (not the separate AI reflection)",
+      "\nStep 3 — AI summary",
+      input.stepThreeAi.summary,
       formatSavedIdeas(input.stepThreeAi.ideas),
     ] : []),
     ...(input.aiReflection ? [

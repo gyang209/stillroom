@@ -936,12 +936,12 @@ function saveStepThreeAutoConsent(enabled: boolean): boolean {
   }
 }
 
-function StepThreeAiSuggestions({
+function StepThreeAiSummary({
   selectedContexts,
   feelings,
   trigger,
-  reflection,
-  onReflectionChange,
+  summary,
+  onSummaryChange,
   requestLimits,
   requestLimitsError,
   refreshRequestLimits,
@@ -949,8 +949,8 @@ function StepThreeAiSuggestions({
   selectedContexts: string[];
   feelings: string;
   trigger: string;
-  reflection: AiReflection | null;
-  onReflectionChange: (reflection: AiReflection | null) => void;
+  summary: string | null;
+  onSummaryChange: (summary: string | null) => void;
   requestLimits: StillroomRequestLimitsResponse | null;
   requestLimitsError: string;
   refreshRequestLimits: () => Promise<void>;
@@ -995,7 +995,7 @@ function StepThreeAiSuggestions({
     setConsent(nextAutoConsent);
   };
 
-  const requestSuggestions = async (event: FormEvent<HTMLFormElement>) => {
+  const requestSummary = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!consent || !canSend || loading) return;
     if (requestLimits?.stepThreeRemainingRequests === 0) {
@@ -1034,14 +1034,14 @@ function StepThreeAiSuggestions({
         setLimitDialogOpen(true);
         return;
       }
-      if (!response.ok) throw new Error(payload.error || "AI suggestions could not be loaded. Please try again.");
-      if (!payload.reflection) throw new Error("The AI suggestions were incomplete. Please try again.");
+      if (!response.ok) throw new Error(payload.error || "The AI summary could not be loaded. Please try again.");
+      if (!payload.reflection) throw new Error("The AI summary was incomplete. Please try again.");
       if (latestInputKey.current !== submittedInputKey) return;
 
-      onReflectionChange(payload.reflection);
+      onSummaryChange(payload.reflection.summary);
     } catch (requestError) {
       if (controller.signal.aborted) return;
-      setError(requestError instanceof Error ? requestError.message : "AI suggestions could not be loaded. Please try again.");
+      setError(requestError instanceof Error ? requestError.message : "The AI summary could not be loaded. Please try again.");
     } finally {
       if (requestAbortRef.current === controller) {
         requestAbortRef.current = null;
@@ -1055,9 +1055,9 @@ function StepThreeAiSuggestions({
     <section className="sr-step-three-ai-panel" aria-labelledby="step-three-ai-title" data-testid="section-step-three-ai">
       <div className="sr-step-three-ai-head">
         <div className="sr-step-three-ai-heading">
-          <span className="selfreg-step">Optional · AI matching</span>
-          <h3 id="step-three-ai-title">Use AI to tailor Step 3 ideas</h3>
-          <p>AI can look at your Step 1 choices and Step 2 answers, then choose from the same fixed list below. It does not write the separate AI reflection.</p>
+          <span className="selfreg-step">Optional · AI summary</span>
+          <h3 id="step-three-ai-title">Get a short AI summary</h3>
+          <p>With your consent, AI reads your Step 1 and Step 2 answers and gives a short summary. It does not choose or reorder the recommendations below.</p>
         </div>
         <AiQuotaStatus
           remaining={requestLimits?.stepThreeRemainingRequests ?? null}
@@ -1067,7 +1067,7 @@ function StepThreeAiSuggestions({
           testId="status-step-three-quota"
         />
       </div>
-      <form onSubmit={requestSuggestions}>
+      <form onSubmit={requestSummary}>
         <label className="sr-ai-consent">
           <input
             type="checkbox"
@@ -1079,8 +1079,8 @@ function StepThreeAiSuggestions({
         </label>
         <p className="sr-step-three-auto-consent-copy" data-testid="text-step-three-auto-consent">
           {autoConsent
-            ? "Automatic consent is on for this browser. AI still runs only when you click Get tailored Step 3 ideas. This does not apply to the separate AI reflection."
-            : "Choose once to keep this consent box checked for future Step 3 requests on this browser. AI still runs only when you click Get tailored Step 3 ideas. This does not apply to the separate AI reflection."}
+            ? "Automatic consent is on for this browser. AI still runs only when you click Get AI summary. This does not apply to the separate AI reflection."
+            : "Choose once to keep this consent box checked for future Step 3 requests on this browser. AI still runs only when you click Get AI summary. This does not apply to the separate AI reflection."}
         </p>
         <button
           className="sr-step-three-auto-consent"
@@ -1100,22 +1100,18 @@ function StepThreeAiSuggestions({
             disabled={!consent || !canSend || loading}
             data-testid="button-step-three-ai"
           >
-            {loading ? "Matching ideas…" : "Get tailored Step 3 ideas"}
+            {loading ? "Writing your summary…" : "Get AI summary"}
           </button>
         </div>
       </form>
-      {reflection && (
+      {summary && (
         <div className="sr-step-three-ai-result" aria-live="polite" data-testid="result-step-three-ai">
-          <strong>AI-matched ideas from your answers</strong>
-          {reflection.summary ? (
-            <p role="status">{reflection.summary}</p>
-          ) : (
-            <>
-              <p>AI used your Step 1 choices and Step 2 answers to choose from the reviewed ideas below.</p>
-              {reflection.ideas.length > 0
-                ? <p>The matched ideas are highlighted under Recommended. Read their sources and choose what feels right for you.</p>
-                : <p>AI did not find a clear match. You can still review the other ideas and their sources.</p>}
-            </>
+          <strong>AI summary</strong>
+          <p className="sr-step-three-ai-summary" role="status">{summary}</p>
+          {summary !== "I couldn't understand one of your answers. Please try writing it another way, or leave it blank if you're not sure." && (
+            <p className="sr-step-three-ai-down">
+              For more information, see the recommendations below. <ArrowDown size={20} aria-hidden="true" />
+            </p>
           )}
           <small>AI may be wrong. These optional ideas are not diagnosis or treatment.</small>
         </div>
@@ -1151,7 +1147,7 @@ function StillroomCheckin({
   const [selectedMoments, setSelectedMoments] = useState<string[]>([]);
   const [feelings, setFeelings] = useState("");
   const [trigger, setTrigger] = useState("");
-  const [stepThreeAiReflection, setStepThreeAiReflection] = useState<AiReflection | null>(null);
+  const [stepThreeAiSummary, setStepThreeAiSummary] = useState<string | null>(null);
   const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
   const [hasExplored, setHasExplored] = useState(false);
   const [showStepFour, setShowStepFour] = useState(false);
@@ -1170,15 +1166,8 @@ function StillroomCheckin({
   const stepTwoRef = useRef<HTMLElement | null>(null);
   const stepFourRef = useRef<HTMLDivElement | null>(null);
   const stepThreeRanking = rankStepThreeIdeas(selectedMoments, { feelings, trigger });
-  const stepThreeAiIdeaIds = (stepThreeAiReflection?.ideas ?? [])
-    .map((suggestion) => ideas.find((idea) => idea.title === suggestion.title)?.id)
-    .filter((id): id is CopingIdeaId => Boolean(id));
-  const recommendedIdeaIds = new Set<string>(
-    stepThreeAiIdeaIds.length > 0 ? stepThreeAiIdeaIds : stepThreeRanking.recommendedIds,
-  );
-  const orderedIdeaIds = stepThreeAiReflection && stepThreeAiIdeaIds.length > 0
-    ? [...stepThreeAiIdeaIds, ...stepThreeRanking.orderedIds.filter((id) => !stepThreeAiIdeaIds.includes(id))]
-    : stepThreeRanking.orderedIds;
+  const recommendedIdeaIds = new Set<string>(stepThreeRanking.recommendedIds);
+  const orderedIdeaIds = stepThreeRanking.orderedIds;
   const orderedIdeas = orderedIdeaIds
     .map((id) => ideas.find((idea) => idea.id === id))
     .filter((idea): idea is Idea => Boolean(idea));
@@ -1205,7 +1194,7 @@ function StillroomCheckin({
     setSelectedMoments((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
     );
-    setStepThreeAiReflection(null);
+    setStepThreeAiSummary(null);
     setChosenIdea(null);
     setIdeaDone(false);
   };
@@ -1238,7 +1227,7 @@ function StillroomCheckin({
   const startAgain = () => {
     setShowAllIdeas(false);
     setSelectedMoments([]);
-    setStepThreeAiReflection(null);
+    setStepThreeAiSummary(null);
     setSelectedIdeaIds([]);
     setFeelings("");
     setTrigger("");
@@ -1286,7 +1275,7 @@ function StillroomCheckin({
           recommendedIdeas,
           alternativeIdeas: orderedIdeas.filter((idea) => !recommendedIdeasSet.has(idea.id)),
           selectedIdeas: ideas.filter((idea) => selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea)),
-          stepThreeAi: stepThreeAiReflection,
+          stepThreeAi: stepThreeAiSummary ? { summary: stepThreeAiSummary, ideas: [] } : null,
           aiReflection: includeAiReflection ? aiDiarySnapshot : null,
         }),
         experiences,
@@ -1476,7 +1465,7 @@ function StillroomCheckin({
                       value={feelings}
                       onChange={(event) => {
                         setFeelings(event.target.value);
-                        setStepThreeAiReflection(null);
+                        setStepThreeAiSummary(null);
                       }}
                       maxLength={500}
                       placeholder="For example, tense, tired, or unsure."
@@ -1492,7 +1481,7 @@ function StillroomCheckin({
                       value={trigger}
                       onChange={(event) => {
                         setTrigger(event.target.value);
-                        setStepThreeAiReflection(null);
+                        setStepThreeAiSummary(null);
                       }}
                       maxLength={500}
                       placeholder="What was happening before?"
@@ -1576,13 +1565,7 @@ function StillroomCheckin({
                   <div>
                     <span className="selfreg-step">03 <span>·</span> Explore ideas</span>
                     <h2 id="ideas-heading">{recommendedIdeaIds.size ? "Ideas that may fit" : "A few things you could try"}</h2>
-                    <p>
-                      {stepThreeAiIdeaIds.length > 0
-                        ? "AI used your Step 1 and Step 2 answers and the catalog’s reviewed evidence notes to choose from these optional ideas. Each idea links to its sources."
-                        : stepThreeAiReflection
-                          ? "AI did not choose a specific idea. These optional ideas are simple matches from your Step 1 and Step 2 answers, with links to their sources."
-                          : "These optional ideas are ordered using your Step 1 and Step 2 answers. Each recommended idea links to the professional guidance or study behind it."}
-                    </p>
+                    <p>These optional ideas are ordered using your Step 1 and Step 2 answers on this page. Each recommended idea links to the professional guidance or study behind it.</p>
                   </div>
                   <div className="selfreg-ideas-heading-actions">
                     <button className="selfreg-step-back" type="button" onClick={goToStepTwo} data-testid="button-back-to-step-two">Back to Step 2</button>
@@ -1591,30 +1574,26 @@ function StillroomCheckin({
                     </button>
                   </div>
                 </div>
-                <StepThreeAiSuggestions
+                <StepThreeAiSummary
                   key={JSON.stringify([selectedMoments, feelings, trigger])}
                   selectedContexts={selectedMoments.map((id) => moments.find((moment) => moment.id === id)?.label ?? id)}
                   feelings={feelings}
                   trigger={trigger}
-                  reflection={stepThreeAiReflection}
-                  onReflectionChange={setStepThreeAiReflection}
+                  summary={stepThreeAiSummary}
+                  onSummaryChange={setStepThreeAiSummary}
                   requestLimits={requestLimits}
                   requestLimitsError={requestLimitsError}
                   refreshRequestLimits={refreshRequestLimits}
                 />
                 {recommendedIdeaIds.size > 0 && (
                   <p className="selfreg-idea-match-note" data-testid="text-idea-match-note">
-                    {stepThreeAiIdeaIds.length > 0
-                      ? "AI-selected ideas are shown first. Other options are listed separately. This is a simple guide, not a diagnosis."
-                      : stepThreeAiReflection
-                        ? "These ideas are matched from Step 1 and Step 2 on this page. AI did not select them. This is a simple guide, not a diagnosis."
-                        : "These ideas are matched from your Step 1 choices and Step 2 words on this page. This is a simple guide, not a diagnosis."}
+                    These ideas are matched on this page from your Step 1 choices and Step 2 words. This is a simple guide, not a diagnosis.
                   </p>
                 )}
                 <details className="selfreg-idea-evidence">
                   <summary>About these sources</summary>
                   <p>{copingSafety.sourceNote}</p>
-                  <p>We checked the linked guidance when building this list. Without AI, Step 3 ideas are matched on this page. If you choose AI, it uses your Step 1 choices and Step 2 answers plus the catalog’s reviewed evidence notes, safety notes, and citations. It does not browse source websites live. The separate AI reflection below is optional and does not choose these ideas. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
+                  <p>We checked the linked guidance when building this list. Step 3 ideas are matched on this page from your Step 1 choices and Step 2 answers. The optional AI summary does not choose or reorder them and does not browse source websites live. The separate AI reflection below is also optional. Stop if an idea feels worse. If difficulties continue or these ideas do not help, ask a health professional.</p>
                   <p>Sources reviewed 19 November 2026. These app steps are adaptations, not tested treatments. No option is guaranteed to help or be safe for everyone.</p>
                 </details>
                 {ideaGroups.map((group) => (
@@ -1665,7 +1644,7 @@ function StillroomCheckin({
                                 )}
                                 {mayFit && (
                                   <span className="selfreg-idea-match" data-testid={`badge-idea-match-${idea.id}`}>
-                                    {stepThreeAiIdeaIds.includes(idea.id) ? "AI selected" : "May fit your answers"}
+                                    May fit your answers
                                   </span>
                                 )}
                               </span>
@@ -2535,7 +2514,7 @@ function RecordsView({
       });
       return [
         parsed.purpose === "step_three_suggestions"
-          ? "Purpose: Step 3 idea matching"
+          ? "Purpose: Step 3 AI summary"
           : parsed.purpose === "reflection" ? "Purpose: separate AI reflection" : "",
         parsed.narrative,
         parsed.otherDetails ? `Other things: ${parsed.otherDetails}` : "",
@@ -2585,7 +2564,7 @@ function RecordsView({
           {recordRequestLimits ? (
             <>
               <div>
-                <strong>Step 3 matching</strong>
+                <strong>Step 3 AI summary</strong>
                 <span>{recordRequestLimits.stepThreeRemainingRequests}/{recordRequestLimits.hourlyLimitPerTool} turns left</span>
               </div>
               <div>
@@ -2639,9 +2618,9 @@ function RecordsView({
               const output = record.output;
               const reflection = "summary" in output ? output : null;
               const failure = "message" in output ? output.message : null;
-              let isStepThreeMatching = false;
+              let isStepThreeSummary = false;
               try {
-                isStepThreeMatching =
+                isStepThreeSummary =
                   (JSON.parse(record.input) as { purpose?: unknown }).purpose === "step_three_suggestions";
               } catch {
                 // Older or malformed record inputs are displayed as ordinary AI reflections.
@@ -2673,9 +2652,9 @@ function RecordsView({
                     <strong>AI reply</strong>
                     {reflection ? (
                       <>
-                        {isStepThreeMatching ? (
-                          <p>Step 3 idea matching used the Step 1 choices and Step 2 answers shown above.</p>
-                        ) : <p>{reflection.summary}</p>}
+                        <p>{isStepThreeSummary && !reflection.summary
+                          ? "No summary was saved for this earlier request."
+                          : reflection.summary}</p>
                         {reflection.ideas.map((idea, index) => (
                           <div className="sr-record-idea" key={`${idea.title}-${index}`}>
                             <b>{idea.title}</b>

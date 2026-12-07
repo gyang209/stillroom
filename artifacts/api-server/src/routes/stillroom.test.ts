@@ -391,8 +391,8 @@ test("Step 3 AI requests clearly ask users to retry if either Step 2 answer is u
     assert.equal(details.feelings, "I feel scared.");
     assert.equal(details.trigger, "asdf qwer 123");
     return JSON.stringify({
-      summary: "Here is an idea that may help.",
-      strategyIds: ["grounding"],
+      summary: "",
+      strategyIds: [],
       needsClarification: true,
     });
   });
@@ -412,12 +412,17 @@ test("Step 3 AI requests clearly ask users to retry if either Step 2 answer is u
   assert.equal(JSON.parse(store.allRecords()[0]!.input).purpose, "step_three_suggestions");
 });
 
-test("Step 3 suggestions exclude legacy options outside the source-reviewed catalog", async () => {
+test("Step 3 AI summary never returns recommendation IDs", async () => {
   const store = new MemoryStillroomStore();
-  const baseUrl = await startTestServer(store, async () => JSON.stringify({
-    summary: "A sound change may fit the sound you described.",
-    strategyIds: ["one_input", "sound"],
-  }));
+  let received: { contexts: string[]; feelings: string; trigger: string } | undefined;
+  const baseUrl = await startTestServer(store, async (_narrative, contexts, _strategies, details) => {
+    received = { contexts, feelings: details.feelings, trigger: details.trigger };
+    return JSON.stringify({
+      summary: "You mentioned a loud alarm. You could try changing one optional sound.",
+      strategyIds: [],
+      needsClarification: false,
+    });
+  });
 
   const response = await reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {
     trigger: "A loud alarm.",
@@ -425,9 +430,14 @@ test("Step 3 suggestions exclude legacy options outside the source-reviewed cata
   const body = await response.json() as { reflection: { summary: string; ideas: Array<{ title: string }> } };
 
   assert.equal(response.status, 200);
-  assert.equal(body.reflection.summary, "");
-  assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Change one optional sound"]);
-  assert.equal(store.allRecords()[0]?.output && (store.allRecords()[0]?.output as { summary?: string }).summary, "");
+  assert.deepEqual(received, {
+    contexts: ["Sounds"],
+    feelings: "",
+    trigger: "A loud alarm.",
+  });
+  assert.equal(body.reflection.summary, "You mentioned a loud alarm. You could try changing one optional sound.");
+  assert.deepEqual(body.reflection.ideas, []);
+  assert.equal((store.allRecords()[0]?.output as { summary?: string }).summary, body.reflection.summary);
 });
 
 test("AI can select grounding and source links come from the reviewed catalog", async () => {
@@ -591,7 +601,7 @@ test("duplicate Step 3 ideas are rejected before calling AI", async () => {
   let providerCalls = 0;
   const baseUrl = await startTestServer(store, async () => {
     providerCalls += 1;
-    return JSON.stringify({ summary: "A tentative reflection.", strategyIds: [] });
+    return JSON.stringify({ summary: "A tentative summary.", strategyIds: [], needsClarification: false });
   });
   const repeated: StillroomSelectedStrategy[] = [
     { ideaId: "pause", outcome: "not_tried", reflection: "" },
@@ -609,7 +619,7 @@ test("each AI tool has its own five-request hourly limit per visitor", async () 
   let providerCalls = 0;
   const baseUrl = await startTestServer(store, async () => {
     providerCalls += 1;
-    return JSON.stringify({ summary: "A tentative reflection.", strategyIds: [] });
+    return JSON.stringify({ summary: "A tentative summary.", strategyIds: [], needsClarification: false });
   });
 
   const stepThreeResponses = await Promise.all(

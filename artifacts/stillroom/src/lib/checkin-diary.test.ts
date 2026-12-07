@@ -13,17 +13,17 @@ const checkin = {
   recommendedIdeas: [sound],
   alternativeIdeas: [light],
   selectedIdeas: [sound],
-  stepThreeAi: { summary: "You mentioned a loud sound.", ideas: [toReflectionIdea(sound)] },
+  stepThreeAi: { summary: "You feel scared. You could try changing one optional sound.", ideas: [] },
   aiReflection: null,
 };
 
 test("diary snapshots contain Steps 1–3 and their reviewed sources without optional reflection", () => {
   const result = formatCheckinSummary(checkin);
   for (const text of ["Sounds", "Scared", "A loud sound", sound.title, light.title,
-    sound.sources[0].url, sound.safetyNote, "Step 3 — AI matching result"]) {
+    sound.sources[0].url, sound.safetyNote, "Step 3 — AI summary",
+    "You feel scared. You could try changing one optional sound."]) {
     assert.ok(result.includes(text), text);
   }
-  assert.ok(!result.includes("You mentioned a loud sound."));
   assert.ok(!result.includes("Optional AI reflection —"));
 });
 
