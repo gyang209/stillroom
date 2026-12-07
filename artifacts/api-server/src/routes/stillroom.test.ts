@@ -422,10 +422,12 @@ test("Step 3 suggestions exclude legacy options outside the source-reviewed cata
   const response = await reflect(baseUrl, "visitor-a", "", ["Sounds"], [], {
     trigger: "A loud alarm.",
   }, "step_three_suggestions");
-  const body = await response.json() as { reflection: { ideas: Array<{ title: string }> } };
+  const body = await response.json() as { reflection: { summary: string; ideas: Array<{ title: string }> } };
 
   assert.equal(response.status, 200);
+  assert.equal(body.reflection.summary, "");
   assert.deepEqual(body.reflection.ideas.map((idea) => idea.title), ["Change one optional sound"]);
+  assert.equal(store.allRecords()[0]?.output && (store.allRecords()[0]?.output as { summary?: string }).summary, "");
 });
 
 test("AI can select grounding and source links come from the reviewed catalog", async () => {

@@ -23,6 +23,7 @@ test("diary snapshots contain Steps 1–3 and their reviewed sources without opt
     sound.sources[0].url, sound.safetyNote, "Step 3 — AI matching result"]) {
     assert.ok(result.includes(text), text);
   }
+  assert.ok(!result.includes("You mentioned a loud sound."));
   assert.ok(!result.includes("Optional AI reflection —"));
 });
 

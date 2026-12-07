@@ -1106,12 +1106,16 @@ function StepThreeAiSuggestions({
       </form>
       {reflection && (
         <div className="sr-step-three-ai-result" aria-live="polite" data-testid="result-step-three-ai">
-          <strong>AI suggestions for Step 3</strong>
-          <p>{reflection.summary}</p>
-          {reflection.ideas.length > 0 ? (
-            <p>These ideas are highlighted in the Recommended section. Read each idea and choose what feels right for you.</p>
+          <strong>AI-matched ideas from your answers</strong>
+          {reflection.summary ? (
+            <p role="status">{reflection.summary}</p>
           ) : (
-            <p>AI did not select an idea. Any items under Recommended are simple matches made on this page; you can review their sources or choose another option.</p>
+            <>
+              <p>AI used your Step 1 choices and Step 2 answers to choose from the reviewed ideas below.</p>
+              {reflection.ideas.length > 0
+                ? <p>The matched ideas are highlighted under Recommended. Read their sources and choose what feels right for you.</p>
+                : <p>AI did not find a clear match. You can still review the other ideas and their sources.</p>}
+            </>
           )}
           <small>AI may be wrong. These optional ideas are not diagnosis or treatment.</small>
         </div>
@@ -2635,6 +2639,13 @@ function RecordsView({
               const output = record.output;
               const reflection = "summary" in output ? output : null;
               const failure = "message" in output ? output.message : null;
+              let isStepThreeMatching = false;
+              try {
+                isStepThreeMatching =
+                  (JSON.parse(record.input) as { purpose?: unknown }).purpose === "step_three_suggestions";
+              } catch {
+                // Older or malformed record inputs are displayed as ordinary AI reflections.
+              }
               return (
                 <article className="sr-record-card" key={record.id} data-testid={`card-ai-record-${record.id}`}>
                   <div className="sr-record-topline">
@@ -2662,7 +2673,9 @@ function RecordsView({
                     <strong>AI reply</strong>
                     {reflection ? (
                       <>
-                        <p>{reflection.summary}</p>
+                        {isStepThreeMatching ? (
+                          <p>Step 3 idea matching used the Step 1 choices and Step 2 answers shown above.</p>
+                        ) : <p>{reflection.summary}</p>}
                         {reflection.ideas.map((idea, index) => (
                           <div className="sr-record-idea" key={`${idea.title}-${index}`}>
                             <b>{idea.title}</b>
