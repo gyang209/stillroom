@@ -229,6 +229,126 @@ export interface DeleteStillroomRecordsResponse {
   deleted: number;
 }
 
+export type StillroomDiaryStrategyOutcome = typeof StillroomDiaryStrategyOutcome[keyof typeof StillroomDiaryStrategyOutcome];
+
+
+export const StillroomDiaryStrategyOutcome = {
+  worked: 'worked',
+  'did-not-work': 'did-not-work',
+  'not-tested': 'not-tested',
+} as const;
+
+export interface StillroomDiaryStrategy {
+  /** @maxLength 128 */
+  id: string;
+  /** @maxLength 1200 */
+  text: string;
+  outcome: StillroomDiaryStrategyOutcome;
+}
+
+export type StillroomDiaryEntryExperiencesItem = typeof StillroomDiaryEntryExperiencesItem[keyof typeof StillroomDiaryEntryExperiencesItem];
+
+
+export const StillroomDiaryEntryExperiencesItem = {
+  sound: 'sound',
+  light: 'light',
+  touch: 'touch',
+  'smell-taste': 'smell-taste',
+  'movement-balance': 'movement-balance',
+  'body-position': 'body-position',
+  'internal-cues': 'internal-cues',
+  social: 'social',
+  changes: 'changes',
+  body: 'body',
+  focus: 'focus',
+  overlap: 'overlap',
+  other: 'other',
+} as const;
+
+export interface StillroomDiaryEntry {
+  /** @maxLength 128 */
+  id: string;
+  date: string;
+  /** @maxLength 10000 */
+  note: string;
+  /**
+     * @maxLength 50000
+     * @nullable
+     */
+  checkinSummary: string | null;
+  /** @maxItems 13 */
+  experiences: StillroomDiaryEntryExperiencesItem[];
+  /** @maxLength 2000 */
+  otherExperience: string;
+  /** @maxItems 50 */
+  strategies: StillroomDiaryStrategy[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type StillroomDiaryEntryInputExperiencesItem = typeof StillroomDiaryEntryInputExperiencesItem[keyof typeof StillroomDiaryEntryInputExperiencesItem];
+
+
+export const StillroomDiaryEntryInputExperiencesItem = {
+  sound: 'sound',
+  light: 'light',
+  touch: 'touch',
+  'smell-taste': 'smell-taste',
+  'movement-balance': 'movement-balance',
+  'body-position': 'body-position',
+  'internal-cues': 'internal-cues',
+  social: 'social',
+  changes: 'changes',
+  body: 'body',
+  focus: 'focus',
+  overlap: 'overlap',
+  other: 'other',
+} as const;
+
+export interface StillroomDiaryEntryInput {
+  date: string;
+  /** @maxLength 10000 */
+  note: string;
+  /**
+     * @maxLength 50000
+     * @nullable
+     */
+  checkinSummary?: string | null;
+  /** @maxItems 13 */
+  experiences: StillroomDiaryEntryInputExperiencesItem[];
+  /** @maxLength 2000 */
+  otherExperience: string;
+  /** @maxItems 50 */
+  strategies: StillroomDiaryStrategy[];
+}
+
+export type StillroomDiarySyncEntry = StillroomDiaryEntryInput & {
+  /** @maxLength 128 */
+  id: string;
+};
+
+export type StillroomDiarySyncInputMode = typeof StillroomDiarySyncInputMode[keyof typeof StillroomDiarySyncInputMode];
+
+
+export const StillroomDiarySyncInputMode = {
+  merge: 'merge',
+  replace: 'replace',
+} as const;
+
+export interface StillroomDiarySyncInput {
+  mode: StillroomDiarySyncInputMode;
+  /** @maxItems 500 */
+  entries: StillroomDiarySyncEntry[];
+}
+
+export interface StillroomDiaryEntryResponse {
+  entry: StillroomDiaryEntry;
+}
+
+export interface StillroomDiaryEntriesResponse {
+  entries: StillroomDiaryEntry[];
+}
+
 export type StillroomMonthlyUsageResponseSource = typeof StillroomMonthlyUsageResponseSource[keyof typeof StillroomMonthlyUsageResponseSource];
 
 

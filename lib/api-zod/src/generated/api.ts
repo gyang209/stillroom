@@ -184,6 +184,284 @@ export const DeleteStillroomRecordResponse = zod.void()
 
 
 /**
+ * @summary List diary entries owned by the signed-in account
+ */
+export const listStillroomDiaryEntriesResponseEntriesItemIdMax = 128;
+
+export const listStillroomDiaryEntriesResponseEntriesItemNoteMax = 10000;
+
+export const listStillroomDiaryEntriesResponseEntriesItemCheckinSummaryMax = 50000;
+
+export const listStillroomDiaryEntriesResponseEntriesItemExperiencesMax = 13;
+
+export const listStillroomDiaryEntriesResponseEntriesItemOtherExperienceMax = 2000;
+
+export const listStillroomDiaryEntriesResponseEntriesItemStrategiesItemIdMax = 128;
+
+export const listStillroomDiaryEntriesResponseEntriesItemStrategiesItemTextMax = 1200;
+
+export const listStillroomDiaryEntriesResponseEntriesItemStrategiesMax = 50;
+
+
+
+export const ListStillroomDiaryEntriesResponse = zod.object({
+  "entries": zod.array(zod.object({
+  "id": zod.string().max(listStillroomDiaryEntriesResponseEntriesItemIdMax),
+  "date": zod.coerce.date(),
+  "note": zod.string().max(listStillroomDiaryEntriesResponseEntriesItemNoteMax),
+  "checkinSummary": zod.string().max(listStillroomDiaryEntriesResponseEntriesItemCheckinSummaryMax).nullable(),
+  "experiences": zod.array(zod.enum(['sound', 'light', 'touch', 'smell-taste', 'movement-balance', 'body-position', 'internal-cues', 'social', 'changes', 'body', 'focus', 'overlap', 'other'])).max(listStillroomDiaryEntriesResponseEntriesItemExperiencesMax),
+  "otherExperience": zod.string().max(listStillroomDiaryEntriesResponseEntriesItemOtherExperienceMax),
+  "strategies": zod.array(zod.object({
+  "id": zod.string().max(listStillroomDiaryEntriesResponseEntriesItemStrategiesItemIdMax),
+  "text": zod.string().max(listStillroomDiaryEntriesResponseEntriesItemStrategiesItemTextMax),
+  "outcome": zod.enum(['worked', 'did-not-work', 'not-tested'])
+})).max(listStillroomDiaryEntriesResponseEntriesItemStrategiesMax),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Add a diary entry to the signed-in account
+ */
+export const createStillroomDiaryEntryBodyNoteMax = 10000;
+
+export const createStillroomDiaryEntryBodyCheckinSummaryMax = 50000;
+
+export const createStillroomDiaryEntryBodyExperiencesMax = 13;
+
+export const createStillroomDiaryEntryBodyOtherExperienceMax = 2000;
+
+export const createStillroomDiaryEntryBodyStrategiesItemIdMax = 128;
+
+export const createStillroomDiaryEntryBodyStrategiesItemTextMax = 1200;
+
+export const createStillroomDiaryEntryBodyStrategiesMax = 50;
+
+
+
+export const CreateStillroomDiaryEntryBody = zod.object({
+  "date": zod.coerce.date(),
+  "note": zod.string().max(createStillroomDiaryEntryBodyNoteMax),
+  "checkinSummary": zod.string().max(createStillroomDiaryEntryBodyCheckinSummaryMax).nullish(),
+  "experiences": zod.array(zod.enum(['sound', 'light', 'touch', 'smell-taste', 'movement-balance', 'body-position', 'internal-cues', 'social', 'changes', 'body', 'focus', 'overlap', 'other'])).max(createStillroomDiaryEntryBodyExperiencesMax),
+  "otherExperience": zod.string().max(createStillroomDiaryEntryBodyOtherExperienceMax),
+  "strategies": zod.array(zod.object({
+  "id": zod.string().max(createStillroomDiaryEntryBodyStrategiesItemIdMax),
+  "text": zod.string().max(createStillroomDiaryEntryBodyStrategiesItemTextMax),
+  "outcome": zod.enum(['worked', 'did-not-work', 'not-tested'])
+})).max(createStillroomDiaryEntryBodyStrategiesMax)
+})
+
+export const createStillroomDiaryEntryResponseEntryIdMax = 128;
+
+export const createStillroomDiaryEntryResponseEntryNoteMax = 10000;
+
+export const createStillroomDiaryEntryResponseEntryCheckinSummaryMax = 50000;
+
+export const createStillroomDiaryEntryResponseEntryExperiencesMax = 13;
+
+export const createStillroomDiaryEntryResponseEntryOtherExperienceMax = 2000;
+
+export const createStillroomDiaryEntryResponseEntryStrategiesItemIdMax = 128;
+
+export const createStillroomDiaryEntryResponseEntryStrategiesItemTextMax = 1200;
+
+export const createStillroomDiaryEntryResponseEntryStrategiesMax = 50;
+
+
+
+export const CreateStillroomDiaryEntryResponse = zod.object({
+  "entry": zod.object({
+  "id": zod.string().max(createStillroomDiaryEntryResponseEntryIdMax),
+  "date": zod.coerce.date(),
+  "note": zod.string().max(createStillroomDiaryEntryResponseEntryNoteMax),
+  "checkinSummary": zod.string().max(createStillroomDiaryEntryResponseEntryCheckinSummaryMax).nullable(),
+  "experiences": zod.array(zod.enum(['sound', 'light', 'touch', 'smell-taste', 'movement-balance', 'body-position', 'internal-cues', 'social', 'changes', 'body', 'focus', 'overlap', 'other'])).max(createStillroomDiaryEntryResponseEntryExperiencesMax),
+  "otherExperience": zod.string().max(createStillroomDiaryEntryResponseEntryOtherExperienceMax),
+  "strategies": zod.array(zod.object({
+  "id": zod.string().max(createStillroomDiaryEntryResponseEntryStrategiesItemIdMax),
+  "text": zod.string().max(createStillroomDiaryEntryResponseEntryStrategiesItemTextMax),
+  "outcome": zod.enum(['worked', 'did-not-work', 'not-tested'])
+})).max(createStillroomDiaryEntryResponseEntryStrategiesMax),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Import diary entries or replace the signed-in account diary
+ */
+export const syncStillroomDiaryEntriesBodyEntriesItemOneNoteMax = 10000;
+
+export const syncStillroomDiaryEntriesBodyEntriesItemOneCheckinSummaryMax = 50000;
+
+export const syncStillroomDiaryEntriesBodyEntriesItemOneExperiencesMax = 13;
+
+export const syncStillroomDiaryEntriesBodyEntriesItemOneOtherExperienceMax = 2000;
+
+export const syncStillroomDiaryEntriesBodyEntriesItemOneStrategiesItemIdMax = 128;
+
+export const syncStillroomDiaryEntriesBodyEntriesItemOneStrategiesItemTextMax = 1200;
+
+export const syncStillroomDiaryEntriesBodyEntriesItemOneStrategiesMax = 50;
+
+export const syncStillroomDiaryEntriesBodyEntriesItemTwoIdMax = 128;
+
+export const syncStillroomDiaryEntriesBodyEntriesMax = 500;
+
+
+
+export const SyncStillroomDiaryEntriesBody = zod.object({
+  "mode": zod.enum(['merge', 'replace']),
+  "entries": zod.array(zod.object({
+  "date": zod.coerce.date(),
+  "note": zod.string().max(syncStillroomDiaryEntriesBodyEntriesItemOneNoteMax),
+  "checkinSummary": zod.string().max(syncStillroomDiaryEntriesBodyEntriesItemOneCheckinSummaryMax).nullish(),
+  "experiences": zod.array(zod.enum(['sound', 'light', 'touch', 'smell-taste', 'movement-balance', 'body-position', 'internal-cues', 'social', 'changes', 'body', 'focus', 'overlap', 'other'])).max(syncStillroomDiaryEntriesBodyEntriesItemOneExperiencesMax),
+  "otherExperience": zod.string().max(syncStillroomDiaryEntriesBodyEntriesItemOneOtherExperienceMax),
+  "strategies": zod.array(zod.object({
+  "id": zod.string().max(syncStillroomDiaryEntriesBodyEntriesItemOneStrategiesItemIdMax),
+  "text": zod.string().max(syncStillroomDiaryEntriesBodyEntriesItemOneStrategiesItemTextMax),
+  "outcome": zod.enum(['worked', 'did-not-work', 'not-tested'])
+})).max(syncStillroomDiaryEntriesBodyEntriesItemOneStrategiesMax)
+}).and(zod.object({
+  "id": zod.string().max(syncStillroomDiaryEntriesBodyEntriesItemTwoIdMax)
+}))).max(syncStillroomDiaryEntriesBodyEntriesMax)
+})
+
+export const syncStillroomDiaryEntriesResponseEntriesItemIdMax = 128;
+
+export const syncStillroomDiaryEntriesResponseEntriesItemNoteMax = 10000;
+
+export const syncStillroomDiaryEntriesResponseEntriesItemCheckinSummaryMax = 50000;
+
+export const syncStillroomDiaryEntriesResponseEntriesItemExperiencesMax = 13;
+
+export const syncStillroomDiaryEntriesResponseEntriesItemOtherExperienceMax = 2000;
+
+export const syncStillroomDiaryEntriesResponseEntriesItemStrategiesItemIdMax = 128;
+
+export const syncStillroomDiaryEntriesResponseEntriesItemStrategiesItemTextMax = 1200;
+
+export const syncStillroomDiaryEntriesResponseEntriesItemStrategiesMax = 50;
+
+
+
+export const SyncStillroomDiaryEntriesResponse = zod.object({
+  "entries": zod.array(zod.object({
+  "id": zod.string().max(syncStillroomDiaryEntriesResponseEntriesItemIdMax),
+  "date": zod.coerce.date(),
+  "note": zod.string().max(syncStillroomDiaryEntriesResponseEntriesItemNoteMax),
+  "checkinSummary": zod.string().max(syncStillroomDiaryEntriesResponseEntriesItemCheckinSummaryMax).nullable(),
+  "experiences": zod.array(zod.enum(['sound', 'light', 'touch', 'smell-taste', 'movement-balance', 'body-position', 'internal-cues', 'social', 'changes', 'body', 'focus', 'overlap', 'other'])).max(syncStillroomDiaryEntriesResponseEntriesItemExperiencesMax),
+  "otherExperience": zod.string().max(syncStillroomDiaryEntriesResponseEntriesItemOtherExperienceMax),
+  "strategies": zod.array(zod.object({
+  "id": zod.string().max(syncStillroomDiaryEntriesResponseEntriesItemStrategiesItemIdMax),
+  "text": zod.string().max(syncStillroomDiaryEntriesResponseEntriesItemStrategiesItemTextMax),
+  "outcome": zod.enum(['worked', 'did-not-work', 'not-tested'])
+})).max(syncStillroomDiaryEntriesResponseEntriesItemStrategiesMax),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}))
+})
+
+
+/**
+ * @summary Edit a diary entry owned by the signed-in account
+ */
+export const updateStillroomDiaryEntryPathIdMax = 128;
+
+
+
+export const UpdateStillroomDiaryEntryParams = zod.object({
+  "id": zod.coerce.string().max(updateStillroomDiaryEntryPathIdMax)
+})
+
+export const updateStillroomDiaryEntryBodyNoteMax = 10000;
+
+export const updateStillroomDiaryEntryBodyCheckinSummaryMax = 50000;
+
+export const updateStillroomDiaryEntryBodyExperiencesMax = 13;
+
+export const updateStillroomDiaryEntryBodyOtherExperienceMax = 2000;
+
+export const updateStillroomDiaryEntryBodyStrategiesItemIdMax = 128;
+
+export const updateStillroomDiaryEntryBodyStrategiesItemTextMax = 1200;
+
+export const updateStillroomDiaryEntryBodyStrategiesMax = 50;
+
+
+
+export const UpdateStillroomDiaryEntryBody = zod.object({
+  "date": zod.coerce.date(),
+  "note": zod.string().max(updateStillroomDiaryEntryBodyNoteMax),
+  "checkinSummary": zod.string().max(updateStillroomDiaryEntryBodyCheckinSummaryMax).nullish(),
+  "experiences": zod.array(zod.enum(['sound', 'light', 'touch', 'smell-taste', 'movement-balance', 'body-position', 'internal-cues', 'social', 'changes', 'body', 'focus', 'overlap', 'other'])).max(updateStillroomDiaryEntryBodyExperiencesMax),
+  "otherExperience": zod.string().max(updateStillroomDiaryEntryBodyOtherExperienceMax),
+  "strategies": zod.array(zod.object({
+  "id": zod.string().max(updateStillroomDiaryEntryBodyStrategiesItemIdMax),
+  "text": zod.string().max(updateStillroomDiaryEntryBodyStrategiesItemTextMax),
+  "outcome": zod.enum(['worked', 'did-not-work', 'not-tested'])
+})).max(updateStillroomDiaryEntryBodyStrategiesMax)
+})
+
+export const updateStillroomDiaryEntryResponseEntryIdMax = 128;
+
+export const updateStillroomDiaryEntryResponseEntryNoteMax = 10000;
+
+export const updateStillroomDiaryEntryResponseEntryCheckinSummaryMax = 50000;
+
+export const updateStillroomDiaryEntryResponseEntryExperiencesMax = 13;
+
+export const updateStillroomDiaryEntryResponseEntryOtherExperienceMax = 2000;
+
+export const updateStillroomDiaryEntryResponseEntryStrategiesItemIdMax = 128;
+
+export const updateStillroomDiaryEntryResponseEntryStrategiesItemTextMax = 1200;
+
+export const updateStillroomDiaryEntryResponseEntryStrategiesMax = 50;
+
+
+
+export const UpdateStillroomDiaryEntryResponse = zod.object({
+  "entry": zod.object({
+  "id": zod.string().max(updateStillroomDiaryEntryResponseEntryIdMax),
+  "date": zod.coerce.date(),
+  "note": zod.string().max(updateStillroomDiaryEntryResponseEntryNoteMax),
+  "checkinSummary": zod.string().max(updateStillroomDiaryEntryResponseEntryCheckinSummaryMax).nullable(),
+  "experiences": zod.array(zod.enum(['sound', 'light', 'touch', 'smell-taste', 'movement-balance', 'body-position', 'internal-cues', 'social', 'changes', 'body', 'focus', 'overlap', 'other'])).max(updateStillroomDiaryEntryResponseEntryExperiencesMax),
+  "otherExperience": zod.string().max(updateStillroomDiaryEntryResponseEntryOtherExperienceMax),
+  "strategies": zod.array(zod.object({
+  "id": zod.string().max(updateStillroomDiaryEntryResponseEntryStrategiesItemIdMax),
+  "text": zod.string().max(updateStillroomDiaryEntryResponseEntryStrategiesItemTextMax),
+  "outcome": zod.enum(['worked', 'did-not-work', 'not-tested'])
+})).max(updateStillroomDiaryEntryResponseEntryStrategiesMax),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Delete a diary entry owned by the signed-in account
+ */
+export const deleteStillroomDiaryEntryPathIdMax = 128;
+
+
+
+export const DeleteStillroomDiaryEntryParams = zod.object({
+  "id": zod.coerce.string().max(deleteStillroomDiaryEntryPathIdMax)
+})
+
+export const DeleteStillroomDiaryEntryResponse = zod.void()
+
+
+/**
  * @summary Get Stillroom's estimated OpenAI usage for the current UTC month
  */
 export const GetStillroomMonthlyUsageResponse = zod.object({

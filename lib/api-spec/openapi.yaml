@@ -161,6 +161,151 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /stillroom/diary:
+    get:
+      operationId: listStillroomDiaryEntries
+      tags: [stillroom]
+      summary: List diary entries owned by the signed-in account
+      responses:
+        "200":
+          description: Account-owned diary entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomDiaryEntriesResponse"
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      operationId: createStillroomDiaryEntry
+      tags: [stillroom]
+      summary: Add a diary entry to the signed-in account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StillroomDiaryEntryInput"
+      responses:
+        "201":
+          description: Diary entry created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomDiaryEntryResponse"
+        "400":
+          description: Invalid entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    put:
+      operationId: syncStillroomDiaryEntries
+      tags: [stillroom]
+      summary: Import diary entries or replace the signed-in account diary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StillroomDiarySyncInput"
+      responses:
+        "200":
+          description: Updated account diary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomDiaryEntriesResponse"
+        "400":
+          description: Invalid entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /stillroom/diary/{id}:
+    patch:
+      operationId: updateStillroomDiaryEntry
+      tags: [stillroom]
+      summary: Edit a diary entry owned by the signed-in account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StillroomDiaryEntryInput"
+      responses:
+        "200":
+          description: Diary entry updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StillroomDiaryEntryResponse"
+        "400":
+          description: Invalid entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Entry not found for this account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    delete:
+      operationId: deleteStillroomDiaryEntry
+      tags: [stillroom]
+      summary: Delete a diary entry owned by the signed-in account
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        "204":
+          description: Diary entry deleted
+        "401":
+          description: Sign-in is required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "404":
+          description: Entry not found for this account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /stillroom/usage:
     get:
       operationId: getStillroomMonthlyUsage
@@ -412,6 +557,117 @@ components:
           type: integer
           minimum: 0
       required: [deleted]
+    StillroomDiaryStrategy:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 128
+        text:
+          type: string
+          maxLength: 1200
+        outcome:
+          type: string
+          enum: [worked, did-not-work, not-tested]
+      required: [id, text, outcome]
+    StillroomDiaryEntry:
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 128
+        date:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 10000
+        checkinSummary:
+          type: ["string", "null"]
+          maxLength: 50000
+        experiences:
+          type: array
+          maxItems: 13
+          items:
+            type: string
+            enum: [sound, light, touch, smell-taste, movement-balance, body-position, internal-cues, social, changes, body, focus, overlap, other]
+        otherExperience:
+          type: string
+          maxLength: 2000
+        strategies:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/StillroomDiaryStrategy"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, date, note, checkinSummary, experiences, otherExperience, strategies, createdAt, updatedAt]
+    StillroomDiaryEntryInput:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 10000
+        checkinSummary:
+          type: ["string", "null"]
+          maxLength: 50000
+        experiences:
+          type: array
+          maxItems: 13
+          items:
+            type: string
+            enum: [sound, light, touch, smell-taste, movement-balance, body-position, internal-cues, social, changes, body, focus, overlap, other]
+        otherExperience:
+          type: string
+          maxLength: 2000
+        strategies:
+          type: array
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/StillroomDiaryStrategy"
+      required: [date, note, experiences, otherExperience, strategies]
+    StillroomDiarySyncEntry:
+      allOf:
+        - $ref: "#/components/schemas/StillroomDiaryEntryInput"
+        - type: object
+          properties:
+            id:
+              type: string
+              maxLength: 128
+          required: [id]
+    StillroomDiarySyncInput:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [merge, replace]
+        entries:
+          type: array
+          maxItems: 500
+          items:
+            $ref: "#/components/schemas/StillroomDiarySyncEntry"
+      required: [mode, entries]
+    StillroomDiaryEntryResponse:
+      type: object
+      properties:
+        entry:
+          $ref: "#/components/schemas/StillroomDiaryEntry"
+      required: [entry]
+    StillroomDiaryEntriesResponse:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/StillroomDiaryEntry"
+      required: [entries]
     StillroomMonthlyUsageResponse:
       type: object
       properties:

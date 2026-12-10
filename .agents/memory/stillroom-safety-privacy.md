@@ -9,23 +9,17 @@ Stillroom is educational and self-regulation focused. It must not diagnose or tr
 
 **How to apply:** Keep the care notice prominent across app views, describe experiences as self-reported, and avoid assessments or treatment-efficacy claims.
 
-Diary entries stay in this browser's local storage. Do not add sync, accounts, or server storage without asking, and never imply local storage is encrypted. Explain that people with access to the browser profile may see entries and that clearing browser data may remove them.
+Signed-in users' diary entries are stored under their Clerk account in PostgreSQL and are available across devices. Signed-out entries remain browser-local. Ask for a clear in-app action before transferring existing browser entries to an account, and clear the browser copy only after server sync succeeds. Do not imply either storage mode is end-to-end encrypted.
 
-**Why:** Diary notes can be sensitive, and browser local storage is not encrypted.
+**Why:** The user explicitly requested account sync and entry management. Diary notes can be sensitive, and old browser data must not silently move to whichever account later signs in.
 
-**How to apply:** Keep future diary features local-first; any syncing or device backup requires explicit user agreement and an accurate privacy notice.
-
-AI records may follow a signed-in account, but diary entries remain browser-only.
-
-**Why:** The user asked for account access to saved AI records while leaving the diary separate.
-
-**How to apply:** Preserve account ownership checks for AI records, explain that previous browser records are linked after sign-in, and never imply that sign-in syncs the diary.
+**How to apply:** New entries from a signed-in account save to that account; signed-out entries stay local. Preserve server-side ownership checks, explain who can access server-stored diary data, and give users a choice before migrating older local entries.
 
 Check-in diary saves include Steps 1–3 and the Step 4 personal note. The separate AI reflection is copied into the diary only when the user selects “Want to include an AI response first?”.
 
 **Why:** The user asked for a complete diary record with explicit control over including the separate AI response.
 
-**How to apply:** Keep the diary copy browser-local, never send the Step 4 note to AI as part of saving, and require a completed current AI response before saving when inclusion is selected. Both save buttons must follow the same choice.
+**How to apply:** Keep the Step 4 note out of AI requests. When signed in, save the diary copy to the account; otherwise save it locally. Require a completed current AI response before saving when inclusion is selected. Both save buttons must follow the same choice.
 
 Deleting an AI record from Stillroom removes the app's saved request, reply, date, and attached usage estimate; it cannot promise deletion of data OpenAI may retain.
 

@@ -37,6 +37,7 @@ _Describe the high-level user-facing capabilities of this app once they exist._
 - Keep diary and check-in content easy to scan, with clear sections and readable text for younger users and people who can be visually overstimulated.
 - Show cited sources in diary entries as clickable titles, not raw URLs.
 - In Step 3, AI may write a brief summary from consented Step 1 and Step 2 answers, but it must not select or reorder the source-backed recommendations.
+- Signed-in diary entries sync to the account; signed-out entries stay in the browser. Ask before migrating existing browser entries and disclose server access clearly.
 
 ## Gotchas
 

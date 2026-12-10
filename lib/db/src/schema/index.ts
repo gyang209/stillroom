@@ -18,3 +18,4 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./stillroom-ai-logs";
+export * from "./stillroom-diary-entries";

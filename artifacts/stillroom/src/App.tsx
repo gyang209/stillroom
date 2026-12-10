@@ -53,6 +53,13 @@ import {
   type DiaryStrategy,
   type StrategyOutcome,
 } from "./lib/diary-storage";
+import {
+  createAccountDiaryEntry,
+  deleteAccountDiaryEntry,
+  listAccountDiaryEntries,
+  syncAccountDiaryEntries,
+  updateAccountDiaryEntry,
+} from "./lib/diary-api";
 import { formatTurnCountdown, remainingTurnSeconds } from "./lib/ai-quota";
 import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
 import { formatCheckinSummary, formatSavedIdeas } from "./lib/checkin-diary";
@@ -129,6 +136,7 @@ const ideaOutcomeLabels: Record<IdeaOutcome, string> = {
 };
 
 const DISPLAY_PREFERENCES_KEY = "stillroom-display-preferences";
+const DIARY_SYNC_DECISIONS_KEY = "stillroom.diary.sync-decisions.v1";
 const defaultDisplayPreferences: DisplayPreferences = { largerText: false, fewerVisuals: false };
 
 function readDisplayPreferences(): DisplayPreferences {
@@ -445,12 +453,16 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
       <div className="sr-privacy-dialog-body">
         <section>
           <h3>What is saved?</h3>
-          <p><strong>Diary:</strong> Your diary stays in this browser. It is not sent to Stillroom or OpenAI.</p>
+          <p><strong>Diary:</strong> {isSignedIn
+            ? "Your diary entries are saved to your signed-in account so you can see them on other devices. Diary entries are not sent to OpenAI."
+            : "Your diary entries stay in this browser and are not sent to Stillroom’s server or OpenAI. Sign in to save them to your account."}</p>
           <p><strong>AI:</strong> If you agree to a separate AI reply, OpenAI gets the check-in details and themes used for that request. The reply can also include your note and idea feedback. Stillroom saves each AI request, its reply, and the date.</p>
         </section>
         <section>
           <h3>Who can see it</h3>
-          <p><strong>Diary:</strong> Anyone who can use this browser profile may be able to read your diary. It is not encrypted.</p>
+          <p><strong>Diary:</strong> {isSignedIn
+            ? "Only your signed-in account can load its diary in the app. People with access to Stillroom’s database may be able to see saved entries. The entries are not encrypted by this app."
+            : "Anyone who can use this browser profile may be able to read your diary. It is not encrypted."}</p>
           <p><strong>AI records:</strong> {isSignedIn
             ? "Your records are linked to your signed-in account and can appear on other devices when you sign in there. People with access to Stillroom’s database may see saved requests and replies."
             : "Your records are linked to this browser until you sign in. When you open AI records or send an AI request while signed in, this browser’s unclaimed records are linked to your account. Other visitors cannot see your account’s records. People with access to Stillroom’s database may see saved requests and replies."} OpenAI processes what you send. Made-up examples are marked.</p>
@@ -461,8 +473,10 @@ function PrivacyDataDialog({ onClose, largerText }: { onClose: () => void; large
         </section>
         <section>
           <h3>How to delete data</h3>
-          <p><strong>Diary:</strong> Open My diary. Select the trash icon by an entry, then confirm. To erase all diary entries, clear this site’s data in your browser settings. Download a backup first if you want to keep them.</p>
-          <p className="sr-privacy-dialog-warning"><strong>AI records:</strong> While signed in, open AI records to delete one record or clear all records linked to your account. This removes the saved request, reply, date, and any usage estimate attached to those records from Stillroom’s database. It does not remove information OpenAI may retain under its own policies. Clearing browser cookies alone does not delete these records. Your diary remains only in this browser and is not affected.</p>
+          <p><strong>Diary:</strong> Open My diary. Select the trash icon by an entry, then confirm. {isSignedIn
+            ? "This deletes that entry from your account diary."
+            : "To erase all diary entries, clear this site’s data in your browser settings."} Download a backup first if you want to keep them.</p>
+          <p className="sr-privacy-dialog-warning"><strong>AI records:</strong> While signed in, open AI records to delete one record or clear all records linked to your account. This removes saved requests, replies, dates, and attached usage estimates from Stillroom’s database. It does not remove information OpenAI may retain under its own policies. Clearing browser cookies alone does not delete these records. Deleting AI records does not affect your diary.</p>
         </section>
         <p className="sr-privacy-dialog-reminder">Only share what you want OpenAI to see. Do not include names or private details.</p>
       </div>
@@ -1139,6 +1153,8 @@ function StillroomCheckin({
   preferences: DisplayPreferences;
   onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
 }) {
+  const { user, isLoaded: authLoaded } = useUser();
+  const accountId = user?.id ?? null;
   const {
     limits: requestLimits,
     error: requestLimitsError,
@@ -1154,6 +1170,7 @@ function StillroomCheckin({
   const [diaryReflection, setDiaryReflection] = useState("");
   const [diarySaveMessage, setDiarySaveMessage] = useState("");
   const [diarySaveError, setDiarySaveError] = useState("");
+  const [diarySaving, setDiarySaving] = useState(false);
   const [includeAiReflection, setIncludeAiReflection] = useState(false);
   const [aiDiarySnapshot, setAiDiarySnapshot] = useState<string | null>(null);
   const [entryAdded, setEntryAdded] = useState(false);
@@ -1245,13 +1262,17 @@ function StillroomCheckin({
     setIdeaDone(false);
   };
 
-  const saveStepFourDiaryEntry = () => {
+  const saveStepFourDiaryEntry = async () => {
     if (diarySavedRef.current) return;
     setDiarySaveMessage("");
     setDiarySaveError("");
     const cleanNote = diaryReflection.trim();
     if (!cleanNote) {
       setDiarySaveError("Write a few words before adding this to your diary.");
+      return;
+    }
+    if (!authLoaded) {
+      setDiarySaveError("Stillroom is checking your account. Please wait a moment, then try again.");
       return;
     }
     if (includeAiReflection && !aiDiarySnapshot) {
@@ -1286,19 +1307,30 @@ function StillroomCheckin({
         createdAt: now,
         updatedAt: now,
       };
-      const entries = [...loadDiaryEntries(), entry]
-        .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
-      saveDiaryEntries(entries);
       diarySavedRef.current = true;
+      setDiarySaving(true);
+      if (accountId) {
+        const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...draft } = entry;
+        await createAccountDiaryEntry(draft);
+        setDiarySaveMessage("Entry saved to your account diary.");
+      } else {
+        const entries = [...loadDiaryEntries(), entry]
+          .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+        saveDiaryEntries(entries);
+        setDiarySaveMessage("Entry saved in this browser.");
+      }
       setEntryAdded(true);
     } catch (error) {
+      diarySavedRef.current = false;
       setDiarySaveError(error instanceof Error && error.message
         ? `Your entry was not saved. ${error.message}`
-        : "Your entry was not saved. Browser storage may be unavailable or full. Your text is still here.");
+        : "Your entry was not saved. Your text is still here.");
+    } finally {
+      setDiarySaving(false);
     }
   };
 
-  const cannotSaveDiary = !diaryReflection.trim() || (includeAiReflection && !aiDiarySnapshot) || entryAdded;
+  const cannotSaveDiary = !diaryReflection.trim() || (includeAiReflection && !aiDiarySnapshot) || entryAdded || diarySaving || !authLoaded;
   const diarySaveHint = includeAiReflection
     ? aiDiarySnapshot ? "Your full check-in and AI response will be included." : "Get an AI reply below before saving, or uncheck the option to save without it."
     : "Your full check-in will be saved without the optional AI reflection.";
@@ -1354,7 +1386,7 @@ function StillroomCheckin({
             </li>
             <li>
               <span className="sr-quick-guide-number" aria-hidden="true">04</span>
-              <div><strong>Write a diary note</strong><p>Write how it went. Save your check-in and note in this browser. Choose whether to include the separate AI reply.</p></div>
+              <div><strong>Write a diary note</strong><p>Write how it went. Signed-in entries save to your account; otherwise, they stay in this browser. Choose whether to include the separate AI reply.</p></div>
             </li>
           </ol>
         </section>
@@ -1508,7 +1540,7 @@ function StillroomCheckin({
                   <div>
                     <span className="selfreg-step">04 <span>·</span> Personal reflection</span>
                     <h2 id="step-four-heading">How did it go?</h2>
-                    <p>Your note and saved check-in stay in this browser. You can choose to save a copy of the separate AI reply too.</p>
+                    <p>When you add this entry, it saves to your account if you are signed in. Otherwise, it stays in this browser. You can choose to include the separate AI reply.</p>
                   </div>
                   <button className="selfreg-step-back" type="button" onClick={goToStepThree} data-testid="button-back-to-step-three">
                     Back to Step 3
@@ -1533,7 +1565,7 @@ function StillroomCheckin({
                     data-testid="input-step-four-diary-note"
                   />
                   <p className="selfreg-step-four-privacy">
-                    This saves Steps 1–3, their recommended and selected ideas and sources, and this note in My diary on this browser. Your Step 4 note is not sent to AI.
+                    This saves Steps 1–3, their ideas and sources, and this note in My diary. Signed-in users save to their account; others save in this browser. Your Step 4 note is not sent to AI.
                   </p>
                   <label className="sr-ai-consent sr-diary-ai-choice">
                     <input type="checkbox" checked={includeAiReflection}
@@ -1553,8 +1585,8 @@ function StillroomCheckin({
                   {diarySaveMessage && <p className="selfreg-step-four-success" role="status" data-testid="status-step-four-diary-saved">{diarySaveMessage}</p>}
                   <div className="selfreg-step-four-actions">
                     <span>You can leave this blank and go back.</span>
-                    <button className="selfreg-primary-button" type="button" disabled={cannotSaveDiary} onClick={saveStepFourDiaryEntry} data-testid="button-add-step-four-diary">
-                      <BookOpen size={16} /> Add to Diary
+                    <button className="selfreg-primary-button" type="button" disabled={cannotSaveDiary} onClick={() => void saveStepFourDiaryEntry()} data-testid="button-add-step-four-diary">
+                      <BookOpen size={16} /> {diarySaving ? "Saving…" : "Add to Diary"}
                     </button>
                   </div>
                 </div>
@@ -1753,8 +1785,8 @@ function StillroomCheckin({
                     {!diaryReflection.trim() && <p>Write your Step 4 diary note above before saving.</p>}
                     {diarySaveError && <p role="alert">{diarySaveError}</p>}
                     <button className="selfreg-primary-button" type="button" disabled={cannotSaveDiary}
-                      onClick={saveStepFourDiaryEntry} data-testid="button-add-diary-after-ai">
-                      <BookOpen size={16} /> Add to Diary
+                      onClick={() => void saveStepFourDiaryEntry()} data-testid="button-add-diary-after-ai">
+                      <BookOpen size={16} /> {diarySaving ? "Saving…" : "Add to Diary"}
                     </button>
                   </>
               </div>
@@ -1811,10 +1843,19 @@ function DiaryView({
   preferences: DisplayPreferences;
   onPreferenceChange: (preference: keyof DisplayPreferences, enabled: boolean) => void;
 }) {
+  const { user, isLoaded: authLoaded } = useUser();
+  const accountId = user?.id ?? null;
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [readError, setReadError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [browserEntriesToSync, setBrowserEntriesToSync] = useState<DiaryEntry[]>([]);
+  const [syncDismissed, setSyncDismissed] = useState(false);
+  const [syncingBrowserEntries, setSyncingBrowserEntries] = useState(false);
+  const [syncError, setSyncError] = useState("");
+  const [reloadVersion, setReloadVersion] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [date, setDate] = useState(localDateString);
   const [note, setNote] = useState("");
@@ -1826,24 +1867,61 @@ function DiaryView({
   const [exportMessage, setExportMessage] = useState("");
   const [restoreError, setRestoreError] = useState("");
   const [restoreMessage, setRestoreMessage] = useState("");
+  const [restoring, setRestoring] = useState(false);
   const [restoreMode, setRestoreMode] = useState<"merge" | "replace">("merge");
   const [pendingRestore, setPendingRestore] = useState<{ fileName: string; entries: DiaryEntry[] } | null>(null);
 
-  const readEntries = () => {
+  useEffect(() => {
+    if (!authLoaded) return;
+    let active = true;
     setLoading(true);
     setReadError("");
-    try {
-      setEntries(loadDiaryEntries());
-    } catch (error) {
-      setReadError(error instanceof Error ? error.message : "Your saved diary could not be read. Your data has not been changed.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    readEntries();
-  }, []);
+    setSaveError("");
+    setEntries([]);
+    setBrowserEntriesToSync([]);
+    setSyncDismissed(false);
+    setSyncError("");
+    setEditingId(null);
+    setDate(localDateString());
+    setNote("");
+    setExperiences([]);
+    setOtherExperience("");
+    setStrategies([]);
+    setDeleteId(null);
+    void (async () => {
+      try {
+        if (accountId) {
+          const accountEntries = await listAccountDiaryEntries();
+          let localEntries: DiaryEntry[] = [];
+          try {
+            localEntries = loadDiaryEntries();
+          } catch (error) {
+            if (active) setSyncError(error instanceof Error ? error.message : "Browser-only entries could not be checked for syncing.");
+          }
+          if (!active) return;
+          setEntries(accountEntries);
+          setBrowserEntriesToSync(localEntries);
+          try {
+            const decisions = JSON.parse(window.localStorage.getItem(DIARY_SYNC_DECISIONS_KEY) ?? "{}") as Record<string, string>;
+            setSyncDismissed(decisions[accountId] === JSON.stringify(localEntries.map((entry) => entry.id).sort()));
+          } catch {
+            setSyncDismissed(false);
+          }
+        } else {
+          const localEntries = loadDiaryEntries();
+          if (!active) return;
+          setEntries(localEntries);
+        }
+      } catch (error) {
+        if (active) {
+          setReadError(error instanceof Error ? error.message : "Your saved diary could not be read. Your data has not been changed.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [accountId, authLoaded, reloadVersion]);
 
   const clearForm = () => {
     setEditingId(null);
@@ -1883,7 +1961,49 @@ function DiaryView({
     setStrategies((current) => current.map((strategy) => strategy.id === id ? { ...strategy, ...updates } : strategy));
   };
 
-  const saveEntry = (event: FormEvent<HTMLFormElement>) => {
+  const rememberLocalSyncDecision = (decision: boolean) => {
+    if (!accountId) return;
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(DIARY_SYNC_DECISIONS_KEY) ?? "{}") as Record<string, string>;
+      const fingerprint = decision ? JSON.stringify(browserEntriesToSync.map((entry) => entry.id).sort()) : "";
+      window.localStorage.setItem(DIARY_SYNC_DECISIONS_KEY, JSON.stringify({ ...saved, [accountId]: fingerprint }));
+    } catch {
+      // The decision still applies for this view if browser storage is unavailable.
+    }
+  };
+
+  const keepBrowserDiarySeparate = () => {
+    rememberLocalSyncDecision(true);
+    setSyncDismissed(true);
+    setSyncError("");
+  };
+
+  const syncBrowserDiaryToAccount = async () => {
+    if (!accountId || syncingBrowserEntries || browserEntriesToSync.length === 0) return;
+    setSyncingBrowserEntries(true);
+    setSyncError("");
+    try {
+      const accountEntries = await syncAccountDiaryEntries(browserEntriesToSync, "merge");
+      setEntries(accountEntries);
+      rememberLocalSyncDecision(true);
+      setSyncDismissed(true);
+      try {
+        saveDiaryEntries([]);
+        setBrowserEntriesToSync([]);
+        setSyncError("Your browser diary entries were added to this account.");
+      } catch {
+        setSyncError("Your entries were added to this account, but the browser copy could not be cleared. Keep using this account to avoid duplicate local copies.");
+      }
+    } catch (error) {
+      setSyncError(error instanceof Error
+        ? error.message
+        : "The entries were not synced. Your browser diary is unchanged.");
+    } finally {
+      setSyncingBrowserEntries(false);
+    }
+  };
+
+  const saveEntry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setValidationError("");
     setSaveError("");
@@ -1896,62 +2016,87 @@ function DiaryView({
       setValidationError("Add a note, choose an experience, or write a strategy before saving.");
       return;
     }
+    setSaving(true);
     try {
       const timestamp = new Date().toISOString();
-      let nextEntries: DiaryEntry[];
+      const draft: DiaryEntryDraft = {
+        date,
+        note: cleanNote,
+        experiences,
+        otherExperience: cleanOther,
+        strategies: savedStrategies,
+      };
       if (editingId) {
         const existing = entries.find((entry) => entry.id === editingId);
         if (!existing) {
           setSaveError("This entry is no longer available in the loaded diary. Reload the diary before saving.");
           return;
         }
-        nextEntries = entries.map((entry) => entry.id === editingId ? {
-          ...entry,
-          date,
-          note: cleanNote,
-          experiences,
-          otherExperience: cleanOther,
-          strategies: savedStrategies,
-          updatedAt: timestamp,
-        } : entry);
+        if (accountId) {
+          const updated = await updateAccountDiaryEntry(editingId, {
+            ...draft,
+            checkinSummary: existing.checkinSummary,
+          });
+          setEntries((current) => [updated, ...current.filter((entry) => entry.id !== editingId)]
+            .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt)));
+        } else {
+          const nextEntries = entries.map((entry) => entry.id === editingId ? {
+            ...entry,
+            ...draft,
+            updatedAt: timestamp,
+          } : entry);
+          nextEntries.sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+          saveDiaryEntries(nextEntries);
+          setEntries(nextEntries);
+        }
       } else {
-        const draft: DiaryEntryDraft = {
-          date,
-          note: cleanNote,
-          experiences,
-          otherExperience: cleanOther,
-          strategies: savedStrategies,
-        };
-        nextEntries = [{
-          ...draft,
-          id: createDiaryId(),
-          createdAt: timestamp,
-          updatedAt: timestamp,
-        }, ...entries];
+        if (accountId) {
+          const created = await createAccountDiaryEntry(draft);
+          setEntries((current) => [created, ...current]
+            .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt)));
+        } else {
+          const nextEntries = [{
+            ...draft,
+            id: createDiaryId(),
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          }, ...entries];
+          nextEntries.sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
+          saveDiaryEntries(nextEntries);
+          setEntries(nextEntries);
+        }
       }
-      nextEntries.sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
-      saveDiaryEntries(nextEntries);
-      setEntries(nextEntries);
       clearForm();
     } catch (error) {
       setSaveError(error instanceof Error && error.message
         ? `Your entry was not saved. ${error.message}`
-        : "Your entry was not saved. Browser storage may be unavailable or full; your current changes are still here.");
+        : "Your entry was not saved. Your current changes are still here.");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const confirmDelete = (entryId: string) => {
+  const confirmDelete = async (entryId: string) => {
     setSaveError("");
+    setDeletingId(entryId);
     try {
+      if (accountId) {
+        await deleteAccountDiaryEntry(entryId);
+      } else {
+        const nextEntries = entries.filter((entry) => entry.id !== entryId);
+        saveDiaryEntries(nextEntries);
+        setEntries(nextEntries);
+      }
       const nextEntries = entries.filter((entry) => entry.id !== entryId);
-      saveDiaryEntries(nextEntries);
       setEntries(nextEntries);
       setDeleteId(null);
       if (editingId === entryId) clearForm();
     } catch (error) {
       setSaveError(error instanceof Error && error.message
         ? `The entry was not deleted. ${error.message}`
-        : "The entry was not deleted. Browser storage may be unavailable; your diary is unchanged.");
+        : "The entry was not deleted. Your diary is unchanged.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -1992,9 +2137,9 @@ function DiaryView({
     }
   };
 
-  const confirmRestore = () => {
+  const confirmRestore = async () => {
     if (!pendingRestore) return;
-    if (readError && restoreMode === "merge") {
+    if (readError && (restoreMode === "merge" || accountId)) {
       setRestoreError("Stillroom could not read your diary. You can replace it with this backup, but you cannot add the entries to it.");
       return;
     }
@@ -2007,9 +2152,15 @@ function DiaryView({
     nextEntries.sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt.localeCompare(a.updatedAt));
 
     setRestoreError("");
+    setRestoring(true);
     try {
-      saveDiaryEntries(nextEntries);
-      setEntries(nextEntries);
+      let savedEntries = nextEntries;
+      if (accountId) {
+        savedEntries = await syncAccountDiaryEntries(pendingRestore.entries, restoreMode);
+      } else {
+        saveDiaryEntries(nextEntries);
+      }
+      setEntries(savedEntries);
       setReadError("");
       setSaveError("");
       clearForm();
@@ -2022,6 +2173,8 @@ function DiaryView({
       setRestoreError(error instanceof Error && error.message
         ? `The backup could not be restored. Your existing diary has not been changed. ${error.message}`
         : "The backup could not be restored. Your existing diary has not been changed.");
+    } finally {
+      setRestoring(false);
     }
   };
 
@@ -2075,14 +2228,35 @@ function DiaryView({
 
         <section className="diary-privacy" aria-label="Diary storage and privacy information" data-testid="notice-diary-privacy">
           <ShieldCheck size={19} aria-hidden="true" />
-          <p><strong>Saved in this browser only.</strong> This diary is not encrypted. Anyone who can use this browser profile may read it. Clearing browser data may erase it.</p>
+          <p>{accountId
+            ? <><strong>Saved to your account.</strong> Entries sync after you add or save them, so you can open them on another device. Your diary is not sent to AI. People with access to Stillroom’s database may be able to see entries.</>
+            : <><strong>Saved in this browser only.</strong> Entries are not sent to Stillroom’s server or AI. Anyone who can use this browser profile may read them. Sign in to save new entries to your account. Clearing browser data may erase local entries.</>}</p>
         </section>
+
+        {accountId && browserEntriesToSync.length > 0 && !syncDismissed && (
+          <section className="diary-privacy" aria-label="Sync browser diary entries" data-testid="panel-diary-sync-local">
+            <ShieldCheck size={19} aria-hidden="true" />
+            <div>
+              <p><strong>This browser has {browserEntriesToSync.length} saved {browserEntriesToSync.length === 1 ? "entry" : "entries"}.</strong> Add them to this account so they can sync across devices. Stillroom will not send these entries to AI. After a successful sync, it clears the browser copy to keep it from being shared with another account on this device.</p>
+              {syncError && <p role="status" data-testid="status-diary-sync">{syncError}</p>}
+              <div className="diary-form-footer">
+                <button type="button" className="diary-text-button" onClick={keepBrowserDiarySeparate} data-testid="button-keep-diary-local">Keep them in this browser</button>
+                <button type="button" className="selfreg-primary-button" onClick={() => void syncBrowserDiaryToAccount()} disabled={syncingBrowserEntries} data-testid="button-sync-diary">
+                  {syncingBrowserEntries ? "Syncing…" : `Sync ${browserEntriesToSync.length} ${browserEntriesToSync.length === 1 ? "entry" : "entries"} to account`}
+                </button>
+              </div>
+            </div>
+          </section>
+        )}
+        {accountId && syncError && (syncDismissed || browserEntriesToSync.length === 0) && (
+          <p className="selfreg-step-four-success" role="status" data-testid="status-diary-sync">{syncError}</p>
+        )}
 
         {(readError || saveError) && (
           <div className="diary-error" role="alert" data-testid="status-diary-error">
             <AlertTriangle size={17} />
             <p>{readError || saveError}</p>
-            {readError && <button type="button" onClick={readEntries} data-testid="button-retry-diary-load">Try loading again</button>}
+            {readError && <button type="button" onClick={() => setReloadVersion((version) => version + 1)} data-testid="button-retry-diary-load">Try loading again</button>}
           </div>
         )}
 
@@ -2092,7 +2266,7 @@ function DiaryView({
               <div>
                 <span className="selfreg-step">{editingId ? "Edit entry" : "New entry"}</span>
                 <h2 id="diary-editor-title">{editingId ? "Edit this entry" : "Write a diary entry"}</h2>
-                <p>Add a note, what you noticed, or what you tried. You can leave any part blank.</p>
+                <p>Add a note, what you noticed, or what you tried. You can leave any part blank. Signed-in entries sync after you save.</p>
               </div>
               {editingId && <button type="button" className="diary-text-button" onClick={clearForm} data-testid="button-cancel-edit">Cancel edit</button>}
             </div>
@@ -2156,8 +2330,8 @@ function DiaryView({
               {validationError && <p className="diary-validation" role="alert" data-testid="status-diary-validation">{validationError}</p>}
               <div className="diary-form-footer">
                 <span><Clock3 size={14} /> You can edit this later</span>
-                <button type="submit" className="selfreg-primary-button diary-save-button" disabled={Boolean(readError || loading)} data-testid="button-save-diary-entry">
-                  <Save size={15} /> {editingId ? "Save changes" : "Save entry"}
+                <button type="submit" className="selfreg-primary-button diary-save-button" disabled={Boolean(readError || loading || saving)} data-testid="button-save-diary-entry">
+                  <Save size={15} /> {saving ? "Saving…" : editingId ? "Save changes" : "Save entry"}
                 </button>
               </div>
             </form>
@@ -2192,7 +2366,7 @@ function DiaryView({
                 <div className="diary-restore-heading">
                   <div>
                     <strong>Use a backup</strong>
-                    <p>Choose a Stillroom backup file. It will be added to this browser only.</p>
+                    <p>Choose a Stillroom backup file. Signed-in users can add it to their account; otherwise, it stays in this browser.</p>
                   </div>
                   <Upload size={16} aria-hidden="true" />
                 </div>
@@ -2249,10 +2423,11 @@ function DiaryView({
                     <button
                       type="button"
                       className="diary-restore-confirm"
-                      onClick={confirmRestore}
+                      onClick={() => void confirmRestore()}
+                      disabled={restoring}
                       data-testid="button-confirm-diary-restore"
                     >
-                      {restoreMode === "replace" ? "Replace diary" : "Merge entries"}
+                      {restoring ? "Restoring…" : restoreMode === "replace" ? "Replace diary" : "Merge entries"}
                     </button>
                   </div>
                 )}
@@ -2291,7 +2466,9 @@ function DiaryView({
                     {deleteId === entry.id && (
                       <div className="diary-delete-confirm" role="group" aria-label="Confirm entry deletion" data-testid={`confirm-delete-entry-${entry.id}`}>
                         <span>Delete this entry? You cannot undo this.</span>
-                        <button type="button" onClick={() => confirmDelete(entry.id)} data-testid={`button-confirm-delete-${entry.id}`}>Delete</button>
+                        <button type="button" onClick={() => void confirmDelete(entry.id)} disabled={deletingId === entry.id} data-testid={`button-confirm-delete-${entry.id}`}>
+                          {deletingId === entry.id ? "Deleting…" : "Delete"}
+                        </button>
                         <button type="button" onClick={() => setDeleteId(null)} data-testid={`button-cancel-delete-${entry.id}`}>Keep it</button>
                       </div>
                     )}
@@ -2581,7 +2758,7 @@ function RecordsView({
           <ShieldCheck size={18} />
           <p><strong>{accountId ? "These records are linked to your account." : "These records are linked to this browser."}</strong> Stillroom saves each AI request, reply, and date. {accountId
             ? "Only this signed-in account can load its records in the app. Delete one record or clear all account records here."
-            : "When you sign in, this browser’s unclaimed records are linked to your account. Sign in to manage or delete account records."} Clearing browser cookies does not delete saved records. Your diary stays only in this browser.</p>
+            : "When you sign in, this browser’s unclaimed records are linked to your account. Sign in to manage or delete account records."} Clearing browser cookies does not delete saved records. {accountId ? "Your diary is also saved to your account." : "Your diary stays in this browser until you choose to sync it to an account."}</p>
         </section>
         {accountId && (
           <section className="sr-records-bulk-delete" aria-label="Download or delete account AI records">
@@ -2766,7 +2943,7 @@ function SignInPage() {
         <span>stillroom</span>
       </a>
       <h1>Sign in to see your AI records</h1>
-      <p className="sr-auth-explainer">Your diary stays only in this browser. Signing in lets you access AI records from other devices.</p>
+      <p className="sr-auth-explainer">Sign in to save your diary and access your AI records on other devices.</p>
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} appearance={clerkAppearance} />
     </main>
   );
@@ -2780,7 +2957,7 @@ function SignUpPage() {
         <span>stillroom</span>
       </a>
       <h1>Create a Stillroom account</h1>
-      <p className="sr-auth-explainer">Your diary stays only in this browser. Your AI records can follow your account across devices.</p>
+      <p className="sr-auth-explainer">Your diary and AI records can follow your account across devices.</p>
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} appearance={clerkAppearance} />
     </main>
   );

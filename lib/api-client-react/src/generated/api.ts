@@ -23,6 +23,10 @@ import type {
   ApiError,
   DeleteStillroomRecordsResponse,
   HealthStatus,
+  StillroomDiaryEntriesResponse,
+  StillroomDiaryEntryInput,
+  StillroomDiaryEntryResponse,
+  StillroomDiarySyncInput,
   StillroomMonthlyUsageResponse,
   StillroomRecordExportResponse,
   StillroomRecordsResponse,
@@ -601,6 +605,422 @@ export const useDeleteStillroomRecord = <TError = ErrorType<ApiError>,
         TContext
       > => {
       return useMutation(getDeleteStillroomRecordMutationOptions(options));
+    }
+
+export const getListStillroomDiaryEntriesUrl = () => {
+
+
+
+
+  return `/api/stillroom/diary`
+}
+
+/**
+ * @summary List diary entries owned by the signed-in account
+ */
+export const listStillroomDiaryEntries = async ( options?: Parameters<typeof customFetch>[1]): Promise<StillroomDiaryEntriesResponse> => {
+
+  return customFetch<StillroomDiaryEntriesResponse>(getListStillroomDiaryEntriesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListStillroomDiaryEntriesQueryKey = () => {
+    return [
+    `/api/stillroom/diary`
+    ] as const;
+    }
+
+
+export const getListStillroomDiaryEntriesQueryOptions = <TData = Awaited<ReturnType<typeof listStillroomDiaryEntries>>, TError = ErrorType<ApiError>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStillroomDiaryEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListStillroomDiaryEntriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listStillroomDiaryEntries>>> = ({ signal }) => listStillroomDiaryEntries({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listStillroomDiaryEntries>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListStillroomDiaryEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof listStillroomDiaryEntries>>>
+export type ListStillroomDiaryEntriesQueryError = ErrorType<ApiError>
+
+
+/**
+ * @summary List diary entries owned by the signed-in account
+ */
+
+export function useListStillroomDiaryEntries<TData = Awaited<ReturnType<typeof listStillroomDiaryEntries>>, TError = ErrorType<ApiError>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listStillroomDiaryEntries>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListStillroomDiaryEntriesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateStillroomDiaryEntryUrl = () => {
+
+
+
+
+  return `/api/stillroom/diary`
+}
+
+/**
+ * @summary Add a diary entry to the signed-in account
+ */
+export const createStillroomDiaryEntry = async (stillroomDiaryEntryInput: StillroomDiaryEntryInput, options?: Parameters<typeof customFetch>[1]): Promise<StillroomDiaryEntryResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<StillroomDiaryEntryResponse>(getCreateStillroomDiaryEntryUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(stillroomDiaryEntryInput)
+  }
+);}
+
+
+
+
+
+export const getCreateStillroomDiaryEntryMutationKey = () => ['createStillroomDiaryEntry'] as const;
+
+export const getCreateStillroomDiaryEntryMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStillroomDiaryEntry>>, TError,CreateStillroomDiaryEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createStillroomDiaryEntry>>, TError,CreateStillroomDiaryEntryMutationVariables, TContext> => {
+
+const mutationKey = getCreateStillroomDiaryEntryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createStillroomDiaryEntry>>, CreateStillroomDiaryEntryMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createStillroomDiaryEntry(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateStillroomDiaryEntryMutationResult = NonNullable<Awaited<ReturnType<typeof createStillroomDiaryEntry>>>
+    export type CreateStillroomDiaryEntryMutationBody = BodyType<StillroomDiaryEntryInput>
+    export type CreateStillroomDiaryEntryMutationError = ErrorType<ApiError>
+    export type CreateStillroomDiaryEntryMutationVariables = {data: BodyType<StillroomDiaryEntryInput>}
+
+    /**
+ * @summary Add a diary entry to the signed-in account
+ */
+export const useCreateStillroomDiaryEntry = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createStillroomDiaryEntry>>, TError,CreateStillroomDiaryEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createStillroomDiaryEntry>>,
+        TError,
+        CreateStillroomDiaryEntryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateStillroomDiaryEntryMutationOptions(options));
+    }
+
+export const getSyncStillroomDiaryEntriesUrl = () => {
+
+
+
+
+  return `/api/stillroom/diary`
+}
+
+/**
+ * @summary Import diary entries or replace the signed-in account diary
+ */
+export const syncStillroomDiaryEntries = async (stillroomDiarySyncInput: StillroomDiarySyncInput, options?: Parameters<typeof customFetch>[1]): Promise<StillroomDiaryEntriesResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<StillroomDiaryEntriesResponse>(getSyncStillroomDiaryEntriesUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(stillroomDiarySyncInput)
+  }
+);}
+
+
+
+
+
+export const getSyncStillroomDiaryEntriesMutationKey = () => ['syncStillroomDiaryEntries'] as const;
+
+export const getSyncStillroomDiaryEntriesMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncStillroomDiaryEntries>>, TError,SyncStillroomDiaryEntriesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof syncStillroomDiaryEntries>>, TError,SyncStillroomDiaryEntriesMutationVariables, TContext> => {
+
+const mutationKey = getSyncStillroomDiaryEntriesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof syncStillroomDiaryEntries>>, SyncStillroomDiaryEntriesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  syncStillroomDiaryEntries(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SyncStillroomDiaryEntriesMutationResult = NonNullable<Awaited<ReturnType<typeof syncStillroomDiaryEntries>>>
+    export type SyncStillroomDiaryEntriesMutationBody = BodyType<StillroomDiarySyncInput>
+    export type SyncStillroomDiaryEntriesMutationError = ErrorType<ApiError>
+    export type SyncStillroomDiaryEntriesMutationVariables = {data: BodyType<StillroomDiarySyncInput>}
+
+    /**
+ * @summary Import diary entries or replace the signed-in account diary
+ */
+export const useSyncStillroomDiaryEntries = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof syncStillroomDiaryEntries>>, TError,SyncStillroomDiaryEntriesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof syncStillroomDiaryEntries>>,
+        TError,
+        SyncStillroomDiaryEntriesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSyncStillroomDiaryEntriesMutationOptions(options));
+    }
+
+export const getUpdateStillroomDiaryEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/stillroom/diary/${id}`
+}
+
+/**
+ * @summary Edit a diary entry owned by the signed-in account
+ */
+export const updateStillroomDiaryEntry = async (id: string,
+    stillroomDiaryEntryInput: StillroomDiaryEntryInput, options?: Parameters<typeof customFetch>[1]): Promise<StillroomDiaryEntryResponse> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<StillroomDiaryEntryResponse>(getUpdateStillroomDiaryEntryUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(stillroomDiaryEntryInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateStillroomDiaryEntryMutationKey = () => ['updateStillroomDiaryEntry'] as const;
+
+export const getUpdateStillroomDiaryEntryMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStillroomDiaryEntry>>, TError,UpdateStillroomDiaryEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateStillroomDiaryEntry>>, TError,UpdateStillroomDiaryEntryMutationVariables, TContext> => {
+
+const mutationKey = getUpdateStillroomDiaryEntryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateStillroomDiaryEntry>>, UpdateStillroomDiaryEntryMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateStillroomDiaryEntry(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateStillroomDiaryEntryMutationResult = NonNullable<Awaited<ReturnType<typeof updateStillroomDiaryEntry>>>
+    export type UpdateStillroomDiaryEntryMutationBody = BodyType<StillroomDiaryEntryInput>
+    export type UpdateStillroomDiaryEntryMutationError = ErrorType<ApiError>
+    export type UpdateStillroomDiaryEntryMutationVariables = {id: string;data: BodyType<StillroomDiaryEntryInput>}
+
+    /**
+ * @summary Edit a diary entry owned by the signed-in account
+ */
+export const useUpdateStillroomDiaryEntry = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateStillroomDiaryEntry>>, TError,UpdateStillroomDiaryEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateStillroomDiaryEntry>>,
+        TError,
+        UpdateStillroomDiaryEntryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateStillroomDiaryEntryMutationOptions(options));
+    }
+
+export const getDeleteStillroomDiaryEntryUrl = (id: string,) => {
+
+
+
+
+  return `/api/stillroom/diary/${id}`
+}
+
+/**
+ * @summary Delete a diary entry owned by the signed-in account
+ */
+export const deleteStillroomDiaryEntry = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteStillroomDiaryEntryUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteStillroomDiaryEntryMutationKey = () => ['deleteStillroomDiaryEntry'] as const;
+
+export const getDeleteStillroomDiaryEntryMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteStillroomDiaryEntry>>, TError,DeleteStillroomDiaryEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteStillroomDiaryEntry>>, TError,DeleteStillroomDiaryEntryMutationVariables, TContext> => {
+
+const mutationKey = getDeleteStillroomDiaryEntryMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteStillroomDiaryEntry>>, DeleteStillroomDiaryEntryMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteStillroomDiaryEntry(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteStillroomDiaryEntryMutationResult = NonNullable<Awaited<ReturnType<typeof deleteStillroomDiaryEntry>>>
+
+    export type DeleteStillroomDiaryEntryMutationError = ErrorType<ApiError>
+    export type DeleteStillroomDiaryEntryMutationVariables = {id: string}
+
+    /**
+ * @summary Delete a diary entry owned by the signed-in account
+ */
+export const useDeleteStillroomDiaryEntry = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteStillroomDiaryEntry>>, TError,DeleteStillroomDiaryEntryMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteStillroomDiaryEntry>>,
+        TError,
+        DeleteStillroomDiaryEntryMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteStillroomDiaryEntryMutationOptions(options));
     }
 
 export const getGetStillroomMonthlyUsageUrl = () => {
