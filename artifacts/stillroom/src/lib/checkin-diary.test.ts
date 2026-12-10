@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { copingIdeas, toReflectionIdea } from "@workspace/stillroom-content";
-import { formatCheckinSummary } from "./checkin-diary.ts";
+import { createDiaryStrategies, formatCheckinSummary } from "./checkin-diary.ts";
 import { formatDiaryBackup, parseDiaryBackup, type DiaryEntry } from "./diary-storage.ts";
 
 const sound = copingIdeas.find((idea) => idea.id === "sound")!;
@@ -16,6 +16,19 @@ const checkin = {
   stepThreeAi: { summary: "You feel scared. You could try changing one optional sound.", ideas: [] },
   aiReflection: null,
 };
+
+test("Step 4 diary strategies save selected outcomes and default to not tested", () => {
+  assert.deepEqual(
+    createDiaryStrategies([sound, light], { sound: "worked", light: "did-not-work" }),
+    [
+      { id: sound.id, text: sound.title, outcome: "worked" },
+      { id: light.id, text: light.title, outcome: "did-not-work" },
+    ],
+  );
+  assert.deepEqual(createDiaryStrategies([sound]), [
+    { id: sound.id, text: sound.title, outcome: "not-tested" },
+  ]);
+});
 
 test("diary snapshots contain Steps 1–3 and their reviewed sources without optional reflection", () => {
   const result = formatCheckinSummary(checkin);

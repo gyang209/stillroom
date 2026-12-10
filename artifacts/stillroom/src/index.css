@@ -388,6 +388,14 @@
 .selfreg-step-four-heading h2 { margin: 8px 0 5px; color: #243d38; font-size: 24px; font-weight: 700; line-height: 1.25; }
 .selfreg-step-four-heading p { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
 .selfreg-step-four-form { display: grid; gap: 10px; margin-top: 22px; }
+.selfreg-step-four-outcomes { display: grid; gap: 10px; margin: 0 0 8px; padding: 14px; border: 1px solid #cbd8c8; border-radius: 5px; background: #f5f7f0; }
+.selfreg-step-four-outcomes legend { padding: 0 6px; }
+.selfreg-step-four-outcomes > p, .selfreg-step-four-no-outcomes { margin: 0; color: #40564b; font-size: 14px; line-height: 1.55; }
+.selfreg-step-four-outcome-list { display: grid; gap: 9px; }
+.selfreg-step-four-outcome-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 0.65fr); align-items: center; gap: 8px 14px; padding: 10px; border: 1px solid #d8e0d5; border-radius: 4px; background: #fffef9; }
+.selfreg-step-four-outcome-row strong { color: #304b3e; font-size: 15px; line-height: 1.45; }
+.selfreg-step-four-outcome-row select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #9aab9b; border-radius: 4px; color: #304b3e; background: #fffef9; font: inherit; }
+.selfreg-step-four-outcome-row select:focus-visible { outline: 3px solid #c77960; outline-offset: 2px; }
 .selfreg-step-four-input { min-height: 160px; margin: 0; }
 .selfreg-step-four-privacy, .selfreg-step-four-error, .selfreg-step-four-success { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
 .selfreg-step-four-error { color: #71372e; }
@@ -423,6 +431,7 @@
   .selfreg-ideas-rest { min-height: 310px; padding: 24px; }
   .selfreg-step-two { padding: 24px; }
   .selfreg-step-four { padding: 24px; }
+  .selfreg-step-four-outcome-row { grid-template-columns: 1fr; }
   .selfreg-ideas-heading-actions { flex-wrap: wrap; justify-content: flex-end; }
   .selfreg-rest-symbol { margin-bottom: 11px; }
   .selfreg-ideas-open { padding: 23px 21px 17px; }

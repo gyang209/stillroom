@@ -1,7 +1,19 @@
 import { toReflectionIdea, type CopingIdea } from "@workspace/stillroom-content";
 import type { StillroomIdea } from "@workspace/api-client-react";
+import type { DiaryStrategy, StrategyOutcome } from "./diary-storage.ts";
 
 type SavedIdea = StillroomIdea;
+
+export function createDiaryStrategies(
+  ideas: readonly CopingIdea[],
+  outcomes: Readonly<Record<string, StrategyOutcome>> = {},
+): DiaryStrategy[] {
+  return ideas.map((idea) => ({
+    id: idea.id,
+    text: idea.title,
+    outcome: outcomes[idea.id] ?? "not-tested",
+  }));
+}
 
 export function formatSavedIdeas(ideas: readonly SavedIdea[]): string {
   return ideas.map((idea) => [

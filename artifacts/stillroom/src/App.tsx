@@ -63,7 +63,7 @@ import {
 } from "./lib/diary-api";
 import { formatTurnCountdown, remainingTurnSeconds } from "./lib/ai-quota";
 import { rankStepThreeIdeas } from "./lib/rankStepThreeIdeas";
-import { formatCheckinSummary, formatSavedIdeas } from "./lib/checkin-diary";
+import { createDiaryStrategies, formatCheckinSummary, formatSavedIdeas } from "./lib/checkin-diary";
 import { parseDiaryCheckinSummary } from "./lib/diary-checkin-view";
 import { copingIdeas, copingSafety, toReflectionIdea, type CopingIdea, type CopingIdeaId } from "@workspace/stillroom-content";
 import type {
@@ -1166,6 +1166,7 @@ function StillroomCheckin({
   const [trigger, setTrigger] = useState("");
   const [stepThreeAiSummary, setStepThreeAiSummary] = useState<string | null>(null);
   const [selectedIdeaIds, setSelectedIdeaIds] = useState<string[]>([]);
+  const [stepFourOutcomes, setStepFourOutcomes] = useState<Record<string, StrategyOutcome>>({});
   const [hasExplored, setHasExplored] = useState(false);
   const [showStepFour, setShowStepFour] = useState(false);
   const [diaryReflection, setDiaryReflection] = useState("");
@@ -1196,6 +1197,9 @@ function StillroomCheckin({
   const matchedRecommendedIdeas = orderedIdeas.filter((idea) => recommendedIdeaIds.has(idea.id));
   const recommendedIdeas = matchedRecommendedIdeas.length > 0 ? matchedRecommendedIdeas : orderedIdeas.slice(0, 3);
   const recommendedIdeasSet = new Set(recommendedIdeas.map((idea) => idea.id));
+  const stepFourIdeas = ideas.filter((idea) =>
+    selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea),
+  );
   const ideaGroups = [
     { id: "recommended", label: "Recommended:", items: recommendedIdeas, offset: 0 },
     {
@@ -1301,6 +1305,7 @@ function StillroomCheckin({
     setSelectedMoments([]);
     setStepThreeAiSummary(null);
     setSelectedIdeaIds([]);
+    setStepFourOutcomes({});
     setFeelings("");
     setTrigger("");
     setHasExplored(false);
@@ -1350,15 +1355,13 @@ function StillroomCheckin({
           trigger,
           recommendedIdeas,
           alternativeIdeas: orderedIdeas.filter((idea) => !recommendedIdeasSet.has(idea.id)),
-          selectedIdeas: ideas.filter((idea) => selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea)),
+          selectedIdeas: stepFourIdeas,
           stepThreeAi: stepThreeAiSummary ? { summary: stepThreeAiSummary, ideas: [] } : null,
           aiReflection: includeAiReflection ? aiDiarySnapshot : null,
         }),
         experiences,
         otherExperience: "",
-        strategies: ideas
-          .filter((idea) => selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea))
-          .map((idea) => ({ id: idea.id, text: idea.title, outcome: "not-tested" as const })),
+        strategies: createDiaryStrategies(stepFourIdeas, stepFourOutcomes),
         createdAt: now,
         updatedAt: now,
       };
@@ -1609,6 +1612,37 @@ function StillroomCheckin({
                   </button>
                 </div>
                 <div className="selfreg-step-four-form">
+                  {stepFourIdeas.length > 0 ? (
+                    <fieldset className="selfreg-step-four-outcomes" data-testid="fieldset-step-four-outcomes">
+                      <legend className="diary-field-label">Step 3 ideas <span>optional</span></legend>
+                      <p>Choose how each idea went. Leave it as “Not tested yet” if you have not tried it.</p>
+                      <div className="selfreg-step-four-outcome-list">
+                        {stepFourIdeas.map((idea) => (
+                          <div className="selfreg-step-four-outcome-row" key={idea.id} data-testid={`row-step-four-outcome-${idea.id}`}>
+                            <strong>{idea.title}</strong>
+                            <label className="sr-only" htmlFor={`step-four-outcome-${idea.id}`}>How did {idea.title} go?</label>
+                            <select
+                              id={`step-four-outcome-${idea.id}`}
+                              value={stepFourOutcomes[idea.id] ?? "not-tested"}
+                              onChange={(event) => setStepFourOutcomes((current) => ({
+                                ...current,
+                                [idea.id]: event.target.value as StrategyOutcome,
+                              }))}
+                              data-testid={`select-step-four-outcome-${idea.id}`}
+                            >
+                              {strategyOutcomes.map((outcome) => (
+                                <option key={outcome.id} value={outcome.id}>{outcome.label}</option>
+                              ))}
+                            </select>
+                          </div>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ) : (
+                    <p className="selfreg-step-four-no-outcomes" data-testid="text-step-four-no-outcomes">
+                      No Step 3 ideas are selected. You can still add your diary note below.
+                    </p>
+                  )}
                   <label className="diary-field-label" htmlFor="step-four-diary-note">
                     How did it go?
                   </label>
@@ -1627,7 +1661,7 @@ function StillroomCheckin({
                     data-testid="input-step-four-diary-note"
                   />
                   <p className="selfreg-step-four-privacy">
-                    This saves Steps 1–3, their ideas and sources, and this note in My diary. Signed-in users save to their account; others save in this browser. Your Step 4 note is not sent to AI.
+                    This saves Steps 1–3, their ideas and sources, these outcome choices, and this note in My diary. Signed-in users save to their account; others save in this browser. Your Step 4 choices and note are not sent to AI.
                   </p>
                   <label className="sr-ai-consent sr-diary-ai-choice">
                     <input type="checkbox" checked={includeAiReflection}
