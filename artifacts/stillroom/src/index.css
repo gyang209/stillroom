@@ -389,11 +389,20 @@
 .selfreg-step-four-heading p { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
 .selfreg-step-four-form { display: grid; gap: 10px; margin-top: 22px; }
 .selfreg-step-four-input { min-height: 160px; margin: 0; }
+.selfreg-step-four-strategies { display: grid; gap: 9px; margin: 2px 0 4px; padding: 12px; border: 1px solid #d2dbd0; border-radius: 4px; background: #f8f8f1; }
+.selfreg-step-four-strategies legend { padding: 0 4px; }
+.selfreg-step-four-strategies > p, .selfreg-step-four-no-ideas { margin: 0; color: #40564b; font-size: 14px; line-height: 1.55; }
+.selfreg-step-four-outcome-list { display: grid; gap: 8px; }
+.selfreg-step-four-outcome-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, .55fr); align-items: center; gap: 8px 12px; padding: 9px; border: 1px solid #dce3d9; border-radius: 4px; background: #fffef9; }
+.selfreg-step-four-outcome-row > span { color: #304b3e; font-size: 14px; line-height: 1.5; }
+.selfreg-step-four-outcome { min-width: 0; min-height: 44px; padding: 7px 9px; border: 1px solid #b9c9bc; border-radius: 4px; color: #304b3e; background: #fff; font: 14px "DM Sans", sans-serif; }
+.selfreg-step-four-outcome:focus-visible { outline: 3px solid #c77960; outline-offset: 2px; }
 .selfreg-step-four-privacy, .selfreg-step-four-error, .selfreg-step-four-success { margin: 0; color: #40564b; font-size: 14px; line-height: 1.6; }
 .selfreg-step-four-error { color: #71372e; }
 .selfreg-step-four-success { color: #285b43; font-weight: 700; }
 .selfreg-step-four-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 16px; border-top: 1px solid #cbd5c9; }
 .selfreg-step-four-actions > span { color: #40564b; font-size: 14px; }
+.diary-editor-card .diary-note-input { min-height: 160px; margin-bottom: 0; }
 .selfreg-separate-ai-reflection[hidden] { display: none; }
 .selfreg-footer { display: flex; align-items: flex-start; gap: 13px; padding: 20px 4px 0; margin-top: 16px; border-top: 1px solid rgba(49, 95, 80, .15); }
 .selfreg-footer-mark { width: 23px; height: 23px; border-radius: 50%; border: 1px solid #9aaa99; display: grid; place-items: center; flex: 0 0 auto; }

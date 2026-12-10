@@ -1172,6 +1172,7 @@ function StillroomCheckin({
   const [diarySaveMessage, setDiarySaveMessage] = useState("");
   const [diarySaveError, setDiarySaveError] = useState("");
   const [diarySaving, setDiarySaving] = useState(false);
+  const [stepFourIdeaOutcomes, setStepFourIdeaOutcomes] = useState<Record<string, StrategyOutcome>>({});
   const [includeAiReflection, setIncludeAiReflection] = useState(false);
   const [aiDiarySnapshot, setAiDiarySnapshot] = useState<string | null>(null);
   const [entryAdded, setEntryAdded] = useState(false);
@@ -1205,6 +1206,9 @@ function StillroomCheckin({
       offset: recommendedIdeas.length,
     },
   ];
+  const stepFourSelectedIdeas = ideas.filter((idea) =>
+    selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea),
+  );
   useEffect(() => {
     if (showStepFour) {
       stepFourRef.current?.scrollIntoView({ behavior: "auto", block: "start" });
@@ -1308,6 +1312,7 @@ function StillroomCheckin({
     setDiaryReflection("");
     setDiarySaveMessage("");
     setDiarySaveError("");
+    setStepFourIdeaOutcomes({});
     setIncludeAiReflection(false);
     setAiDiarySnapshot(null);
     setEntryAdded(false);
@@ -1356,9 +1361,12 @@ function StillroomCheckin({
         }),
         experiences,
         otherExperience: "",
-        strategies: ideas
-          .filter((idea) => selectedIdeaIds.includes(idea.id) || (ideaDone && idea.id === chosenIdea))
-          .map((idea) => ({ id: idea.id, text: idea.title, outcome: "not-tested" as const })),
+        strategies: stepFourSelectedIdeas
+          .map((idea) => ({
+            id: idea.id,
+            text: idea.title,
+            outcome: stepFourIdeaOutcomes[idea.id] ?? "not-tested",
+          })),
         createdAt: now,
         updatedAt: now,
       };
@@ -1626,8 +1634,36 @@ function StillroomCheckin({
                     rows={6}
                     data-testid="input-step-four-diary-note"
                   />
+                  {stepFourSelectedIdeas.length > 0 ? (
+                    <fieldset className="selfreg-step-four-strategies" data-testid="section-step-four-idea-outcomes">
+                      <legend className="diary-field-label">How did each idea go? <span>optional</span></legend>
+                      <p>Choose an outcome for each idea you selected. You can change it later in My diary.</p>
+                      <div className="selfreg-step-four-outcome-list">
+                        {stepFourSelectedIdeas.map((idea, index) => (
+                          <div className="selfreg-step-four-outcome-row" key={idea.id}>
+                            <span>{idea.title}</span>
+                            <label className="sr-only" htmlFor={`step-four-outcome-${idea.id}`}>Outcome for idea {index + 1}: {idea.title}</label>
+                            <select
+                              id={`step-four-outcome-${idea.id}`}
+                              className="selfreg-step-four-outcome"
+                              value={stepFourIdeaOutcomes[idea.id] ?? "not-tested"}
+                              onChange={(event) => setStepFourIdeaOutcomes((current) => ({
+                                ...current,
+                                [idea.id]: event.target.value as StrategyOutcome,
+                              }))}
+                              data-testid={`select-step-four-outcome-${idea.id}`}
+                            >
+                              {strategyOutcomes.map((outcome) => <option key={outcome.id} value={outcome.id}>{outcome.label}</option>)}
+                            </select>
+                          </div>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ) : (
+                    <p className="selfreg-step-four-no-ideas">No ideas selected yet. You can still write a personal reflection.</p>
+                  )}
                   <p className="selfreg-step-four-privacy">
-                    This saves Steps 1–3, their ideas and sources, and this note in My diary. Signed-in users save to their account; others save in this browser. Your Step 4 note is not sent to AI.
+                    This saves Steps 1–3, their ideas and sources, each selected idea’s outcome, and this note in My diary. Signed-in users save to their account; others save in this browser. Your Step 4 note is not sent to AI.
                   </p>
                   <label className="sr-ai-consent sr-diary-ai-choice">
                     <input type="checkbox" checked={includeAiReflection}
@@ -2329,7 +2365,7 @@ function DiaryView({
               <div>
                 <span className="selfreg-step">{editingId ? "Edit entry" : "New entry"}</span>
                 <h2 id="diary-editor-title">{editingId ? "Edit this entry" : "Write a diary entry"}</h2>
-                <p>Add a note, what you noticed, or what you tried. You can leave any part blank. Signed-in entries sync after you save.</p>
+                <p>Write how it went, what you noticed, or what you tried. You can leave any part blank. Signed-in entries sync after you save.</p>
               </div>
               {editingId && <button type="button" className="diary-text-button" onClick={clearForm} data-testid="button-cancel-edit">Cancel edit</button>}
             </div>
@@ -2340,8 +2376,8 @@ function DiaryView({
                 <input id="diary-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} required data-testid="input-diary-date" />
               </div>
 
-              <label className="diary-field-label" htmlFor="diary-note">A note <span>optional</span></label>
-              <textarea id="diary-note" className="diary-note-input" value={note} onChange={(event) => setNote(event.target.value)} placeholder="A few words, or a longer reflection…" rows={4} data-testid="input-diary-note" />
+              <label className="diary-field-label" htmlFor="diary-note">How did it go? <span>optional</span></label>
+              <textarea id="diary-note" className="diary-note-input" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Write a few words about what you noticed or tried. Share only what you want to keep." rows={6} data-testid="input-diary-note" />
 
               <fieldset className="diary-experiences">
                 <legend className="diary-field-label">What did you notice? <span>optional</span></legend>
