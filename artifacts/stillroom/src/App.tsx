@@ -32,6 +32,7 @@ import {
   Save,
   ShieldCheck,
   Sparkles,
+  Square,
   Sun,
   Trash2,
   Upload,
@@ -1177,6 +1178,10 @@ function StillroomCheckin({
   const [checkinVersion, setCheckinVersion] = useState(0);
   const diarySavedRef = useRef(false);
   const aiReflectionRef = useRef<HTMLDivElement | null>(null);
+  const quickGuideRef = useRef<HTMLElement | null>(null);
+  const quickGuideUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const [isQuickGuideReading, setIsQuickGuideReading] = useState(false);
+  const [quickGuideSpeechError, setQuickGuideSpeechError] = useState("");
   const [chosenIdea, setChosenIdea] = useState<string | null>(null);
   const [ideaDone, setIdeaDone] = useState(false);
   const [showAllIdeas, setShowAllIdeas] = useState(false);
@@ -1206,6 +1211,56 @@ function StillroomCheckin({
       stepFourRef.current?.focus({ preventScroll: true });
     }
   }, [showStepFour]);
+
+  useEffect(() => () => {
+    if (quickGuideUtteranceRef.current) {
+      quickGuideUtteranceRef.current = null;
+      window.speechSynthesis?.cancel();
+    }
+  }, []);
+
+  const toggleQuickGuideSpeech = () => {
+    setQuickGuideSpeechError("");
+    if (quickGuideUtteranceRef.current) {
+      quickGuideUtteranceRef.current = null;
+      window.speechSynthesis.cancel();
+      setIsQuickGuideReading(false);
+      return;
+    }
+
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      setQuickGuideSpeechError("Read aloud is not available in this browser.");
+      return;
+    }
+
+    const section = quickGuideRef.current;
+    const title = section?.querySelector("#sr-quick-guide-title")?.textContent?.trim();
+    const content = section?.querySelector(".sr-quick-guide-speech-content")?.textContent?.replace(/\s+/g, " ").trim();
+    const text = [title, content].filter(Boolean).join(". ");
+    if (!text) {
+      setQuickGuideSpeechError("This guide could not be read aloud. Please try again.");
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = document.documentElement.lang || "en-US";
+    utterance.rate = 0.95;
+    utterance.onend = () => {
+      if (quickGuideUtteranceRef.current !== utterance) return;
+      quickGuideUtteranceRef.current = null;
+      setIsQuickGuideReading(false);
+    };
+    utterance.onerror = () => {
+      if (quickGuideUtteranceRef.current !== utterance) return;
+      quickGuideUtteranceRef.current = null;
+      setIsQuickGuideReading(false);
+      setQuickGuideSpeechError("Read aloud stopped. You can try again.");
+    };
+    quickGuideUtteranceRef.current = utterance;
+    setIsQuickGuideReading(true);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  };
 
   const toggleMoment = (id: string) => {
     setSelectedMoments((current) =>
@@ -1365,30 +1420,37 @@ function StillroomCheckin({
 
         <CareNotice />
 
-        <section className="sr-quick-guide" aria-labelledby="sr-quick-guide-title" data-testid="intro-how-to">
+        <section ref={quickGuideRef} className="sr-quick-guide" aria-labelledby="sr-quick-guide-title" data-testid="intro-how-to">
           <div className="sr-quick-guide-heading">
             <span>New here?</span>
             <h2 id="sr-quick-guide-title">How to use this app</h2>
-            <p>You can skip any step or stop at any time.</p>
+            <div className="sr-quick-guide-speech-content">
+              <p>You can skip any step or stop at any time.</p>
+              <ol>
+                <li>
+                  <span className="sr-quick-guide-number" aria-hidden="true">01</span>
+                  <div><strong>Check in</strong><p>Choose any things that feel hard, or choose none.</p></div>
+                </li>
+                <li>
+                  <span className="sr-quick-guide-number" aria-hidden="true">02</span>
+                  <div><strong>Describe the moment</strong><p>If you can, share what you feel and what may have started it. Or select Next to skip.</p></div>
+                </li>
+                <li>
+                  <span className="sr-quick-guide-number" aria-hidden="true">03</span>
+                  <div><strong>Explore ideas</strong><p>Review optional, source-backed ideas matched from your answers on this page.</p></div>
+                </li>
+                <li>
+                  <span className="sr-quick-guide-number" aria-hidden="true">04</span>
+                  <div><strong>Write a diary note</strong><p>Write how it went. Signed-in entries save to your account; otherwise, they stay in this browser. Choose whether to include the separate AI reply.</p></div>
+                </li>
+              </ol>
+            </div>
+            <button className="sr-quick-guide-audio-button" type="button" onClick={toggleQuickGuideSpeech} aria-pressed={isQuickGuideReading} data-testid="button-quick-guide-speech">
+              {isQuickGuideReading ? <Square size={15} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
+              {isQuickGuideReading ? "Stop reading" : "Read aloud"}
+            </button>
+            {quickGuideSpeechError && <p className="sr-quick-guide-speech-status" role="status" aria-live="polite" data-testid="status-quick-guide-speech">{quickGuideSpeechError}</p>}
           </div>
-          <ol>
-            <li>
-              <span className="sr-quick-guide-number" aria-hidden="true">01</span>
-              <div><strong>Check in</strong><p>Choose any things that feel hard, or choose none.</p></div>
-            </li>
-            <li>
-              <span className="sr-quick-guide-number" aria-hidden="true">02</span>
-              <div><strong>Describe the moment</strong><p>If you can, share what you feel and what may have started it. Or select Next to skip.</p></div>
-            </li>
-            <li>
-              <span className="sr-quick-guide-number" aria-hidden="true">03</span>
-              <div><strong>Explore ideas</strong><p>Review optional, source-backed ideas matched from your answers on this page.</p></div>
-            </li>
-            <li>
-              <span className="sr-quick-guide-number" aria-hidden="true">04</span>
-              <div><strong>Write a diary note</strong><p>Write how it went. Signed-in entries save to your account; otherwise, they stay in this browser. Choose whether to include the separate AI reply.</p></div>
-            </li>
-          </ol>
         </section>
 
         <section className="selfreg-intro" id="check-in" aria-labelledby="page-title">
@@ -1851,6 +1913,7 @@ function DiaryView({
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [strategyOutcomeByEntry, setStrategyOutcomeByEntry] = useState<Record<string, StrategyOutcome>>({});
   const [browserEntriesToSync, setBrowserEntriesToSync] = useState<DiaryEntry[]>([]);
   const [syncDismissed, setSyncDismissed] = useState(false);
   const [syncingBrowserEntries, setSyncingBrowserEntries] = useState(false);
@@ -2454,7 +2517,13 @@ function DiaryView({
               </div>
             ) : (
               <div className="diary-entry-list" data-testid="list-diary-entries">
-                {entries.map((entry) => (
+                {entries.map((entry) => {
+                  const activeOutcome = strategyOutcomeByEntry[entry.id] ?? "worked";
+                  const activeOutcomeLabel = strategyOutcomes.find((outcome) => outcome.id === activeOutcome)?.label ?? "Worked for me";
+                  const strategiesForOutcome = entry.strategies.filter((strategy) =>
+                    strategy.outcome === activeOutcome && strategy.text.trim().length > 0,
+                  );
+                  return (
                   <article className="diary-entry-card" key={entry.id} data-testid={`card-diary-entry-${entry.id}`}>
                     <div className="diary-entry-topline">
                       <time dateTime={entry.date}>{displayDate(entry.date)}</time>
@@ -2522,17 +2591,58 @@ function DiaryView({
                         {entry.otherExperience && <p>{entry.otherExperience}</p>}
                       </div>
                     )}
-                    {entry.strategies.length > 0 && (
-                      <div className="diary-entry-strategies" data-testid={`list-entry-strategies-${entry.id}`}>
-                        {entry.strategies.map((strategy) => {
-                          const label = strategyOutcomes.find((outcome) => outcome.id === strategy.outcome)?.label;
-                          return <div key={strategy.id}><span>{strategy.text}</span><small>{label}</small></div>;
-                        })}
+                    {entry.strategies.some((strategy) => strategy.text.trim().length > 0) && (
+                      <div className="diary-entry-outcome-sections" data-testid={`sections-entry-strategies-${entry.id}`}>
+                        <div className="diary-entry-outcome-tabs" role="group" aria-label={`Strategy outcome sections for ${displayDate(entry.date)}`}>
+                          {strategyOutcomes.map((outcome) => {
+                            const count = entry.strategies.filter((strategy) =>
+                              strategy.outcome === outcome.id && strategy.text.trim().length > 0,
+                            ).length;
+                            const tabLabel = outcome.id === "worked"
+                              ? "Worked"
+                              : outcome.id === "did-not-work"
+                                ? "Didn't work"
+                                : "Not tested";
+                            return (
+                              <button
+                                className="diary-entry-outcome-tab"
+                                type="button"
+                                aria-pressed={activeOutcome === outcome.id}
+                                aria-controls={`entry-outcome-panel-${entry.id}`}
+                                onClick={() => setStrategyOutcomeByEntry((current) => ({ ...current, [entry.id]: outcome.id }))}
+                                key={outcome.id}
+                                data-testid={`button-entry-outcome-${entry.id}-${outcome.id}`}
+                              >
+                                {tabLabel}<span>{count}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <section
+                          className="diary-entry-outcome-content"
+                          id={`entry-outcome-panel-${entry.id}`}
+                          aria-label={activeOutcomeLabel}
+                          data-testid={`panel-entry-outcome-${entry.id}-${activeOutcome}`}
+                        >
+                          <h4>{activeOutcomeLabel}</h4>
+                          {strategiesForOutcome.length > 0 ? (
+                            <ul className="diary-entry-strategies">
+                              {strategiesForOutcome.map((strategy) => <li key={strategy.id}>{strategy.text}</li>)}
+                            </ul>
+                          ) : (
+                            <p className="diary-entry-outcome-empty">
+                              {activeOutcome === "not-tested"
+                                ? "No strategies are marked as not tested yet."
+                                : `No strategies are marked “${activeOutcomeLabel}” yet.`}
+                            </p>
+                          )}
+                        </section>
                       </div>
                     )}
                     <span className="diary-updated">Updated {new Date(entry.updatedAt).toLocaleDateString()}</span>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>
