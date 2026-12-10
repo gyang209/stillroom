@@ -2518,7 +2518,12 @@ function DiaryView({
             ) : (
               <div className="diary-entry-list" data-testid="list-diary-entries">
                 {entries.map((entry) => {
-                  const activeOutcome = strategyOutcomeByEntry[entry.id] ?? "worked";
+                  const firstRecordedOutcome = strategyOutcomes.find((outcome) =>
+                    entry.strategies.some((strategy) =>
+                      strategy.outcome === outcome.id && strategy.text.trim().length > 0,
+                    ),
+                  )?.id ?? "worked";
+                  const activeOutcome = strategyOutcomeByEntry[entry.id] ?? firstRecordedOutcome;
                   const activeOutcomeLabel = strategyOutcomes.find((outcome) => outcome.id === activeOutcome)?.label ?? "Worked for me";
                   const strategiesForOutcome = entry.strategies.filter((strategy) =>
                     strategy.outcome === activeOutcome && strategy.text.trim().length > 0,
